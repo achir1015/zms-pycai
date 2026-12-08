@@ -24,7 +24,9 @@
 |---|---|
 | Windows 11 | 安裝檔 `ZMSPyCAI-Setup-<版本>.exe`，內建 MariaDB（埠 3758）、帳號權限、程式內更新；學員程式在獨立子行程執行（逾時自動停止） |
 | 線上版 | 同一份網頁放在 GitHub Pages，Python 用 Pyodide（WebAssembly）在瀏覽器執行，資料存在瀏覽器 |
-| macOS、iPhone／iPad、Android | 之後陸續推出 |
+| macOS | `ZMSPyCAI-<版本>-mac.dmg`（Apple 公證），功能同 Windows 版 |
+| iPhone／iPad | 線上安裝頁 https://achir1015.github.io/zms-pycai/ios/ （Ad Hoc，限登記裝置）；App 內用 Pyodide 執行 Python |
+| Android | `ZMSPyCAI-<版本>-android.apk`，WebView 跑同一份網頁＋Pyodide |
 
 ## 開發
 
