@@ -1,0 +1,1227 @@
+{
+ "part": "D",
+ "lessons": [
+  {
+   "id": "D01",
+   "title": "單例模式 Singleton",
+   "minutes": 30,
+   "source": "Python-Design-Patterns-for-AI（arunpshankar）第 1 個模式；Python-100-Days Day 16-20 物件導向進階",
+   "goals": [
+    "了解為什麼 AI 系統常需要「全程只有一個」的物件",
+    "會用 __new__ 與類別變數寫出單例",
+    "會用 is 檢查兩個變數是不是同一個實例"
+   ],
+   "explain": [
+    {
+     "h": "要解決什麼問題？",
+     "p": "載入一個 AI 模型可能要好幾秒、佔好幾 GB 記憶體。如果程式裡每個地方都自己 `Model()` 一次，就會重複載入、浪費資源，設定也可能前後不一致。\n單例模式（Singleton）的想法是：這種類別不管呼叫幾次，永遠只產生「同一個」實例，大家共用。"
+    },
+    {
+     "h": "結構：誰來保管唯一的實例？",
+     "p": "類別自己用一個「類別變數」存著唯一的實例，第一次要建立時才真的建立，之後都直接回傳舊的。Python 建立物件的流程是先呼叫 `__new__`（配置物件），再呼叫 `__init__`（初始化），所以把控制寫在 `__new__` 最自然。"
+    },
+    {
+     "h": "Python 實作",
+     "p": "下面的 `Config` 不管建立幾次都是同一個。注意 `__init__` 每次呼叫 `Config()` 都會再執行一次，如果要避免重設資料，初始化請放在 `__new__` 裡只做一次。",
+     "code": "class Config:\n    _instance = None\n\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n            cls._instance.settings = {}   # 只在第一次建立時初始化\n        return cls._instance\n\na = Config()\nb = Config()\nprint(a is b)   # True"
+    },
+    {
+     "h": "在 AI 系統的應用",
+     "p": "常見用途：共用的模型載入器（只載入一次權重）、全域設定管理、日誌記錄器、資料庫或向量資料庫連線池。這些資源「建立貴、全程只需一份」，很適合單例。\n用 `is` 比較兩個變數是不是同一個物件（`==` 比的是內容相不相等）。"
+    },
+    {
+     "h": "優缺點與何時不要用",
+     "p": "優點：節省資源、全域一致、取得方便。缺點：本質上是「偽裝過的全域變數」，不同部分偷偷共用狀態，測試時很難隔離、多執行緒要小心同時建立。\n如果只是想「一個地方建立、傳給需要的人」，直接把物件當參數傳遞（依賴注入）通常更乾淨；Python 的模組本身也天生是單例，簡單情況用模組層級變數就夠了。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "共用的假模型載入器",
+     "code": "class ModelLoader:\n    _instance = None\n    load_count = 0\n\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n            cls.load_count += 1          # 真正「載入」只發生一次\n            print(\"載入模型中…\")\n        return cls._instance\n\n    def predict(self, text):\n        return \"預測：\" + text.upper()\n\na = ModelLoader()\nb = ModelLoader()\nprint(a is b)\nprint(\"載入次數：\", ModelLoader.load_count)\nprint(b.predict(\"hello\"))",
+     "note": "兩次 ModelLoader() 只印出一次「載入模型中…」，而且 a is b 是 True。"
+    },
+    {
+     "title": "用 id 看出是同一個物件",
+     "code": "class Logger:\n    _inst = None\n    def __new__(cls):\n        if cls._inst is None:\n            cls._inst = super().__new__(cls)\n            cls._inst.lines = []\n        return cls._inst\n    def log(self, msg):\n        self.lines.append(msg)\n\nLogger().log(\"開始訓練\")\nLogger().log(\"訓練完成\")\nprint(Logger().lines)\nprint(id(Logger()) == id(Logger()))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "共用設定 Config（{{key}}）",
+     "mode": "func",
+     "func": "class",
+     "params": {
+      "key": [
+       "lr",
+       "model",
+       "lang",
+       "debug"
+      ],
+      "val": [
+       1,
+       7
+      ]
+     },
+     "prompt": "請寫一個單例類別 `Config`：\n1. 不管 `Config()` 呼叫幾次，都回傳同一個實例（所以 `Config() is Config()` 為 True）。\n2. 方法 `set(key, value)`：把 key 的值存起來（不回傳）。\n3. 方法 `get(key)`：回傳 key 對應的值，沒有設定過就回傳 None。\n資料要存在實例裡（例如 settings 字典），並且只在第一次建立時初始化。",
+     "starter": "class Config:\n    # 請在這裡寫 __new__、set、get\n    pass\n",
+     "solution": "class Config:\n    _instance = None\n\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n            cls._instance.settings = {}\n        return cls._instance\n\n    def set(self, key, value):\n        self.settings[key] = value\n\n    def get(self, key):\n        return self.settings.get(key)",
+     "cases": [
+      "Config() is Config()",
+      "(lambda a, b: (a.set('{{key}}', {{val}}), b.get('{{key}}'))[1])(Config(), Config())",
+      "Config().get('nothing')",
+      "(lambda a: (a.set('{{key}}', {{val}}), Config().get('{{key}}')))(Config())[1]"
+     ],
+     "hints": [
+      "用一個類別變數（例如 _instance）存唯一的實例。",
+      "在 __new__(cls) 裡：如果 cls._instance 是 None 才建立，用 super().__new__(cls)。",
+      "settings 字典要在「建立實例的那一次」才建立，不要放在 __init__（會被重設）。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "FunctionDef"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "模型載入器 ModelLoader（{{name}}）",
+     "mode": "func",
+     "func": "class",
+     "params": {
+      "name": [
+       "bert",
+       "gpt",
+       "resnet",
+       "whisper"
+      ],
+      "n": [
+       2,
+       3
+      ]
+     },
+     "prompt": "請寫單例類別 `ModelLoader`：\n1. `ModelLoader()` 永遠回傳同一個實例。\n2. 類別變數 `load_count` 初始為 0，代表「真正載入」的次數；第一次建立實例時加 1，之後不再增加。\n3. 方法 `get_model()`：回傳字串 '{{name}}-model'。\n",
+     "starter": "class ModelLoader:\n    load_count = 0\n    # 請在這裡寫 __new__ 與 get_model\n    pass\n",
+     "solution": "class ModelLoader:\n    _instance = None\n    load_count = 0\n\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n            cls.load_count += 1\n        return cls._instance\n\n    def get_model(self):\n        return \"{{name}}-model\"",
+     "cases": [
+      "ModelLoader() is ModelLoader()",
+      "ModelLoader().get_model()",
+      "[ModelLoader() for _ in range({{n}})] and ModelLoader.load_count",
+      "(lambda a, b: (a.get_model(), b.get_model(), ModelLoader.load_count))(ModelLoader(), ModelLoader())"
+     ],
+     "hints": [
+      "load_count 是類別變數，寫成 cls.load_count += 1。",
+      "只有 _instance 是 None 的那一次才加 1。",
+      "get_model 只要 return 固定格式的字串。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "共用計數器 Counter（連按 {{times}} 次）",
+     "mode": "func",
+     "func": "class",
+     "params": {
+      "times": [
+       2,
+       3,
+       4,
+       5
+      ],
+      "step": [
+       1,
+       2
+      ]
+     },
+     "prompt": "請寫單例類別 `Counter`：\n1. 任何地方 `Counter()` 拿到的都是同一個實例。\n2. 屬性 `value` 初始為 0。\n3. 方法 `increment()`：value 加 {{step}}，並回傳加完之後的 value。\n所以不同變數拿到的 Counter 會一起累加。",
+     "starter": "class Counter:\n    # 請在這裡寫 __new__ 與 increment\n    pass\n",
+     "solution": "class Counter:\n    _instance = None\n\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n            cls._instance.value = 0\n        return cls._instance\n\n    def increment(self):\n        self.value += {{step}}\n        return self.value",
+     "cases": [
+      "[Counter().increment() for _ in range({{times}})]",
+      "(lambda a, b: (a.increment(), b.increment(), a.value))(Counter(), Counter())",
+      "Counter().value",
+      "Counter() is Counter()"
+     ],
+     "hints": [
+      "value 要在第一次建立實例時設成 0，放進 __new__ 的 if 區塊裡。",
+      "increment 用 self.value += 數字，再 return self.value。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D02",
+   "title": "工廠模式 Factory",
+   "minutes": 30,
+   "source": "Python-Design-Patterns-for-AI（arunpshankar）第 2 個模式；Python-100-Days Day 16-20 物件導向進階",
+   "goals": [
+    "了解「依名稱建立物件」為什麼比到處 if/else 好",
+    "會寫簡單工廠函式與註冊式工廠",
+    "知道工廠如何讓 AI 系統輕鬆抽換模型"
+   ],
+   "explain": [
+    {
+     "h": "要解決什麼問題？",
+     "p": "設定檔寫著 `model: text` 或 `model: image`，程式要依這個字串建立對應的模型物件。如果每個用到的地方都寫一長串 `if name == ...`，新增一種模型就要改一堆地方。\n工廠模式（Factory）把「怎麼建立」集中到一個地方：呼叫者只說要什麼（名稱），拿到物件就用，不必知道類別細節。"
+    },
+    {
+     "h": "結構",
+     "p": "三個角色：\n1. 產品的共同介面（例如都有 `predict(text)`）。\n2. 各種具體產品（TextModel、ImageModel…）。\n3. 工廠（函式或類別），根據參數決定建立哪一種。\n呼叫者只依賴「共同介面」，所以產品可以任意增減。"
+    },
+    {
+     "h": "Python 實作",
+     "p": "最簡單的是工廠函式；進階一點用字典把名稱對應到類別，新增產品只要多登記一筆，不用改工廠的邏輯。",
+     "code": "class TextModel:\n    def predict(self, x): return '文字:' + x\n\nclass ImageModel:\n    def predict(self, x): return '圖片:' + x\n\nREGISTRY = {'text': TextModel, 'image': ImageModel}\n\ndef make_model(kind):\n    cls = REGISTRY.get(kind)\n    return cls() if cls else None\n\nprint(make_model('text').predict('hi'))"
+    },
+    {
+     "h": "在 AI 系統的應用",
+     "p": "依設定建立不同的模型（本機小模型／雲端模型）、不同的前處理器（文字斷詞、圖片縮放）、不同的向量資料庫連線。切換模型只要改設定字串，其他程式碼完全不用動。測試時還可以讓工廠回傳假模型，不必真的呼叫 AI。"
+    },
+    {
+     "h": "優缺點與何時不要用",
+     "p": "優點：建立邏輯集中、容易擴充、呼叫端與具體類別解耦。缺點：多了一層間接，簡單專案會顯得囉嗦。\n如果永遠只有一種產品，或建立方式只是 `Model()` 一行，就不需要工廠；Python 的類別本身也能當成值傳來傳去，有時直接傳類別就夠了。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "依名稱建立前處理器",
+     "code": "class Upper:\n    def process(self, t): return t.upper()\nclass Lower:\n    def process(self, t): return t.lower()\nclass Strip:\n    def process(self, t): return t.strip()\n\ndef make_processor(name):\n    table = {\"upper\": Upper, \"lower\": Lower, \"strip\": Strip}\n    if name not in table:\n        raise ValueError(\"不認識的處理器：\" + name)\n    return table[name]()\n\nfor n in [\"strip\", \"upper\", \"lower\"]:\n    print(n, \"->\", make_processor(n).process(\"  Hello AI  \"))\ntry:\n    make_processor(\"zip\")\nexcept ValueError as e:\n    print(\"錯誤：\", e)"
+    },
+    {
+     "title": "註冊式工廠（新增產品不改工廠）",
+     "code": "class ModelFactory:\n    _builders = {}\n\n    @classmethod\n    def register(cls, name, builder):\n        cls._builders[name] = builder\n\n    @classmethod\n    def create(cls, name):\n        return cls._builders[name]()\n\nclass FakeModel:\n    def predict(self, x): return \"假回答：\" + x\n\nModelFactory.register(\"fake\", FakeModel)\nprint(ModelFactory.create(\"fake\").predict(\"你好\"))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "model 工廠（標籤 {{tag}}）",
+     "mode": "func",
+     "func": "make_model",
+     "params": {
+      "tag": [
+       "v1",
+       "v2",
+       "pro",
+       "lite"
+      ],
+      "word": [
+       "hi",
+       "ok"
+      ]
+     },
+     "prompt": "請寫兩個類別與一個工廠函式：\n1. 類別 `TextModel`：方法 `predict(x)` 回傳字串 '[{{tag}}-text] ' + x。\n2. 類別 `ImageModel`：方法 `predict(x)` 回傳字串 '[{{tag}}-image] ' + x。\n3. 函式 `make_model(kind)`：kind 是 'text' 就回傳 TextModel 的新實例，'image' 回傳 ImageModel 的新實例，其他名稱回傳 None。",
+     "starter": "class TextModel:\n    pass\n\nclass ImageModel:\n    pass\n\ndef make_model(kind):\n    pass\n",
+     "solution": "class TextModel:\n    def predict(self, x):\n        return '[{{tag}}-text] ' + x\n\nclass ImageModel:\n    def predict(self, x):\n        return '[{{tag}}-image] ' + x\n\ndef make_model(kind):\n    if kind == 'text':\n        return TextModel()\n    if kind == 'image':\n        return ImageModel()\n    return None",
+     "cases": [
+      "make_model('text').predict('{{word}}')",
+      "make_model('image').predict('{{word}}')",
+      "make_model('audio')",
+      "make_model('text') is make_model('text')",
+      "type(make_model('image')).__name__"
+     ],
+     "hints": [
+      "兩個類別各自有 predict(self, x)，用 return 回傳組好的字串。",
+      "make_model 用 if / elif 判斷 kind。",
+      "每次呼叫都要建立新實例（寫 TextModel()，有括號）；不認識的名稱最後 return None。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "FunctionDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "前處理器工廠 ProcessorFactory（{{sep}}）",
+     "mode": "func",
+     "func": "ProcessorFactory",
+     "params": {
+      "sep": [
+       "_",
+       "-",
+       ".",
+       "+"
+      ]
+     },
+     "prompt": "請寫三個前處理器類別，都有方法 `process(text)`：\n- `Upper`：回傳 text.upper()。\n- `Strip`：回傳 text.strip()。\n- `Dash`：把 text 裡的每個空白換成 '{{sep}}' 後回傳。\n再寫類別 `ProcessorFactory`，有靜態方法 `create(name)`（用 @staticmethod）：name 為 'upper'、'strip'、'dash' 時回傳對應類別的新實例，其他名稱回傳 None。",
+     "starter": "class Upper:\n    pass\n\nclass Strip:\n    pass\n\nclass Dash:\n    pass\n\nclass ProcessorFactory:\n    pass\n",
+     "solution": "class Upper:\n    def process(self, text):\n        return text.upper()\n\nclass Strip:\n    def process(self, text):\n        return text.strip()\n\nclass Dash:\n    def process(self, text):\n        return text.replace(' ', '{{sep}}')\n\nclass ProcessorFactory:\n    @staticmethod\n    def create(name):\n        table = {'upper': Upper, 'strip': Strip, 'dash': Dash}\n        cls = table.get(name)\n        return cls() if cls else None",
+     "cases": [
+      "ProcessorFactory.create('upper').process('ab c')",
+      "ProcessorFactory.create('strip').process('  ab c  ')",
+      "ProcessorFactory.create('dash').process('a b c')",
+      "ProcessorFactory.create('zip')",
+      "ProcessorFactory.create('dash').process(' x ')"
+     ],
+     "hints": [
+      "三個類別結構一樣：一個 process(self, text) 方法。",
+      "字串取代可用 text.replace(舊, 新)。",
+      "create 可以用字典把名稱對應到類別，再用 dict.get 找；找不到就是 None。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "註冊式工廠 ModelFactory（{{label}}）",
+     "mode": "func",
+     "func": "ModelFactory",
+     "params": {
+      "label": [
+       "A",
+       "bert",
+       "小模型",
+       "X9"
+      ],
+      "other": [
+       "B",
+       "gpt"
+      ]
+     },
+     "prompt": "請寫類別 `ModelFactory`（全部用 @classmethod，資料存在類別變數字典 `_builders` 裡）：\n1. `register(name, builder)`：把 builder（一個不需參數的可呼叫物件）登記在 name 下，不回傳。\n2. `create(name)`：呼叫登記過的 builder 並回傳其結果；沒登記過的名稱回傳 None。\n3. `names()`：回傳已登記名稱的串列，依登記順序。",
+     "starter": "class ModelFactory:\n    _builders = {}\n    # 請在這裡寫 register、create、names\n",
+     "solution": "class ModelFactory:\n    _builders = {}\n\n    @classmethod\n    def register(cls, name, builder):\n        cls._builders[name] = builder\n\n    @classmethod\n    def create(cls, name):\n        builder = cls._builders.get(name)\n        return builder() if builder else None\n\n    @classmethod\n    def names(cls):\n        return list(cls._builders)",
+     "cases": [
+      "(ModelFactory.register('m', lambda: '{{label}}'), ModelFactory.create('m'))[1]",
+      "ModelFactory.create('{{label}}')",
+      "(ModelFactory.register('a', dict), ModelFactory.register('{{other}}', list), ModelFactory.names())[2]",
+      "(ModelFactory.register('a', lambda: 1), ModelFactory.register('a', lambda: 2), ModelFactory.create('a'))[2]"
+     ],
+     "hints": [
+      "用 @classmethod 時第一個參數是 cls，可以用 cls._builders 存取字典。",
+      "create 要先查字典，查到才呼叫（builder()）；查不到回傳 None。",
+      "list(字典) 會得到依加入順序排列的所有鍵。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "FunctionDef"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D03",
+   "title": "策略模式 Strategy",
+   "minutes": 30,
+   "source": "Python-Design-Patterns-for-AI（arunpshankar）第 3 個模式；Python-100-Days Day 16-20 物件導向進階",
+   "goals": [
+    "了解「把演算法做成可抽換零件」的想法",
+    "會寫用類別與用函式兩種策略",
+    "能在執行中切換策略"
+   ],
+   "explain": [
+    {
+     "h": "要解決什麼問題？",
+     "p": "同一件事常有好幾種做法：折扣可以打折、可以直接扣金額；文字評分可以看長度、看關鍵字；模型取樣可以貪婪、可以加溫度。如果全塞在一個函式裡用 if/elif 切換，每加一種做法就要改這個大函式，很容易出錯。\n策略模式（Strategy）把每種做法獨立成一個小零件，使用者只負責「拿到某個策略就照用」。"
+    },
+    {
+     "h": "結構",
+     "p": "三個角色：\n1. 策略介面：大家都有同樣的方法（例如 `apply(price)`）。\n2. 具體策略：每種演算法各一個類別。\n3. 環境（Context）：持有一個策略，需要時呼叫它，並提供 `set_strategy` 讓你隨時換。"
+    },
+    {
+     "h": "Python 實作",
+     "p": "Python 的函式也是物件，所以策略不一定要寫成類別，傳一個函式進去就行。需要保存設定（例如折扣比例）時才用類別。",
+     "code": "class PercentOff:\n    def __init__(self, rate): self.rate = rate\n    def apply(self, price): return price * (100 - self.rate) / 100\n\nclass Cart:\n    def __init__(self, strategy): self.strategy = strategy\n    def total(self, price): return self.strategy.apply(price)\n\nprint(Cart(PercentOff(20)).total(500))   # 400.0"
+    },
+    {
+     "h": "在 AI 系統的應用",
+     "p": "不同的文字前處理（只轉小寫／去標點／斷詞）、不同的評分或排序策略、不同的重試與退避策略、不同的取樣方式（貪婪、top-k）、不同的提示詞組合方式。用設定字串選策略，實驗時一行就能對照結果。"
+    },
+    {
+     "h": "優缺點與何時不要用",
+     "p": "優點：符合「開放擴充、封閉修改」，策略可單獨測試、可在執行時替換。缺點：類別數量變多；使用者必須知道有哪些策略可選。\n如果只有兩種做法而且永遠不會增加，一個 if 就夠清楚；如果策略只是一行函式，直接傳函式或 lambda，不必為它建立類別。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "可替換的折扣策略",
+     "code": "class NoDiscount:\n    def apply(self, price): return price\n\nclass PercentOff:\n    def __init__(self, rate): self.rate = rate\n    def apply(self, price): return price * (100 - self.rate) / 100\n\nclass FixedOff:\n    def __init__(self, amount): self.amount = amount\n    def apply(self, price): return max(price - self.amount, 0)\n\nclass Cart:\n    def __init__(self, strategy): self.strategy = strategy\n    def total(self, price): return self.strategy.apply(price)\n\nfor s in [NoDiscount(), PercentOff(10), FixedOff(50)]:\n    print(type(s).__name__, Cart(s).total(300))"
+    },
+    {
+     "title": "用函式當策略：文字評分",
+     "code": "def by_length(text): return len(text)\ndef by_words(text): return len(text.split())\n\ndef rank(texts, strategy):\n    return sorted(texts, key=strategy, reverse=True)\n\ndocs = [\"AI 很有趣\", \"Python design patterns for AI systems\", \"hi\"]\nprint(rank(docs, by_length))\nprint(rank(docs, by_words))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "折扣策略（{{pct}}% 與 {{amt}} 元）",
+     "mode": "func",
+     "func": "Cart",
+     "params": {
+      "pct": [
+       10,
+       20,
+       25
+      ],
+      "amt": [
+       30,
+       50
+      ]
+     },
+     "prompt": "請寫四個類別：\n- `NoDiscount`：方法 `apply(price)` 回傳原價。\n- `PercentOff(rate)`：`apply(price)` 回傳 price * (100 - rate) / 100。\n- `FixedOff(amount)`：`apply(price)` 回傳 max(price - amount, 0)。\n- `Cart(strategy)`：方法 `total(price)` 呼叫 strategy.apply(price) 並回傳；方法 `set_strategy(strategy)` 換掉策略（不回傳）。",
+     "starter": "class NoDiscount:\n    pass\n\nclass PercentOff:\n    pass\n\nclass FixedOff:\n    pass\n\nclass Cart:\n    pass\n",
+     "solution": "class NoDiscount:\n    def apply(self, price):\n        return price\n\nclass PercentOff:\n    def __init__(self, rate):\n        self.rate = rate\n    def apply(self, price):\n        return price * (100 - self.rate) / 100\n\nclass FixedOff:\n    def __init__(self, amount):\n        self.amount = amount\n    def apply(self, price):\n        return max(price - self.amount, 0)\n\nclass Cart:\n    def __init__(self, strategy):\n        self.strategy = strategy\n    def set_strategy(self, strategy):\n        self.strategy = strategy\n    def total(self, price):\n        return self.strategy.apply(price)",
+     "cases": [
+      "Cart(NoDiscount()).total(200)",
+      "Cart(PercentOff({{pct}})).total(200)",
+      "Cart(FixedOff({{amt}})).total(200)",
+      "Cart(FixedOff({{amt}})).total(20)",
+      "(lambda c: (c.total(100), c.set_strategy(PercentOff({{pct}})), c.total(100)))(Cart(NoDiscount()))"
+     ],
+     "hints": [
+      "每種策略都有同名方法 apply(self, price)。",
+      "PercentOff 與 FixedOff 要在 __init__ 保存 rate／amount。",
+      "Cart 只負責把工作交給 self.strategy，不要在裡面判斷是哪種策略。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "文字評分策略（計算字母 {{ch}}）",
+     "mode": "func",
+     "func": "TextScorer",
+     "params": {
+      "ch": [
+       "a",
+       "e",
+       "o",
+       "l"
+      ]
+     },
+     "prompt": "請寫三個「策略函式」，每個都接收一個字串 text 並回傳整數分數：\n- `by_length(text)`：字串長度。\n- `by_words(text)`：以空白切開後的單字數。\n- `count_char(text)`：字母 '{{ch}}' 出現的次數（區分大小寫）。\n再寫類別 `TextScorer(strategy)`：方法 `score(text)` 回傳 strategy(text)；方法 `best(texts)` 回傳 texts 中分數最高的字串（分數相同取最前面的；texts 不會是空的）。",
+     "starter": "def by_length(text):\n    pass\n\ndef by_words(text):\n    pass\n\ndef count_char(text):\n    pass\n\nclass TextScorer:\n    pass\n",
+     "solution": "def by_length(text):\n    return len(text)\n\ndef by_words(text):\n    return len(text.split())\n\ndef count_char(text):\n    return text.count('{{ch}}')\n\nclass TextScorer:\n    def __init__(self, strategy):\n        self.strategy = strategy\n\n    def score(self, text):\n        return self.strategy(text)\n\n    def best(self, texts):\n        return max(texts, key=self.strategy)",
+     "cases": [
+      "TextScorer(by_length).score('hello world')",
+      "TextScorer(by_words).score('a bb  ccc')",
+      "TextScorer(count_char).score('hello all the apple eel foo')",
+      "TextScorer(by_length).best(['ab', 'abcd', 'abc'])",
+      "TextScorer(by_words).best(['a b', 'c d', 'e'])"
+     ],
+     "hints": [
+      "策略就是函式，TextScorer 把它存在 self.strategy，要用時 self.strategy(text)。",
+      "字串有 .count() 與 .split() 方法可以用。",
+      "best 可以用 max(texts, key=...)，max 遇到同分會留下第一個。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "FunctionDef"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "斷詞策略 Tokenizer（分隔符 {{sep}}）",
+     "mode": "func",
+     "func": "Tokenizer",
+     "params": {
+      "sep": [
+       ",",
+       ";",
+       "|",
+       "-"
+      ]
+     },
+     "prompt": "請寫三個策略類別，都有方法 `split(text)` 回傳字串串列：\n- `WhitespaceSplit`：回傳 text.split()。\n- `CharSplit`：回傳 text 的每個字元組成的串列。\n- `DelimSplit(sep)`：回傳 text.split(sep)。\n再寫類別 `Tokenizer(strategy)`：方法 `tokenize(text)` 呼叫 strategy.split(text)；方法 `set_strategy(strategy)` 換策略。",
+     "starter": "class WhitespaceSplit:\n    pass\n\nclass CharSplit:\n    pass\n\nclass DelimSplit:\n    pass\n\nclass Tokenizer:\n    pass\n",
+     "solution": "class WhitespaceSplit:\n    def split(self, text):\n        return text.split()\n\nclass CharSplit:\n    def split(self, text):\n        return list(text)\n\nclass DelimSplit:\n    def __init__(self, sep):\n        self.sep = sep\n    def split(self, text):\n        return text.split(self.sep)\n\nclass Tokenizer:\n    def __init__(self, strategy):\n        self.strategy = strategy\n    def set_strategy(self, strategy):\n        self.strategy = strategy\n    def tokenize(self, text):\n        return self.strategy.split(text)",
+     "cases": [
+      "Tokenizer(WhitespaceSplit()).tokenize('a b  c')",
+      "Tokenizer(CharSplit()).tokenize('abc')",
+      "Tokenizer(DelimSplit('{{sep}}')).tokenize('x{{sep}}y{{sep}}z')",
+      "(lambda t: (t.tokenize('ab cd'), t.set_strategy(CharSplit()), t.tokenize('ab cd')))(Tokenizer(WhitespaceSplit()))"
+     ],
+     "hints": [
+      "list('abc') 會得到 ['a', 'b', 'c']。",
+      "DelimSplit 要在 __init__ 記住分隔符號。",
+      "set_strategy 只是把 self.strategy 換成新的，不需要回傳值。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D04",
+   "title": "觀察者模式 Observer",
+   "minutes": 30,
+   "source": "Python-Design-Patterns-for-AI（arunpshankar）第 4 個模式；Python-100-Days Day 16-20 物件導向進階",
+   "goals": [
+    "了解「訂閱／發布」如何讓程式零件互相不認識",
+    "會寫 attach／notify 與主題式 EventBus",
+    "知道觀察者在 AI 訓練進度通知中的用途"
+   ],
+   "explain": [
+    {
+     "h": "要解決什麼問題？",
+     "p": "模型訓練每跑完一個 epoch，可能要：更新畫面進度條、寫日誌、存檢查點、通知手機。如果訓練程式裡直接寫死這些動作，它就會和每個功能緊緊綁在一起，想加一個新通知還得去改訓練程式。\n觀察者模式（Observer）讓「事件的來源」只管喊一聲，對這件事有興趣的「觀察者」事先登記，來源就會自動通知它們。"
+    },
+    {
+     "h": "結構",
+     "p": "兩個角色：\n1. 主題（Subject／Publisher）：保存觀察者清單，提供 `subscribe`（訂閱）、`unsubscribe`（取消）、`notify`（通知）。\n2. 觀察者（Observer／Subscriber）：一個可以被呼叫的東西（函式或有特定方法的物件），收到通知就做自己的事。\n主題不知道觀察者做什麼，觀察者之間也彼此不認識。"
+    },
+    {
+     "h": "Python 實作",
+     "p": "Python 裡觀察者最簡單就是「函式」：主題把函式放進串列，通知時逐一呼叫。",
+     "code": "class Notifier:\n    def __init__(self):\n        self._subs = []\n    def subscribe(self, fn):\n        self._subs.append(fn)\n    def notify(self, *args):\n        for fn in self._subs:\n            fn(*args)\n\nn = Notifier()\nn.subscribe(lambda e: print('畫面更新 epoch', e))\nn.subscribe(lambda e: print('寫入日誌 epoch', e))\nn.notify(1)"
+    },
+    {
+     "h": "在 AI 系統的應用",
+     "p": "訓練進度通知（進度條、日誌、早停判斷）、模型更新後通知快取清除、資料到達時觸發處理、聊天機器人的訊息事件。進階版是「事件匯流排」：依主題（topic）分類，訂閱者只收到自己有興趣的主題。"
+    },
+    {
+     "h": "優缺點與何時不要用",
+     "p": "優點：來源與接收者鬆散耦合，隨時增減觀察者。缺點：通知順序不明顯、除錯時較難追「誰被呼叫了」；忘記取消訂閱會造成記憶體殘留；觀察者出錯可能影響其他觀察者。\n如果只有一個固定的接收者，直接呼叫就好；需要嚴格順序或回傳值時，用管線或一般函式呼叫更清楚。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "訓練進度通知",
+     "code": "class Trainer:\n    def __init__(self, epochs):\n        self.epochs = epochs\n        self.observers = []\n\n    def add_observer(self, fn):\n        self.observers.append(fn)\n\n    def run(self):\n        for e in range(1, self.epochs + 1):\n            loss = round(1 / e, 3)          # 假裝 loss 逐步下降\n            for fn in self.observers:\n                fn(e, loss)\n\nlog = []\nt = Trainer(3)\nt.add_observer(lambda e, l: print(\"畫面：第\", e, \"輪 loss =\", l))\nt.add_observer(lambda e, l: log.append(l))\nt.run()\nprint(\"日誌：\", log)"
+    },
+    {
+     "title": "依主題的事件匯流排",
+     "code": "class EventBus:\n    def __init__(self):\n        self.topics = {}\n\n    def subscribe(self, topic, fn):\n        self.topics.setdefault(topic, []).append(fn)\n\n    def publish(self, topic, data):\n        handlers = self.topics.get(topic, [])\n        for fn in handlers:\n            fn(data)\n        return len(handlers)\n\nbus = EventBus()\nbus.subscribe(\"model_ready\", lambda d: print(\"載入完成：\", d))\nbus.subscribe(\"error\", lambda d: print(\"錯誤：\", d))\nprint(bus.publish(\"model_ready\", \"bert\"))\nprint(bus.publish(\"nobody\", \"x\"))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "訓練通知 TrainingNotifier（loss {{loss}}）",
+     "mode": "func",
+     "func": "TrainingNotifier",
+     "params": {
+      "loss": [
+       0.9,
+       0.75,
+       0.5,
+       0.25
+      ],
+      "ep": [
+       1,
+       3
+      ]
+     },
+     "prompt": "請寫類別 `TrainingNotifier`：\n1. `subscribe(fn)`：登記一個觀察者函式 fn(epoch, loss)。\n2. `notify(epoch, loss)`：依登記順序呼叫每個觀察者 fn(epoch, loss)，並回傳「被通知的觀察者數量」。\n3. 沒有任何訂閱者時 notify 回傳 0。",
+     "starter": "class TrainingNotifier:\n    pass\n",
+     "solution": "class TrainingNotifier:\n    def __init__(self):\n        self.observers = []\n\n    def subscribe(self, fn):\n        self.observers.append(fn)\n\n    def notify(self, epoch, loss):\n        for fn in self.observers:\n            fn(epoch, loss)\n        return len(self.observers)",
+     "cases": [
+      "TrainingNotifier().notify({{ep}}, {{loss}})",
+      "(lambda log, n: (n.subscribe(lambda e, l: log.append((e, l))), n.notify({{ep}}, {{loss}}), n.notify(9, 0.1), log)[-1])([], TrainingNotifier())",
+      "(lambda log, n: (n.subscribe(lambda e, l: log.append('A')), n.subscribe(lambda e, l: log.append('B')), n.notify({{ep}}, {{loss}}), log))([], TrainingNotifier())[2:]",
+      "(lambda n: (n.subscribe(print), n.subscribe(print), n.notify({{ep}}, {{loss}})))(TrainingNotifier())[2]"
+     ],
+     "hints": [
+      "在 __init__ 建立一個空串列 self.observers。",
+      "notify 用 for 迴圈逐一呼叫 fn(epoch, loss)。",
+      "迴圈結束後 return len(self.observers)。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "For"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "事件匯流排 EventBus（主題 {{topic}}）",
+     "mode": "func",
+     "func": "EventBus",
+     "params": {
+      "topic": [
+       "train_done",
+       "error",
+       "model_ready",
+       "tick"
+      ],
+      "data": [
+       "x",
+       "ok"
+      ]
+     },
+     "prompt": "請寫類別 `EventBus`：\n1. `subscribe(topic, fn)`：把 fn 登記到主題 topic。\n2. `unsubscribe(topic, fn)`：把 fn 從該主題移除（若不存在就什麼也不做）。\n3. `publish(topic, data)`：呼叫該主題所有訂閱者 fn(data)，回傳被呼叫的數量；沒有人訂閱的主題回傳 0。",
+     "starter": "class EventBus:\n    pass\n",
+     "solution": "class EventBus:\n    def __init__(self):\n        self.topics = {}\n\n    def subscribe(self, topic, fn):\n        self.topics.setdefault(topic, []).append(fn)\n\n    def unsubscribe(self, topic, fn):\n        handlers = self.topics.get(topic, [])\n        if fn in handlers:\n            handlers.remove(fn)\n\n    def publish(self, topic, data):\n        handlers = list(self.topics.get(topic, []))\n        for fn in handlers:\n            fn(data)\n        return len(handlers)",
+     "cases": [
+      "EventBus().publish('{{topic}}', '{{data}}')",
+      "(lambda log, b: (b.subscribe('{{topic}}', log.append), b.publish('{{topic}}', '{{data}}'), b.publish('zzz', 'y'), log)[1:])([], EventBus())",
+      "(lambda log, b, f: (b.subscribe('t', f), b.unsubscribe('t', f), b.publish('t', 1), log)[2:])([], EventBus(), str)",
+      "(lambda b: (b.unsubscribe('{{topic}}', str), b.publish('{{topic}}', 1)))(EventBus())",
+      "(lambda log, b: (b.subscribe('a', log.append), b.subscribe('a', log.append), b.publish('a', '{{data}}')))([], EventBus())"
+     ],
+     "hints": [
+      "用字典保存：主題 → 函式串列。dict.setdefault(topic, []) 很方便。",
+      "publish 要先取得該主題的串列（沒有就用空串列），逐一呼叫後回傳串列長度。",
+      "unsubscribe 先檢查 fn 在不在串列裡再 remove，避免出錯。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "訓練進度 Trainer（{{epochs}} 輪）",
+     "mode": "func",
+     "func": "Trainer",
+     "params": {
+      "epochs": [
+       2,
+       4,
+       5,
+       10
+      ]
+     },
+     "prompt": "請寫類別 `Trainer(epochs)`：\n1. `add_observer(fn)`：登記觀察者 fn(epoch, percent)。\n2. `run()`：從第 1 輪跑到第 epochs 輪，每輪結束時通知所有觀察者，epoch 是目前輪數，percent 是 epoch * 100 // epochs（整數）。run 最後回傳 epochs。\n例如 epochs 是 4，觀察者依序收到的 percent 為 25、50、75、100。",
+     "starter": "class Trainer:\n    pass\n",
+     "solution": "class Trainer:\n    def __init__(self, epochs):\n        self.epochs = epochs\n        self.observers = []\n\n    def add_observer(self, fn):\n        self.observers.append(fn)\n\n    def run(self):\n        for e in range(1, self.epochs + 1):\n            percent = e * 100 // self.epochs\n            for fn in self.observers:\n                fn(e, percent)\n        return self.epochs",
+     "cases": [
+      "(lambda log, t: (t.add_observer(lambda e, p: log.append(p)), t.run(), log)[-1])([], Trainer({{epochs}}))",
+      "(lambda log, t: (t.add_observer(lambda e, p: log.append(e)), t.run(), log)[-1])([], Trainer({{epochs}}))",
+      "Trainer({{epochs}}).run()",
+      "(lambda log, t: (t.add_observer(lambda e, p: log.append('A')), t.add_observer(lambda e, p: log.append('B')), t.run(), log)[-1])([], Trainer({{epochs}}))"
+     ],
+     "hints": [
+      "range(1, epochs + 1) 可以得到第 1 到第 epochs 輪。",
+      "百分比用整數除法 //。",
+      "外層迴圈跑輪數，內層迴圈通知每個觀察者。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "For"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D05",
+   "title": "裝飾者模式 Decorator Pattern",
+   "minutes": 35,
+   "source": "Python-Design-Patterns-for-AI（arunpshankar）第 5 個模式；Python-100-Days Day 16-20 物件導向進階",
+   "goals": [
+    "了解「包一層、加功能、介面不變」的想法",
+    "會寫包裝類別（記錄、快取）",
+    "分清楚裝飾者模式與 Python 的 @ 裝飾器語法，並會寫帶參數的重試裝飾器"
+   ],
+   "explain": [
+    {
+     "h": "要解決什麼問題？",
+     "p": "你有一個模型物件，想幫它加上：每次呼叫都記錄、相同輸入用快取、失敗自動重試。如果每個功能都用繼承做出新類別（LoggedModel、CachedModel、LoggedCachedModel…），組合一多類別就爆炸。\n裝飾者模式（Decorator Pattern）的做法：寫一個「包裝物件」，內部拿著原本的物件，對外介面一模一樣，只在呼叫前後加料。包裝可以一層疊一層。"
+    },
+    {
+     "h": "結構",
+     "p": "1. 共同介面（例如 `predict(x)`）。\n2. 被包裝的原物件。\n3. 裝飾者：持有一個同介面的物件，實作同樣的方法，內部呼叫它並加上額外行為。\n因為裝飾者本身也符合介面，所以可以再被別的裝飾者包起來：`Logged(Cached(model))`。"
+    },
+    {
+     "h": "Python 實作",
+     "p": "下面的 `Logged` 包住任何有 `predict` 的物件。注意它不修改原物件，只是在外面多一層。",
+     "code": "class FakeModel:\n    def predict(self, x): return x.upper()\n\nclass Logged:\n    def __init__(self, model):\n        self.model = model\n        self.logs = []\n    def predict(self, x):\n        self.logs.append('輸入:' + x)\n        return self.model.predict(x)\n\nm = Logged(FakeModel())\nprint(m.predict('abc'), m.logs)"
+    },
+    {
+     "h": "和 Python 的 @ 裝飾器有什麼關係？",
+     "p": "Python 的 `@decorator` 是語言內建的語法糖：`@d` 放在函式上，等於 `f = d(f)`，也就是「拿一個函式、回傳一個加強版函式」，精神和裝飾者模式相同，只是包的是函式而不是物件。\n兩者可以互相搭配：用 @ 裝飾器幫函式加計時、快取（標準庫的 `functools.lru_cache`）、重試；用包裝類別幫有狀態的物件加功能。",
+     "code": "def retry(times):\n    def deco(fn):\n        def wrapper(*a):\n            for _ in range(times):\n                try:\n                    return fn(*a)\n                except Exception:\n                    pass\n        return wrapper\n    return deco"
+    },
+    {
+     "h": "在 AI 系統的應用與取捨",
+     "p": "應用：呼叫雲端模型時加重試、加記錄、加快取（同樣的問題不重複付費）、加限流、加輸入檢查。優點：功能可以自由組合、不改原本程式。缺點：包太多層時除錯難追，順序也會影響結果（先快取再記錄，與先記錄再快取，日誌內容不同）。\n如果只是一個地方要加功能，直接寫在那裡就好，不需要為它設計裝飾者。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "記錄＋快取，疊兩層",
+     "code": "class FakeModel:\n    def __init__(self):\n        self.calls = 0\n    def predict(self, x):\n        self.calls += 1\n        return \"回答：\" + x\n\nclass Cached:\n    def __init__(self, model):\n        self.model = model\n        self.cache = {}\n    def predict(self, x):\n        if x not in self.cache:\n            self.cache[x] = self.model.predict(x)\n        return self.cache[x]\n\nclass Logged:\n    def __init__(self, model):\n        self.model = model\n    def predict(self, x):\n        print(\"[log] 收到：\", x)\n        return self.model.predict(x)\n\nbase = FakeModel()\nm = Logged(Cached(base))\nm.predict(\"你好\")\nm.predict(\"你好\")\nm.predict(\"再見\")\nprint(\"真正呼叫模型次數：\", base.calls)"
+    },
+    {
+     "title": "@ 裝飾器：計算呼叫次數",
+     "code": "def count_calls(fn):\n    def wrapper(*args):\n        wrapper.count += 1\n        return fn(*args)\n    wrapper.count = 0\n    return wrapper\n\n@count_calls\ndef predict(x):\n    return x[::-1]\n\npredict(\"abc\")\npredict(\"xyz\")\nprint(predict.count)"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "記錄包裝 LoggedModel（回答前綴 {{word}}）",
+     "mode": "func",
+     "func": "LoggedModel",
+     "params": {
+      "word": [
+       "ans",
+       "ok",
+       "echo",
+       "AI"
+      ]
+     },
+     "prompt": "起始程式已提供 `FakeModel`（predict(x) 回傳 '{{word}}:' + x）。請寫裝飾者類別 `LoggedModel(model)`：\n1. 屬性 `logs` 初始為空串列。\n2. 方法 `predict(x)`：先把字串 'predict:' + x 加進 logs，再回傳 model.predict(x) 的結果。",
+     "starter": "class FakeModel:\n    def predict(self, x):\n        return '{{word}}:' + x\n\nclass LoggedModel:\n    pass\n",
+     "solution": "class FakeModel:\n    def predict(self, x):\n        return '{{word}}:' + x\n\nclass LoggedModel:\n    def __init__(self, model):\n        self.model = model\n        self.logs = []\n\n    def predict(self, x):\n        self.logs.append('predict:' + x)\n        return self.model.predict(x)",
+     "cases": [
+      "LoggedModel(FakeModel()).predict('a')",
+      "LoggedModel(FakeModel()).logs",
+      "(lambda m: (m.predict('a'), m.predict('b'), m.logs))(LoggedModel(FakeModel()))",
+      "LoggedModel(LoggedModel(FakeModel())).predict('z')"
+     ],
+     "hints": [
+      "__init__(self, model) 要把 model 存起來，並建立空的 logs。",
+      "predict 先記錄再呼叫 self.model.predict(x)。",
+      "因為被包住的物件也有 predict，LoggedModel 可以包 LoggedModel。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "快取包裝 CachedModel（{{x}}）",
+     "mode": "func",
+     "func": "CachedModel",
+     "params": {
+      "x": [
+       "b",
+       "hello",
+       "z",
+       "q"
+      ],
+      "mark": [
+       "#",
+       "*"
+      ]
+     },
+     "prompt": "起始程式已提供 `FakeModel`：predict(x) 回傳 '{{mark}}' + x.upper()，並把屬性 calls 加 1。請寫 `CachedModel(model)`：\n方法 `predict(x)`：同樣的 x 只會真的呼叫 model.predict 一次，之後直接回傳之前的結果（用字典快取）。",
+     "starter": "class FakeModel:\n    def __init__(self):\n        self.calls = 0\n    def predict(self, x):\n        self.calls += 1\n        return '{{mark}}' + x.upper()\n\nclass CachedModel:\n    pass\n",
+     "solution": "class FakeModel:\n    def __init__(self):\n        self.calls = 0\n    def predict(self, x):\n        self.calls += 1\n        return '{{mark}}' + x.upper()\n\nclass CachedModel:\n    def __init__(self, model):\n        self.model = model\n        self.cache = {}\n\n    def predict(self, x):\n        if x not in self.cache:\n            self.cache[x] = self.model.predict(x)\n        return self.cache[x]",
+     "cases": [
+      "CachedModel(FakeModel()).predict('{{x}}')",
+      "(lambda f: (lambda c: (c.predict('a'), c.predict('a'), c.predict('{{x}}'), f.calls))(CachedModel(f)))(FakeModel())",
+      "(lambda f: (lambda c: [c.predict('k') for _ in range(5)] and f.calls)(CachedModel(f)))(FakeModel())",
+      "(lambda f: (lambda c: (c.predict('{{x}}'), c.predict('{{x}}')))(CachedModel(f)))(FakeModel())"
+     ],
+     "hints": [
+      "__init__ 要建立一個空字典 self.cache。",
+      "先檢查 x 有沒有在 cache 裡；沒有才呼叫 self.model.predict(x) 並存起來。",
+      "最後都是從 cache 取值回傳。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "重試裝飾器 retry（最多 {{times}} 次）",
+     "mode": "func",
+     "func": "retry",
+     "params": {
+      "times": [
+       2,
+       3,
+       4
+      ],
+      "ret": [
+       "ok",
+       "done"
+      ]
+     },
+     "prompt": "起始程式已提供 `make_flaky(fail_times)`：回傳一個函式，前 fail_times 次呼叫會丟出 RuntimeError，之後呼叫回傳 '{{ret}}'。\n請寫帶參數的裝飾器 `retry(times)`：\n用法 `retry(n)(fn)()` 會回傳一個新函式，呼叫時最多嘗試 fn 共 n 次；只要某次成功就回傳那次的結果；全部 n 次都丟例外就回傳 None（不要把例外丟出去）。",
+     "starter": "def make_flaky(fail_times):\n    state = {'n': 0}\n    def fn():\n        state['n'] += 1\n        if state['n'] <= fail_times:\n            raise RuntimeError('fail')\n        return '{{ret}}'\n    return fn\n\ndef retry(times):\n    pass\n",
+     "solution": "def make_flaky(fail_times):\n    state = {'n': 0}\n    def fn():\n        state['n'] += 1\n        if state['n'] <= fail_times:\n            raise RuntimeError('fail')\n        return '{{ret}}'\n    return fn\n\ndef retry(times):\n    def deco(fn):\n        def wrapper():\n            for _ in range(times):\n                try:\n                    return fn()\n                except Exception:\n                    pass\n            return None\n        return wrapper\n    return deco",
+     "cases": [
+      "retry({{times}})(make_flaky(0))()",
+      "retry({{times}})(make_flaky(1))()",
+      "retry({{times}})(make_flaky({{times}} - 1))()",
+      "retry({{times}})(make_flaky({{times}}))()",
+      "retry({{times}})(lambda: 'fixed')()"
+     ],
+     "hints": [
+      "retry(times) 要回傳 deco，deco(fn) 再回傳 wrapper（三層函式）。",
+      "wrapper 裡用 for 迴圈嘗試 times 次，每次用 try / except 包住 fn()。",
+      "成功就 return；迴圈跑完還沒成功，最後 return None。"
+     ],
+     "must_use": [
+      "FunctionDef",
+      "Try",
+      "Return"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D06",
+   "title": "管線與責任鏈 Pipeline／Chain of Responsibility",
+   "minutes": 35,
+   "source": "Python-Design-Patterns-for-AI（arunpshankar）第 6 個模式；Python-100-Days Day 16-20 物件導向進階",
+   "goals": [
+    "了解管線（資料一關一關加工）與責任鏈（請求交給能處理的人）的差別",
+    "會寫可串接步驟的 Pipeline 類別",
+    "會寫 set_next 形式的責任鏈"
+   ],
+   "explain": [
+    {
+     "h": "要解決什麼問題？",
+     "p": "AI 的資料在進模型前常要經過很多步驟：去空白、轉小寫、去標點、斷詞…。如果全寫在同一個巨大函式，很難重用、也難只換掉其中一步。\n另一種情況是：一個請求有好幾位「處理者」，每個只處理自己負責的，處理不了就往下交，例如客服先交給機器人、機器人不會再交給真人。這兩種都是「把事情串成一條線」。"
+    },
+    {
+     "h": "兩者的差別",
+     "p": "管線（Pipeline）：每一步都會處理，上一步的輸出是下一步的輸入，最後得到加工結果。\n責任鏈（Chain of Responsibility）：請求沿著鏈傳遞，「第一個能處理的人」處理完就停止，後面的不用再做。\n共同點：每個零件只管自己，新增或調換順序都很容易。"
+    },
+    {
+     "h": "Python 實作：管線",
+     "p": "管線的步驟就是函式。`run` 用迴圈把資料依序餵給每個步驟。方法回傳 `self` 就能用鏈式寫法 `.add(f).add(g)`。",
+     "code": "class Pipeline:\n    def __init__(self, steps=None):\n        self.steps = list(steps or [])\n    def add(self, step):\n        self.steps.append(step)\n        return self\n    def run(self, data):\n        for step in self.steps:\n            data = step(data)\n        return data\n\nprint(Pipeline([str.strip, str.lower]).run('  ABC '))"
+    },
+    {
+     "h": "Python 實作：責任鏈",
+     "p": "每個處理者保存「下一個」。自己處理得了就回傳結果，否則交給下一個；到鏈尾還沒人處理就回傳預設值。",
+     "code": "class Handler:\n    def __init__(self, name, limit):\n        self.name, self.limit, self.next = name, limit, None\n    def set_next(self, h):\n        self.next = h\n        return h\n    def handle(self, v):\n        if v <= self.limit:\n            return self.name\n        return self.next.handle(v) if self.next else '無人處理'"
+    },
+    {
+     "h": "在 AI 系統的應用與取捨",
+     "p": "管線：文字清洗→斷詞→向量化→模型→後處理；scikit-learn 的 Pipeline 就是這個概念。責任鏈：內容審查（先擋關鍵字、再擋模型判斷）、路由（小模型答不了就交給大模型）。\n缺點：中途出錯難定位（可記錄每一步結果）；責任鏈可能沒人處理，要有預設回應。如果步驟固定只有兩三步，直接依序呼叫函式更簡單。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "文字前處理管線",
+     "code": "import string\n\nclass Pipeline:\n    def __init__(self, steps=None):\n        self.steps = list(steps or [])\n    def add(self, step):\n        self.steps.append(step)\n        return self\n    def run(self, data):\n        for step in self.steps:\n            data = step(data)\n        return data\n\ndef remove_punct(s):\n    return \"\".join(c for c in s if c not in string.punctuation)\n\np = Pipeline().add(str.strip).add(str.lower).add(remove_punct).add(str.split)\nprint(p.run(\"  Hello, World! Python-AI  \"))"
+    },
+    {
+     "title": "客服責任鏈",
+     "code": "class Handler:\n    def __init__(self, name, can):\n        self.name, self.can, self.next = name, can, None\n    def set_next(self, h):\n        self.next = h\n        return h\n    def handle(self, q):\n        if self.can(q):\n            return self.name + \" 回答了：\" + q\n        if self.next:\n            return self.next.handle(q)\n        return \"沒有人能回答：\" + q\n\nbot = Handler(\"機器人\", lambda q: \"密碼\" in q)\nstaff = Handler(\"客服\", lambda q: \"退款\" in q)\nboss = Handler(\"主管\", lambda q: True)\nbot.set_next(staff).set_next(boss)\nfor q in [\"忘記密碼\", \"我要退款\", \"我要投訴\"]:\n    print(bot.handle(q))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "資料管線 Pipeline（後綴 {{suf}}）",
+     "mode": "func",
+     "func": "Pipeline",
+     "params": {
+      "suf": [
+       "!",
+       "?",
+       "_ok",
+       "..."
+      ],
+      "w": [
+       "  ABC ",
+       "  Hello World  "
+      ]
+     },
+     "prompt": "請寫類別 `Pipeline`：\n1. `Pipeline(steps=None)`：steps 是函式串列（None 代表空串列），要複製成自己的串列。\n2. `add(step)`：加入一個步驟，並回傳 self（方便鏈式呼叫）。\n3. `run(data)`：把 data 依序交給每個步驟（上一步的輸出是下一步的輸入），回傳最後的結果；沒有步驟時直接回傳 data。",
+     "starter": "class Pipeline:\n    pass\n",
+     "solution": "class Pipeline:\n    def __init__(self, steps=None):\n        self.steps = list(steps or [])\n\n    def add(self, step):\n        self.steps.append(step)\n        return self\n\n    def run(self, data):\n        for step in self.steps:\n            data = step(data)\n        return data",
+     "cases": [
+      "Pipeline([str.strip, str.lower]).run('{{w}}')",
+      "Pipeline([str.strip, lambda s: s + '{{suf}}']).run('{{w}}')",
+      "Pipeline().run('{{w}}')",
+      "Pipeline().add(str.upper).add(str.strip).run('{{w}}')",
+      "Pipeline([len, lambda n: n * 2]).run('abcd')"
+     ],
+     "hints": [
+      "__init__ 裡用 list(steps or []) 就能處理 None 的情況。",
+      "add 要 return self。",
+      "run 用 for 迴圈：data = step(data)。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "For",
+      "Return"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "責任鏈 Handler（{{v}}）",
+     "mode": "func",
+     "func": "Handler",
+     "params": {
+      "v": [
+       5,
+       50,
+       500,
+       5000
+      ]
+     },
+     "prompt": "請寫類別 `Handler(name, max_value)`：\n1. `set_next(h)`：設定下一個處理者，並回傳 h（方便連續串接）。\n2. `handle(value)`：若 value <= max_value 就回傳自己的 name；否則交給下一個處理者的 handle；如果沒有下一個，回傳字串 'unhandled'。",
+     "starter": "class Handler:\n    pass\n",
+     "solution": "class Handler:\n    def __init__(self, name, max_value):\n        self.name = name\n        self.max_value = max_value\n        self.next = None\n\n    def set_next(self, h):\n        self.next = h\n        return h\n\n    def handle(self, value):\n        if value <= self.max_value:\n            return self.name\n        if self.next:\n            return self.next.handle(value)\n        return \"unhandled\"",
+     "cases": [
+      "(lambda a, b, c: (a.set_next(b), b.set_next(c), a.handle({{v}}))[-1])(Handler('S', 10), Handler('M', 100), Handler('L', 1000))",
+      "(lambda a, b: (a.set_next(b), a.handle(10))[-1])(Handler('S', 10), Handler('M', 100))",
+      "Handler('S', 10).handle(11)",
+      "(lambda a, b, c: (a.set_next(b).set_next(c), a.handle(100), a.handle(101)))(Handler('S', 10), Handler('M', 100), Handler('L', 1000))[1:]"
+     ],
+     "hints": [
+      "__init__ 要記住 name、max_value，並把 next 設為 None。",
+      "set_next 把 self.next 設為 h 之後 return h。",
+      "handle：先判斷自己能不能處理；不行再看有沒有 self.next；都沒有就回傳 'unhandled'。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "If",
+      "Return"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "管線追蹤 trace（連接符 {{sep}}）",
+     "mode": "func",
+     "func": "Pipeline",
+     "params": {
+      "sep": [
+       "_",
+       "-",
+       ".",
+       "+"
+      ]
+     },
+     "prompt": "請寫類別 `Pipeline(steps)`：\n1. `run(data)`：依序套用所有步驟，回傳最後結果。\n2. `trace(data)`：回傳串列，內容是「每個步驟處理完之後」的結果，依步驟順序（不含原始輸入）；沒有步驟時回傳 []。\n例如步驟是 [str.strip, str.upper]，trace('  a ') 回傳 ['a', 'A']。",
+     "starter": "class Pipeline:\n    pass\n",
+     "solution": "class Pipeline:\n    def __init__(self, steps):\n        self.steps = list(steps)\n\n    def run(self, data):\n        for step in self.steps:\n            data = step(data)\n        return data\n\n    def trace(self, data):\n        out = []\n        for step in self.steps:\n            data = step(data)\n            out.append(data)\n        return out",
+     "cases": [
+      "Pipeline([str.strip, str.lower, lambda s: s.replace(' ', '{{sep}}')]).trace('  Hello World ')",
+      "Pipeline([str.strip, str.lower, lambda s: s.replace(' ', '{{sep}}')]).run('  Hello World ')",
+      "Pipeline([]).trace('abc')",
+      "Pipeline([str.split, len]).trace('a b c')"
+     ],
+     "hints": [
+      "trace 和 run 很像，只是要把每一步的結果收集起來。",
+      "先建立空串列 out，每套用一步就 out.append(data)。",
+      "最後回傳 out，注意不含原始輸入。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "For",
+      "Return"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D07",
+   "title": "轉接器模式 Adapter",
+   "minutes": 30,
+   "source": "Python-Design-Patterns-for-AI（arunpshankar）第 7 個模式；Python-100-Days Day 16-20 物件導向進階",
+   "goals": [
+    "了解轉接器像「電源轉接頭」：不改原物件，只改介面",
+    "會把方法名稱或資料格式不同的服務包成統一介面",
+    "知道 AI 系統串接多家服務時為什麼需要轉接器"
+   ],
+   "explain": [
+    {
+     "h": "要解決什麼問題？",
+     "p": "你的程式想統一呼叫「聊天模型」：`chat(msg)`。但 A 公司的 SDK 叫 `generate(prompt)`、B 公司叫 `complete(text, max_len)`，舊系統甚至回傳一串 CSV 文字。你不能（或不該）去改別人的程式碼。\n轉接器模式（Adapter）就像出國用的電源轉接頭：在中間加一個小類別，把「對方的介面」翻譯成「你期望的介面」。"
+    },
+    {
+     "h": "結構",
+     "p": "1. 目標介面（Target）：你的程式期望的介面，例如 `chat(msg)`。\n2. 被轉接者（Adaptee）：既有、介面不合的類別。\n3. 轉接器（Adapter）：實作目標介面，內部持有被轉接者，把呼叫翻譯過去，必要時順便轉換資料格式。\n使用者只認目標介面，完全不知道背後是誰。"
+    },
+    {
+     "h": "Python 實作",
+     "p": "轉接器通常用「組合」：把被轉接者放進屬性裡，自己提供統一的方法。Python 是動態語言，不需要事先宣告介面，方法名稱對就能用（鴨子型別）。",
+     "code": "class ServiceA:\n    def generate(self, prompt): return 'A:' + prompt\n\nclass AdapterA:\n    def __init__(self, service):\n        self.service = service\n    def chat(self, msg):\n        return self.service.generate(msg)\n\nprint(AdapterA(ServiceA()).chat('hi'))"
+    },
+    {
+     "h": "在 AI 系統的應用",
+     "p": "串接不同廠商的模型（統一成 `chat`）、把舊系統的資料格式（CSV、XML）轉成新系統用的字典、把不同感測器的讀值統一單位、為測試用的假服務提供同樣介面。換一家服務商時，只需要換轉接器，主要流程完全不動。"
+    },
+    {
+     "h": "優缺點與何時不要用",
+     "p": "優點：不改既有程式、符合「單一職責」（轉換邏輯集中）、容易替換。缺點：多一層類別；若被轉接者介面差太多，轉接器會變得很胖。\n如果你能直接修改被轉接的類別，直接改好更簡單；轉接器是用在「不能改」或「有多個來源要統一」的時候。與裝飾者的差別：裝飾者保持介面不變、加功能；轉接器改變介面、功能不變。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "統一不同廠商的聊天介面",
+     "code": "class ServiceA:\n    def generate(self, prompt):\n        return \"A 回答：\" + prompt\n\nclass ServiceB:\n    def complete(self, text, max_len):\n        return (\"B 回答：\" + text)[:max_len]\n\nclass AdapterA:\n    def __init__(self, service):\n        self.service = service\n    def chat(self, msg):\n        return self.service.generate(msg)\n\nclass AdapterB:\n    def __init__(self, service, max_len=10):\n        self.service = service\n        self.max_len = max_len\n    def chat(self, msg):\n        return self.service.complete(msg, self.max_len)\n\nfor bot in [AdapterA(ServiceA()), AdapterB(ServiceB(), 8)]:\n    print(bot.chat(\"你好嗎\"))"
+    },
+    {
+     "title": "把舊系統的文字格式轉成字典",
+     "code": "class LegacyExport:\n    def export(self):\n        return \"amy:90;bob:75;cathy:88\"\n\nclass ScoreAdapter:\n    def __init__(self, source):\n        self.source = source\n    def as_dict(self):\n        result = {}\n        for part in self.source.export().split(\";\"):\n            name, score = part.split(\":\")\n            result[name] = int(score)\n        return result\n\nprint(ScoreAdapter(LegacyExport()).as_dict())"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "統一聊天介面（長度 {{n}}）",
+     "mode": "func",
+     "func": "AdapterA",
+     "params": {
+      "n": [
+       5,
+       8,
+       12,
+       20
+      ],
+      "tag": [
+       "A",
+       "Z"
+      ]
+     },
+     "prompt": "起始程式已提供兩個既有服務：`ServiceA.generate(prompt)` 回傳 '{{tag}}<' + prompt + '>'；`ServiceB.complete(text, max_len)` 回傳 ('B<' + text + '>') 的前 max_len 個字元。\n請寫兩個轉接器，都提供統一方法 `chat(msg)`：\n- `AdapterA(service)`：chat(msg) 回傳 service.generate(msg)。\n- `AdapterB(service, max_len)`：chat(msg) 回傳 service.complete(msg, max_len)。",
+     "starter": "class ServiceA:\n    def generate(self, prompt):\n        return '{{tag}}<' + prompt + '>'\n\nclass ServiceB:\n    def complete(self, text, max_len):\n        return ('B<' + text + '>')[:max_len]\n\nclass AdapterA:\n    pass\n\nclass AdapterB:\n    pass\n",
+     "solution": "class ServiceA:\n    def generate(self, prompt):\n        return '{{tag}}<' + prompt + '>'\n\nclass ServiceB:\n    def complete(self, text, max_len):\n        return ('B<' + text + '>')[:max_len]\n\nclass AdapterA:\n    def __init__(self, service):\n        self.service = service\n    def chat(self, msg):\n        return self.service.generate(msg)\n\nclass AdapterB:\n    def __init__(self, service, max_len):\n        self.service = service\n        self.max_len = max_len\n    def chat(self, msg):\n        return self.service.complete(msg, self.max_len)",
+     "cases": [
+      "AdapterA(ServiceA()).chat('hi')",
+      "AdapterB(ServiceB(), {{n}}).chat('hello')",
+      "[b.chat('go') for b in (AdapterA(ServiceA()), AdapterB(ServiceB(), 30))]",
+      "AdapterB(ServiceB(), {{n}}).chat('')"
+     ],
+     "hints": [
+      "轉接器在 __init__ 保存被轉接的 service。",
+      "chat 內呼叫對方真正的方法名稱（generate 或 complete）。",
+      "AdapterB 需要多保存 max_len，並在呼叫 complete 時傳進去。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "成績格式轉接（{{a}}）",
+     "mode": "func",
+     "func": "ScoreAdapter",
+     "params": {
+      "a": [
+       "amy",
+       "bob",
+       "lin"
+      ],
+      "x": [
+       80,
+       95
+      ],
+      "y": [
+       70,
+       88
+      ]
+     },
+     "prompt": "起始程式已提供 `LegacyScores.export()`，回傳舊格式字串 '{{a}}:{{x}};zed:{{y}}'（名字:分數，以分號分隔）。\n請寫轉接器 `ScoreAdapter(source)`：\n1. `as_dict()`：回傳字典 {名字: 整數分數}，依字串順序。\n2. `best()`：回傳分數最高者的名字（分數相同時取字串中較前面的）。",
+     "starter": "class LegacyScores:\n    def export(self):\n        return '{{a}}:{{x}};zed:{{y}}'\n\nclass ScoreAdapter:\n    pass\n",
+     "solution": "class LegacyScores:\n    def export(self):\n        return '{{a}}:{{x}};zed:{{y}}'\n\nclass ScoreAdapter:\n    def __init__(self, source):\n        self.source = source\n\n    def as_dict(self):\n        result = {}\n        for part in self.source.export().split(';'):\n            name, score = part.split(':')\n            result[name] = int(score)\n        return result\n\n    def best(self):\n        d = self.as_dict()\n        return max(d, key=d.get)",
+     "cases": [
+      "ScoreAdapter(LegacyScores()).as_dict()",
+      "ScoreAdapter(LegacyScores()).best()",
+      "list(ScoreAdapter(LegacyScores()).as_dict())",
+      "sum(ScoreAdapter(LegacyScores()).as_dict().values())"
+     ],
+     "hints": [
+      "先用 split(';') 切成每位同學，再用 split(':') 切成名字與分數。",
+      "分數要用 int() 轉成整數。",
+      "best 可以用 max(字典, key=字典.get)，同分時 max 會留下第一個。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "移動介面轉接（單位 {{unit}}）",
+     "mode": "func",
+     "func": "MoveAdapter",
+     "params": {
+      "unit": [
+       "m",
+       "km",
+       "cm",
+       "步"
+      ],
+      "n": [
+       3,
+       10
+      ]
+     },
+     "prompt": "起始程式已提供：`Robot.go(steps)` 回傳 'robot:' + str(steps) + '{{unit}}'；`Drone.fly(steps)` 回傳 'drone:' + str(steps) + '{{unit}}'。\n請寫轉接器 `MoveAdapter(obj, method_name)`：\n1. `move(steps)`：用 getattr 取得 obj 的 method_name 方法並以 steps 呼叫，回傳其結果。\n2. `kind()`：回傳 obj 的類別名稱字串（type(obj).__name__）。",
+     "starter": "class Robot:\n    def go(self, steps):\n        return 'robot:' + str(steps) + '{{unit}}'\n\nclass Drone:\n    def fly(self, steps):\n        return 'drone:' + str(steps) + '{{unit}}'\n\nclass MoveAdapter:\n    pass\n",
+     "solution": "class Robot:\n    def go(self, steps):\n        return 'robot:' + str(steps) + '{{unit}}'\n\nclass Drone:\n    def fly(self, steps):\n        return 'drone:' + str(steps) + '{{unit}}'\n\nclass MoveAdapter:\n    def __init__(self, obj, method_name):\n        self.obj = obj\n        self.method_name = method_name\n\n    def move(self, steps):\n        return getattr(self.obj, self.method_name)(steps)\n\n    def kind(self):\n        return type(self.obj).__name__",
+     "cases": [
+      "MoveAdapter(Robot(), 'go').move({{n}})",
+      "MoveAdapter(Drone(), 'fly').move({{n}})",
+      "MoveAdapter(Robot(), 'go').kind()",
+      "[m.move({{n}}) for m in (MoveAdapter(Robot(), 'go'), MoveAdapter(Drone(), 'fly'))]"
+     ],
+     "hints": [
+      "getattr(物件, '方法名稱') 會取得該物件的方法。",
+      "取得方法之後再加括號並傳入 steps 就是呼叫。",
+      "type(物件).__name__ 可以得到類別名稱字串。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D08",
+   "title": "建造者模式 Builder",
+   "minutes": 30,
+   "source": "Python-Design-Patterns-for-AI（arunpshankar）第 8 個模式；Python-100-Days Day 16-20 物件導向進階",
+   "goals": [
+    "了解為什麼複雜物件適合「一步一步組裝」",
+    "會寫方法鏈（每個設定方法 return self）",
+    "能用 Builder 組出提示詞（Prompt）與模型設定"
+   ],
+   "explain": [
+    {
+     "h": "要解決什麼問題？",
+     "p": "有些物件有很多選項：一個提示詞要有角色、任務、範例、格式限制；一份模型設定有層數、學習率、名稱、優化器。如果建構子塞十幾個參數，呼叫時根本看不懂哪個是哪個，還常常要傳一堆 None。\n建造者模式（Builder）把「組裝」拆成多個清楚命名的步驟，最後再呼叫 `build()` 取得完成品。"
+    },
+    {
+     "h": "結構",
+     "p": "1. 建造者（Builder）：保存目前累積的設定，提供一系列設定方法，每個方法回傳 `self`。\n2. `build()`：把累積的設定組成最終物件（字串、字典或類別實例）並回傳，必要時在這裡做檢查。\n3. 產品（Product）：最後做出來的東西。\n因為每個方法都回傳自己，可以接連呼叫：`Builder().a(1).b(2).build()`，這叫方法鏈（fluent interface）。"
+    },
+    {
+     "h": "Python 實作",
+     "p": "重點是設定方法最後一行 `return self`。預設值放在 `__init__`，不需要的選項就不呼叫。",
+     "code": "class PromptBuilder:\n    def __init__(self):\n        self.parts = []\n    def role(self, text):\n        self.parts.append('Role: ' + text)\n        return self\n    def task(self, text):\n        self.parts.append('Task: ' + text)\n        return self\n    def build(self):\n        return '\\n'.join(self.parts)\n\nprint(PromptBuilder().role('翻譯員').task('翻成英文').build())"
+    },
+    {
+     "h": "在 AI 系統的應用",
+     "p": "最典型的是組提示詞：角色、背景、任務、少量範例、輸出格式依序加入；再來是模型或訓練設定（層數、學習率、批次大小）、搜尋請求、資料查詢條件。Python 本身也有很多 Builder 風格的 API（例如 ORM 的查詢鏈）。\n好處是每一步都有名字、順序彈性、容易加驗證（例如層數不可小於 1）。"
+    },
+    {
+     "h": "優缺點與何時不要用",
+     "p": "優點：可讀性好、可選項目不用傳 None、可在 build 統一檢查。缺點：多寫一個 Builder 類別；可變狀態需小心（同一個 builder 重複 build 會共用內容）。\n如果物件只有兩三個參數，直接用建構子（搭配關鍵字參數與預設值）更簡潔；Python 的 `dataclass` 加預設值也能解決很多類似需求。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "組提示詞",
+     "code": "class PromptBuilder:\n    def __init__(self):\n        self.parts = []\n    def role(self, text):\n        self.parts.append(\"角色：\" + text)\n        return self\n    def task(self, text):\n        self.parts.append(\"任務：\" + text)\n        return self\n    def example(self, text):\n        self.parts.append(\"範例：\" + text)\n        return self\n    def build(self):\n        return \"\\n\".join(self.parts)\n\nprompt = (PromptBuilder()\n          .role(\"客服小幫手\")\n          .task(\"用一句話回答問題\")\n          .example(\"Q：幾點營業？ A：早上九點。\")\n          .build())\nprint(prompt)"
+    },
+    {
+     "title": "模型設定 Builder（含預設值）",
+     "code": "class ConfigBuilder:\n    def __init__(self):\n        self.cfg = {\"name\": \"model\", \"layers\": 2, \"lr\": 0.01}\n    def name(self, n):\n        self.cfg[\"name\"] = n\n        return self\n    def layers(self, n):\n        self.cfg[\"layers\"] = max(n, 1)\n        return self\n    def lr(self, x):\n        self.cfg[\"lr\"] = x\n        return self\n    def build(self):\n        return dict(self.cfg)\n\nprint(ConfigBuilder().build())\nprint(ConfigBuilder().name(\"bert-mini\").layers(6).lr(0.001).build())"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "提示詞 PromptBuilder（角色 {{role}}）",
+     "mode": "func",
+     "func": "PromptBuilder",
+     "params": {
+      "role": [
+       "翻譯員",
+       "老師",
+       "客服",
+       "程式設計師"
+      ],
+      "task": [
+       "摘要",
+       "翻譯"
+      ]
+     },
+     "prompt": "請寫類別 `PromptBuilder`，有四個方法：\n- `role(text)`：加入一行 'Role: ' + text。\n- `task(text)`：加入一行 'Task: ' + text。\n- `example(text)`：加入一行 'Example: ' + text（可以呼叫多次，依序加入）。\n- `build()`：把所有行依加入順序用換行符號 \\n 連接成一個字串回傳；沒有任何行時回傳空字串。\n前三個方法都要回傳 self，才能鏈式呼叫，例如 PromptBuilder().role('A').task('B').build() 得到 'Role: A\\nTask: B'。",
+     "starter": "class PromptBuilder:\n    pass\n",
+     "solution": "class PromptBuilder:\n    def __init__(self):\n        self.lines = []\n\n    def role(self, text):\n        self.lines.append('Role: ' + text)\n        return self\n\n    def task(self, text):\n        self.lines.append('Task: ' + text)\n        return self\n\n    def example(self, text):\n        self.lines.append('Example: ' + text)\n        return self\n\n    def build(self):\n        return '\\n'.join(self.lines)",
+     "cases": [
+      "PromptBuilder().role('{{role}}').task('{{task}}').build()",
+      "PromptBuilder().build()",
+      "PromptBuilder().task('{{task}}').example('a').example('b').build()",
+      "PromptBuilder().role('{{role}}').build()",
+      "(lambda b: b.role('x') is b)(PromptBuilder())"
+     ],
+     "hints": [
+      "__init__ 建立空串列 self.lines。",
+      "每個設定方法：append 一行，然後 return self。",
+      "build 用 '\\n'.join(self.lines)。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "模型設定 ConfigBuilder（{{name}}）",
+     "mode": "func",
+     "func": "ConfigBuilder",
+     "params": {
+      "name": [
+       "bert-mini",
+       "gpt-lite",
+       "cnn",
+       "tiny"
+      ],
+      "layers": [
+       4,
+       12
+      ]
+     },
+     "prompt": "請寫類別 `ConfigBuilder`：\n- 預設值：name 是 'model'，layers 是 2，lr 是 0.01。\n- `name(n)`、`layers(n)`、`lr(x)`：設定對應值並回傳 self；其中 layers 最少為 1（小於 1 就當成 1）。\n- `build()`：回傳新字典 {'name': ..., 'layers': ..., 'lr': ...}（鍵的順序如前）。",
+     "starter": "class ConfigBuilder:\n    pass\n",
+     "solution": "class ConfigBuilder:\n    def __init__(self):\n        self._name = 'model'\n        self._layers = 2\n        self._lr = 0.01\n\n    def name(self, n):\n        self._name = n\n        return self\n\n    def layers(self, n):\n        self._layers = max(n, 1)\n        return self\n\n    def lr(self, x):\n        self._lr = x\n        return self\n\n    def build(self):\n        return {'name': self._name, 'layers': self._layers, 'lr': self._lr}",
+     "cases": [
+      "ConfigBuilder().build()",
+      "ConfigBuilder().name('{{name}}').layers({{layers}}).build()",
+      "ConfigBuilder().layers(0).build()",
+      "ConfigBuilder().lr(0.5).name('{{name}}').build()",
+      "ConfigBuilder().layers(-3).lr(0.1).build()"
+     ],
+     "hints": [
+      "屬性名稱不要和方法名稱相同（例如 self.name 會蓋掉 name 方法），可以用 self._name。",
+      "layers 用 max(n, 1) 保證最少為 1。",
+      "build 回傳字典，鍵依序是 name、layers、lr。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "查詢建造者 QueryBuilder（表 {{table}}）",
+     "mode": "func",
+     "func": "QueryBuilder",
+     "params": {
+      "table": [
+       "users",
+       "docs",
+       "logs",
+       "models"
+      ],
+      "n": [
+       5,
+       10
+      ]
+     },
+     "prompt": "請寫類別 `QueryBuilder(table)`，組出一段 SQL 字串：\n- `select(*cols)`：設定要查的欄位（可呼叫多次，累加）。\n- `where(cond)`：加入一個條件（可呼叫多次，用 ' AND ' 連接）。\n- `limit(n)`：設定筆數上限。\n- 以上三個方法回傳 self。\n- `build()`：回傳 'SELECT 欄位1, 欄位2 FROM 表名'，欄位用逗號加一個空白連接；沒有選欄位時用 '*'。如果有條件，後面接 ' WHERE 條件1 AND 條件2'；如果有 limit，再接 ' LIMIT n'。",
+     "starter": "class QueryBuilder:\n    pass\n",
+     "solution": "class QueryBuilder:\n    def __init__(self, table):\n        self.table = table\n        self.cols = []\n        self.conds = []\n        self.max_rows = None\n\n    def select(self, *cols):\n        self.cols.extend(cols)\n        return self\n\n    def where(self, cond):\n        self.conds.append(cond)\n        return self\n\n    def limit(self, n):\n        self.max_rows = n\n        return self\n\n    def build(self):\n        sql = 'SELECT ' + (', '.join(self.cols) if self.cols else '*') + ' FROM ' + self.table\n        if self.conds:\n            sql += ' WHERE ' + ' AND '.join(self.conds)\n        if self.max_rows is not None:\n            sql += ' LIMIT ' + str(self.max_rows)\n        return sql",
+     "cases": [
+      "QueryBuilder('{{table}}').build()",
+      "QueryBuilder('{{table}}').select('id', 'name').build()",
+      "QueryBuilder('{{table}}').select('id').where('age > 18').where('ok = 1').limit({{n}}).build()",
+      "QueryBuilder('{{table}}').limit({{n}}).build()",
+      "QueryBuilder('{{table}}').select('a').select('b').where('x = 1').build()"
+     ],
+     "hints": [
+      "用 *cols 可以接收任意多個欄位，得到一個元組。",
+      "build 從 'SELECT ' 開始一段一段接字串，有條件、有 limit 才接。",
+      "條件用 ' AND '.join(...)，欄位用 ', '.join(...)，數字要用 str() 轉成字串。"
+     ],
+     "must_use": [
+      "ClassDef",
+      "Return"
+     ]
+    }
+   ]
+  }
+ ]
+}

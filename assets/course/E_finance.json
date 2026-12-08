@@ -1,0 +1,1718 @@
+{
+ "part": "E",
+ "lessons": [
+  {
+   "id": "E01",
+   "title": "單利、複利與定期存款",
+   "minutes": 30,
+   "source": "Python 在財務與會計上的應用 第 2 章；史上最強 Python 入門邁向頂尖高手之路王者歸來 第 4～6 章（運算、函式）",
+   "goals": [
+    "分辨單利與複利，並寫出終值與現值公式",
+    "會用函式封裝財務公式並用 round() 處理金額",
+    "能處理每月複利（一年複利多次）的定期存款"
+   ],
+   "explain": [
+    {
+     "h": "財務觀念：錢有時間價值",
+     "p": "今天的 100 萬和十年後的 100 萬並不一樣，因為今天的錢可以存進銀行生利息。所以財務計算幾乎都在回答兩個問題：現在的錢放到未來值多少（終值），或未來的錢拿回今天值多少（現值）。"
+    },
+    {
+     "h": "單利與複利的公式",
+     "p": "本金 P、年利率 r、年數 n。單利每年只對原本金計息，終值 = `P * (1 + r * n)`。複利把利息滾入本金再計息，終值 = `P * (1 + r) ** n`。反過來，未來要拿到 F 元，今天要存的現值 = `F / (1 + r) ** n`。",
+     "code": "P, r, n = 100000, 0.02, 5\nprint(P * (1 + r * n))   # 單利 110000.0\nprint(P * (1 + r) ** n)  # 複利 110408.08..."
+    },
+    {
+     "h": "每月複利怎麼算",
+     "p": "銀行常用年利率但每月計息一次。做法是把利率除以一年的複利次數 m、期數乘以 m：終值 = `P * (1 + r / m) ** (m * n)`。複利次數越多，終值略高，但差距會愈來愈小。"
+    },
+    {
+     "h": "Python 實作：把公式包成函式",
+     "p": "財務公式要重複使用，最好寫成函式：參數是本金、利率、年數，回傳 `round(結果, 2)`，因為金額通常只算到分。函式名稱要看得懂，例如 `fv_compound`。",
+     "code": "def fv_compound(p, r, n):\n    return round(p * (1 + r) ** n, 2)\n\nprint(fv_compound(100000, 0.02, 5))"
+    },
+    {
+     "h": "實務判讀",
+     "p": "實務上銀行公告的是「年利率」，要比較不同商品必須換算成同一基準（例如有效年利率）。大量資料時，會計人員常用 pandas 讀進 Excel 清單、再用 openpyxl 寫回報表；但公式本身就是上面幾行，先弄懂純 Python 才不會被工具牽著走。這裡的利率皆為題目假設值，並非現行牌告利率。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "單利與複利比較表",
+     "code": "p = 100000\nr = 0.02\nprint('年  單利終值      複利終值')\nfor n in range(1, 11):\n    simple = p * (1 + r * n)\n    comp = p * (1 + r) ** n\n    print(f'{n:>2}  {simple:>11,.2f}  {comp:>11,.2f}')",
+     "note": "年數越長，複利和單利的差距越大。"
+    },
+    {
+     "title": "每月複利的定期存款",
+     "code": "def fv(p, r, years, m=1):\n    return p * (1 + r / m) ** (m * years)\n\nfor m, name in [(1, '年複利'), (4, '季複利'), (12, '月複利')]:\n    print(name, round(fv(500000, 0.018, 3, m), 2))\n\n# 現值：3 年後要有 60 萬，今天要存多少\nprint('現值', round(600000 / (1 + 0.018) ** 3, 2))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "存 {{p}} 元，年利率 {{r}}，{{y}} 年",
+     "mode": "stdout",
+     "params": {
+      "p": [
+       100000,
+       500000,
+       1000000
+      ],
+      "r": [
+       0.01,
+       0.02
+      ],
+      "y": [
+       3,
+       5
+      ]
+     },
+     "prompt": "本金 p = {{p}}、年利率 r = {{r}}、年數 y = {{y}}。\n請印出兩行：\n單利：單利終值（p * (1 + r * y)）\n複利：複利終值（p * (1 + r) ** y）\n金額用 f-string 印成千分位、小數 2 位（:,.2f）。\n\n例如 p=100000, r=0.02, y=5 印出：\n單利：110,000.00\n複利：110,408.08",
+     "starter": "p = {{p}}\nr = {{r}}\ny = {{y}}\n# 計算單利、複利終值後印出\n",
+     "solution": "p = {{p}}\nr = {{r}}\ny = {{y}}\nsimple = p * (1 + r * y)\ncomp = p * (1 + r) ** y\nprint(f'單利：{simple:,.2f}')\nprint(f'複利：{comp:,.2f}')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "單利是 p * (1 + r * y)。",
+      "複利的次方用 **。",
+      "f-string 裡用 {變數:,.2f} 印出千分位與兩位小數。"
+     ],
+     "float_tol": 0.01
+    },
+    {
+     "id": "t2",
+     "title": "每年複利 {{m}} 次的終值",
+     "mode": "func",
+     "func": "fv_m",
+     "params": {
+      "m": [
+       1,
+       2,
+       4,
+       12
+      ]
+     },
+     "prompt": "請寫函式 fv_m(p, r, years)：本金 p、年利率 r、存 years 年，每年複利 {{m}} 次（m = {{m}}）。\n公式：p * (1 + r / m) ** (m * years)，回傳 round(結果, 2)。\n例：m=1 時 fv_m(100000, 0.02, 5) = 110408.08",
+     "starter": "def fv_m(p, r, years):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def fv_m(p, r, years):\n    m = {{m}}\n    return round(p * (1 + r / m) ** (m * years), 2)",
+     "cases": [
+      "fv_m(100000, 0.02, 5)",
+      "fv_m(500000, 0.018, 3)",
+      "fv_m(1000000, 0.015, 10)",
+      "fv_m(250000, 0.03, 1)"
+     ],
+     "hints": [
+      "把 m 先設成 {{m}}。",
+      "期數是 m * years，每期利率是 r / m。",
+      "最後用 round(…, 2) 回傳。"
+     ],
+     "float_tol": 0.01
+    },
+    {
+     "id": "t3",
+     "title": "{{y}} 年後要 {{target}}，今天存多少",
+     "mode": "stdout",
+     "params": {
+      "target": [
+       500000,
+       1000000,
+       2000000
+      ],
+      "y": [
+       5,
+       10
+      ],
+      "r": [
+       0.015,
+       0.02
+      ]
+     },
+     "prompt": "年利率 r = {{r}}（每年複利一次），希望 {{y}} 年後帳戶有 {{target}} 元。\n請算出今天要存入的現值：target / (1 + r) ** y，印出：\n現值：金額\n金額用 :,.2f 格式。",
+     "starter": "target = {{target}}\nr = {{r}}\ny = {{y}}\n# 計算現值並印出\n",
+     "solution": "target = {{target}}\nr = {{r}}\ny = {{y}}\npv = target / (1 + r) ** y\nprint(f'現值：{pv:,.2f}')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "現值是終值反過來折回今天。",
+      "公式：target / (1 + r) ** y。",
+      "印出時用 f'現值：{pv:,.2f}'。"
+     ],
+     "float_tol": 0.01
+    }
+   ]
+  },
+  {
+   "id": "E02",
+   "title": "分期償還：本息平均攤還",
+   "minutes": 35,
+   "source": "Python 在財務與會計上的應用 第 2 章；史上最強 Python 入門邁向頂尖高手之路王者歸來 第 7～9 章（迴圈、函式）",
+   "goals": [
+    "理解本息平均攤還每期付款金額固定",
+    "會寫 pmt() 公式並做出攤還表",
+    "看懂每期的利息、本金與餘額如何變化"
+   ],
+   "explain": [
+    {
+     "h": "財務觀念：每個月付一樣多",
+     "p": "房貸、車貸最常見的「本息平均攤還」，每期繳的總金額相同，但剛開始利息佔比高、本金佔比低，越繳本金比例越高。這樣借款人好規劃現金流，銀行也確保利息先收。"
+    },
+    {
+     "h": "公式：每期付款 PMT",
+     "p": "借款 P、每期利率 r、總期數 n。每期付款 = `P * r / (1 - (1 + r) ** -n)`。意義：把未來 n 期等額付款折現後，剛好等於現在借的 P。若 r 為 0，就是 P / n。每期利率 = 年利率 / 12（月付）。",
+     "code": "def pmt(p, r, n):\n    if r == 0:\n        return round(p / n, 2)\n    return round(p * r / (1 - (1 + r) ** -n), 2)\n\nprint(pmt(1000000, 0.02, 20))"
+    },
+    {
+     "h": "攤還表四個欄位",
+     "p": "每一期：利息 = 期初餘額 × r；本金 = 付款 − 利息；期末餘額 = 期初餘額 − 本金。迴圈跑 n 期，最後一期餘額應該（因四捨五入）接近 0。",
+     "code": "bal = 100000\nr = 0.01\nfor k in range(1, 4):\n    interest = bal * r\n    print(k, round(interest, 2))\n    bal -= 8000 - interest"
+    },
+    {
+     "h": "Python 實作重點",
+     "p": "攤還表用 for 迴圈；先用未四捨五入的 `pay` 計算，只有輸出時才格式化，避免誤差累積。總利息 = 每期付款 × n − 本金。"
+    },
+    {
+     "h": "實務判讀",
+     "p": "比較貸款方案時，不能只看月付金，要看「總利息」與利率種類（固定／機動）。銀行系統通常把攤還表輸出成 Excel（openpyxl 寫檔），這裡的利率只是練習用假設值，實際請以貸款合約為準。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "印出攤還表",
+     "code": "p, annual, years = 600000, 0.024, 1\nr = annual / 12\nn = years * 12\npay = p * r / (1 - (1 + r) ** -n)\nbal = p\nprint('期數   本金       利息     餘額')\nfor k in range(1, n + 1):\n    interest = bal * r\n    principal = pay - interest\n    bal -= principal\n    print(f'{k:>3} {principal:>10,.2f} {interest:>8,.2f} {max(bal, 0):>10,.2f}')\nprint('月付金', round(pay, 2), '總利息', round(pay * n - p, 2))"
+    },
+    {
+     "title": "不同年數的月付金比較",
+     "code": "def pmt(p, r, n):\n    return p * r / (1 - (1 + r) ** -n)\n\nfor y in (10, 20, 30):\n    pay = pmt(2000000, 0.02 / 12, y * 12)\n    print(y, '年', round(pay, 2), '總利息', round(pay * y * 12 - 2000000, 2))",
+     "note": "期數拉長月付金變少，但總利息大增。"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "貸款 {{p}}，年利率 {{r}}，{{y}} 年的月付金",
+     "mode": "stdout",
+     "params": {
+      "p": [
+       1000000,
+       2000000,
+       3000000
+      ],
+      "r": [
+       0.02,
+       0.0215
+      ],
+      "y": [
+       20,
+       30
+      ]
+     },
+     "prompt": "貸款本金 p = {{p}}、年利率 annual = {{r}}、年數 y = {{y}}，每月付款（本息平均攤還）。\n每期利率 r = annual / 12，期數 n = y * 12，月付金 = p * r / (1 - (1 + r) ** -n)。\n印出：月付金：金額（:,.2f 格式）。",
+     "starter": "p = {{p}}\nannual = {{r}}\ny = {{y}}\n# 算出月付金並印出\n",
+     "solution": "p = {{p}}\nannual = {{r}}\ny = {{y}}\nr = annual / 12\nn = y * 12\npay = p * r / (1 - (1 + r) ** -n)\nprint(f'月付金：{pay:,.2f}')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "先算每期利率 r 和期數 n。",
+      "公式 p * r / (1 - (1 + r) ** -n)，負次方可以直接寫 -n。",
+      "用 f'月付金：{pay:,.2f}' 印出。"
+     ],
+     "float_tol": 0.01
+    },
+    {
+     "id": "t2",
+     "title": "每期利率 {{rate}} 的總利息",
+     "mode": "func",
+     "func": "total_interest",
+     "params": {
+      "rate": [
+       0.005,
+       0.01,
+       0.015,
+       0.02
+      ]
+     },
+     "prompt": "請寫函式 total_interest(p, n)：借款 p、分 n 期本息平均攤還，每期利率固定為 {{rate}}。\n每期付款 = p * r / (1 - (1 + r) ** -n)，總利息 = 每期付款 * n - p，回傳 round(總利息, 2)。",
+     "starter": "def total_interest(p, n):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def total_interest(p, n):\n    r = {{rate}}\n    pay = p * r / (1 - (1 + r) ** -n)\n    return round(pay * n - p, 2)",
+     "cases": [
+      "total_interest(1000000, 20)",
+      "total_interest(500000, 12)",
+      "total_interest(2400000, 36)",
+      "total_interest(100000, 6)"
+     ],
+     "hints": [
+      "先算每期付款。",
+      "總共付出 pay * n，扣掉本金就是利息。"
+     ],
+     "float_tol": 0.01
+    },
+    {
+     "id": "t3",
+     "title": "攤還表前三期（本金 {{p}}，{{n}} 期）",
+     "mode": "stdout",
+     "params": {
+      "p": [
+       600000,
+       1000000,
+       2000000
+      ],
+      "r": [
+       0.01,
+       0.02
+      ],
+      "n": [
+       12,
+       24
+      ]
+     },
+     "prompt": "借款 p = {{p}}、每期利率 r = {{r}}、共 n = {{n}} 期，本息平均攤還。\n請印出攤還表的前 3 期，每期一行，格式：\n期數 本金 利息 餘額\n（四個數值以一個空白隔開；期數為整數，其餘用 :,.2f 格式；本金＝付款−利息，利息＝期初餘額×r，不用四捨五入後再計算）。\n例如第 1 期：1 本金 利息 餘額",
+     "starter": "p = {{p}}\nr = {{r}}\nn = {{n}}\npay = p * r / (1 - (1 + r) ** -n)\nbal = p\n# 用迴圈印出前 3 期\n",
+     "solution": "p = {{p}}\nr = {{r}}\nn = {{n}}\npay = p * r / (1 - (1 + r) ** -n)\nbal = p\nfor k in range(1, 4):\n    interest = bal * r\n    principal = pay - interest\n    bal -= principal\n    print(f'{k} {principal:,.2f} {interest:,.2f} {bal:,.2f}')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "用 for k in range(1, 4) 跑三期。",
+      "每期：利息 = bal * r；本金 = pay - interest。",
+      "更新餘額 bal -= principal，再印出。"
+     ],
+     "float_tol": 0.01,
+     "must_use": [
+      "For"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "E03",
+   "title": "本金平均攤還與提前還款比較",
+   "minutes": 35,
+   "source": "Python 在財務與會計上的應用 第 2、5 章；史上最強 Python 入門邁向頂尖高手之路王者歸來 第 7～9 章（迴圈、函式）",
+   "goals": [
+    "理解本金平均攤還：每期本金固定、利息遞減",
+    "比較兩種攤還方式的總利息",
+    "會計算提前還款後的剩餘本金"
+   ],
+   "explain": [
+    {
+     "h": "財務觀念：另一種還法",
+     "p": "本金平均攤還是每期還一樣多的「本金」(P / n)，再加上當期的利息。因為本金逐期變少，利息逐期遞減，所以每期付款是由高到低；第一期壓力較大，但總利息通常比本息平均攤還少。"
+    },
+    {
+     "h": "公式",
+     "p": "每期本金 = `P / n`。第 k 期利息 = 期初餘額 × r = `(P - (k - 1) * P / n) * r`。第 k 期付款 = 本金 + 利息。總利息 = `P * r * (n + 1) / 2`，可以用迴圈加總驗證。",
+     "code": "p, r, n = 1200000, 0.01, 12\nfor k in range(1, 4):\n    interest = (p - (k - 1) * p / n) * r\n    print(k, p / n + interest)"
+    },
+    {
+     "h": "兩種方式怎麼選",
+     "p": "本息平均：月付固定、好規劃、總利息較高。本金平均：初期付款高、總利息較低。收入穩定且想少付利息，可考慮後者；現金流吃緊則前者較安全。"
+    },
+    {
+     "h": "提前還款",
+     "p": "提前還款是在某一期之後，一次拿出額外現金 extra 還本金。餘額立刻減少，之後的利息就跟著下降。本息平均攤還在第 k 期後的餘額可以用迴圈逐期推算：`餘額 = 餘額 * (1 + r) - 付款`，做 k 次，再減去 extra。"
+    },
+    {
+     "h": "實務判讀",
+     "p": "實務上提前還款可能有違約金或手續費，且常限制最短持有期間，要看合約條款。分析多個方案時，會把結果用 pandas 整理成表格再比較；這裡先用純 Python 掌握核心邏輯，利率與金額皆為假設。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "兩種攤還法的總利息",
+     "code": "p, r, n = 1200000, 0.01, 12\n# 本息平均\npay = p * r / (1 - (1 + r) ** -n)\ni1 = pay * n - p\n# 本金平均\nbal, i2 = p, 0\nfor k in range(n):\n    i2 += bal * r\n    bal -= p / n\nprint('本息平均總利息', round(i1, 2))\nprint('本金平均總利息', round(i2, 2))\nprint('差額', round(i1 - i2, 2))"
+    },
+    {
+     "title": "提前還款後的餘額",
+     "code": "p, r, n = 1000000, 0.01, 20\npay = p * r / (1 - (1 + r) ** -n)\nbal = p\nfor k in range(1, 6):\n    bal = bal * (1 + r) - pay\nprint('第 5 期後餘額', round(bal, 2))\nbal -= 200000\nprint('提前還 20 萬後', round(bal, 2))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "本金平均攤還第 k 期付款（每期利率 {{rate}}）",
+     "mode": "func",
+     "func": "ep_payment",
+     "params": {
+      "rate": [
+       0.005,
+       0.01,
+       0.015,
+       0.02
+      ]
+     },
+     "prompt": "請寫函式 ep_payment(p, n, k)：借款 p、分 n 期本金平均攤還，每期利率 {{rate}}，求第 k 期（k 從 1 開始）應付款。\n每期本金 = p / n；第 k 期期初餘額 = p - (k - 1) * p / n；利息 = 期初餘額 * 利率；付款 = 本金 + 利息。回傳 round(…, 2)。",
+     "starter": "def ep_payment(p, n, k):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def ep_payment(p, n, k):\n    r = {{rate}}\n    principal = p / n\n    bal = p - (k - 1) * principal\n    return round(principal + bal * r, 2)",
+     "cases": [
+      "ep_payment(1200000, 12, 1)",
+      "ep_payment(1200000, 12, 12)",
+      "ep_payment(600000, 10, 3)",
+      "ep_payment(2400000, 24, 6)"
+     ],
+     "hints": [
+      "每期本金固定 p / n。",
+      "第 k 期之前已還 (k - 1) 期本金。",
+      "付款 = 本金 + 期初餘額 * r。"
+     ],
+     "float_tol": 0.01
+    },
+    {
+     "id": "t2",
+     "title": "本金平均攤還總利息（每期利率 {{rate}}）",
+     "mode": "func",
+     "func": "ep_total_interest",
+     "params": {
+      "rate": [
+       0.005,
+       0.01,
+       0.02,
+       0.03
+      ]
+     },
+     "prompt": "請寫函式 ep_total_interest(p, n)：借款 p、分 n 期本金平均攤還，每期利率 {{rate}}，求整個貸款期間的總利息，回傳 round(…, 2)。\n請用迴圈逐期累加：每期利息 = 期初餘額 * 利率，之後餘額減去 p / n。",
+     "starter": "def ep_total_interest(p, n):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def ep_total_interest(p, n):\n    r = {{rate}}\n    bal = p\n    total = 0\n    for _ in range(n):\n        total += bal * r\n        bal -= p / n\n    return round(total, 2)",
+     "cases": [
+      "ep_total_interest(1200000, 12)",
+      "ep_total_interest(500000, 10)",
+      "ep_total_interest(2000000, 24)",
+      "ep_total_interest(100000, 1)"
+     ],
+     "hints": [
+      "先把餘額 bal 設成 p。",
+      "每一圈：total += bal * r，再 bal -= p / n。"
+     ],
+     "float_tol": 0.01,
+     "must_use": [
+      "For"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "兩種攤還法總利息比較（本金 {{p}}）",
+     "mode": "stdout",
+     "params": {
+      "p": [
+       1000000,
+       2000000,
+       3000000
+      ],
+      "r": [
+       0.005,
+       0.01
+      ],
+      "n": [
+       12,
+       24
+      ]
+     },
+     "prompt": "借款 p = {{p}}、每期利率 r = {{r}}、共 n = {{n}} 期。請比較兩種攤還方式的總利息，印出三行（金額 :,.2f 格式）：\n本息平均：總利息\n本金平均：總利息\n差額：本息平均減本金平均\n本息平均每期付款 = p * r / (1 - (1 + r) ** -n)，總利息 = 付款 * n - p。\n本金平均請用迴圈逐期累加利息（期初餘額 * r）。",
+     "starter": "p = {{p}}\nr = {{r}}\nn = {{n}}\n# 分別算出兩種總利息後印出\n",
+     "solution": "p = {{p}}\nr = {{r}}\nn = {{n}}\npay = p * r / (1 - (1 + r) ** -n)\ni1 = pay * n - p\nbal = p\ni2 = 0\nfor _ in range(n):\n    i2 += bal * r\n    bal -= p / n\nprint(f'本息平均：{i1:,.2f}')\nprint(f'本金平均：{i2:,.2f}')\nprint(f'差額：{i1 - i2:,.2f}')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "本息平均不需要迴圈，直接用公式。",
+      "本金平均：每期 total += bal * r，然後 bal -= p / n。",
+      "差額 = 第一個總利息 - 第二個。"
+     ],
+     "float_tol": 0.01,
+     "must_use": [
+      "For"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "提前還款後的餘額（每期利率 {{rate}}）",
+     "mode": "func",
+     "func": "prepay_balance",
+     "params": {
+      "rate": [
+       0.005,
+       0.01,
+       0.015,
+       0.02
+      ]
+     },
+     "prompt": "借款 p、每期利率 {{rate}}、共 n 期本息平均攤還。請寫函式 prepay_balance(p, n, k, extra)：繳完第 k 期之後，一次提前還本金 extra，求此時剩餘本金，回傳 round(…, 2)。\n提示：每期付款 pay = p * r / (1 - (1 + r) ** -n)；每期餘額 = 餘額 * (1 + r) - pay，做 k 次後再扣 extra。",
+     "starter": "def prepay_balance(p, n, k, extra):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def prepay_balance(p, n, k, extra):\n    r = {{rate}}\n    pay = p * r / (1 - (1 + r) ** -n)\n    bal = p\n    for _ in range(k):\n        bal = bal * (1 + r) - pay\n    return round(bal - extra, 2)",
+     "cases": [
+      "prepay_balance(1000000, 20, 5, 200000)",
+      "prepay_balance(600000, 12, 3, 100000)",
+      "prepay_balance(2000000, 36, 12, 500000)",
+      "prepay_balance(500000, 10, 10, 0)"
+     ],
+     "hints": [
+      "先算每期付款 pay。",
+      "用迴圈做 k 次：bal = bal * (1 + r) - pay。",
+      "最後減掉 extra 再 round。"
+     ],
+     "float_tol": 0.01,
+     "must_use": [
+      "For"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "E04",
+   "title": "公司債券價格",
+   "minutes": 35,
+   "source": "Python 在財務與會計上的應用 第 3 章；史上最強 Python 入門邁向頂尖高手之路王者歸來 第 7～9 章（迴圈、函式）",
+   "goals": [
+    "理解債券價格 = 未來現金流量折現後的總和",
+    "分辨溢價、折價與平價發行",
+    "會寫函式計算不同付息頻率的債券價格"
+   ],
+   "explain": [
+    {
+     "h": "財務觀念：債券是一串未來的現金",
+     "p": "買一張公司債，你會在未來每期收到票面利息，到期再拿回面額。這串未來的錢，用「市場利率」折回今天加總，就是債券今天應有的價格。"
+    },
+    {
+     "h": "公式",
+     "p": "面額 F、票面利率 c、市場利率 y、到期年數 n（每年付息一次）。每年利息 = F * c。價格 = `Σ 利息 / (1 + y) ** t`（t = 1…n）+ `F / (1 + y) ** n`。",
+     "code": "def bond_price(f, c, y, n):\n    coupon = f * c\n    pv = sum(coupon / (1 + y) ** t for t in range(1, n + 1))\n    return pv + f / (1 + y) ** n\n\nprint(round(bond_price(100000, 0.04, 0.05, 5), 2))"
+    },
+    {
+     "h": "溢價、折價、平價",
+     "p": "票面利率 > 市場利率：債券比較吸引人，價格高於面額（溢價）。票面利率 < 市場利率：價格低於面額（折價）。兩者相等：價格等於面額（平價）。市場利率上升，債券價格就下跌，這是債券最重要的直覺。"
+    },
+    {
+     "h": "半年付息、每月付息",
+     "p": "若一年付息 m 次，每期票息 = F * c / m，每期折現率 = y / m，期數 = n * m。公式一樣，只是把『一期』縮短。"
+    },
+    {
+     "h": "實務判讀",
+     "p": "實務上殖利率與價格是一體兩面：知道價格可以反推殖利率（概念和下一課的內部報酬率相同）。信用風險高的公司，市場利率要求也較高。本課的利率均為練習假設，不是真實債券報價。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "不同市場利率下的債券價格",
+     "code": "def bond_price(f, c, y, n):\n    coupon = f * c\n    pv = sum(coupon / (1 + y) ** t for t in range(1, n + 1))\n    return pv + f / (1 + y) ** n\n\nfor y in (0.03, 0.04, 0.05, 0.06):\n    p = bond_price(100000, 0.04, y, 5)\n    kind = '溢價' if p > 100000 else '折價' if p < 100000 else '平價'\n    print(f'市場利率 {y:.0%}  價格 {p:,.2f}  {kind}')"
+    },
+    {
+     "title": "每半年付息",
+     "code": "f, c, y, n, m = 100000, 0.04, 0.05, 5, 2\ncoupon = f * c / m\nr = y / m\nperiods = n * m\nprice = sum(coupon / (1 + r) ** t for t in range(1, periods + 1)) + f / (1 + r) ** periods\nprint(round(price, 2))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "面額 {{face}} 的債券價格",
+     "mode": "func",
+     "func": "bond_price",
+     "params": {
+      "face": [
+       1000,
+       10000,
+       100000,
+       1000000
+      ]
+     },
+     "prompt": "請寫函式 bond_price(coupon_rate, market_rate, years)：面額固定 {{face}}，每年付息一次，到期還面額。\n價格 = 各年利息（面額 * 票面利率）依市場利率折現的總和 + 面額折現。回傳 round(價格, 2)。",
+     "starter": "def bond_price(coupon_rate, market_rate, years):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def bond_price(coupon_rate, market_rate, years):\n    face = {{face}}\n    coupon = face * coupon_rate\n    pv = 0\n    for t in range(1, years + 1):\n        pv += coupon / (1 + market_rate) ** t\n    pv += face / (1 + market_rate) ** years\n    return round(pv, 2)",
+     "cases": [
+      "bond_price(0.04, 0.05, 5)",
+      "bond_price(0.05, 0.03, 10)",
+      "bond_price(0.03, 0.03, 4)",
+      "bond_price(0.06, 0.04, 3)"
+     ],
+     "hints": [
+      "利息每年一樣：面額 * 票面利率。",
+      "第 t 年的利息折現：coupon / (1 + 市場利率) ** t。",
+      "別忘了最後一年還要加上面額的折現。"
+     ],
+     "float_tol": 0.01,
+     "must_use": [
+      "For"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "債券評價：票面 {{c}}、市場 {{y}}、{{n}} 年",
+     "mode": "stdout",
+     "params": {
+      "c": [
+       0.03,
+       0.04,
+       0.05
+      ],
+      "y": [
+       0.03,
+       0.045
+      ],
+      "n": [
+       3,
+       5
+      ]
+     },
+     "prompt": "面額 100000、票面利率 c = {{c}}、市場利率 y = {{y}}、到期年數 n = {{n}}，每年付息一次。\n請印出兩行：\n價格：債券價格（:,.2f）\n狀態：溢價／折價／平價\n狀態以「價格四捨五入到小數 2 位後」和 100000 比較：高於＝溢價、低於＝折價、相等＝平價。",
+     "starter": "face = 100000\nc = {{c}}\ny = {{y}}\nn = {{n}}\n# 算價格並判斷狀態\n",
+     "solution": "face = 100000\nc = {{c}}\ny = {{y}}\nn = {{n}}\nprice = sum(face * c / (1 + y) ** t for t in range(1, n + 1)) + face / (1 + y) ** n\nprice = round(price, 2)\nif price > face:\n    s = '溢價'\nelif price < face:\n    s = '折價'\nelse:\n    s = '平價'\nprint(f'價格：{price:,.2f}')\nprint(f'狀態：{s}')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "先把價格算出來並 round(…, 2)。",
+      "用 if / elif / else 比較價格和 face。",
+      "印出時 :,.2f。"
+     ],
+     "float_tol": 0.01,
+     "must_use": [
+      "If"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "每年付息 {{m}} 次的債券價格",
+     "mode": "func",
+     "func": "bond_price_m",
+     "params": {
+      "m": [
+       1,
+       2,
+       4,
+       12
+      ]
+     },
+     "prompt": "請寫函式 bond_price_m(face, coupon_rate, market_rate, years)：每年付息 m = {{m}} 次。\n每期票息 = face * coupon_rate / m，每期折現率 = market_rate / m，總期數 = years * m；價格 = 各期票息折現總和 + 面額折現（以期數折現）。回傳 round(價格, 2)。",
+     "starter": "def bond_price_m(face, coupon_rate, market_rate, years):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def bond_price_m(face, coupon_rate, market_rate, years):\n    m = {{m}}\n    c = face * coupon_rate / m\n    r = market_rate / m\n    n = years * m\n    pv = sum(c / (1 + r) ** t for t in range(1, n + 1))\n    return round(pv + face / (1 + r) ** n, 2)",
+     "cases": [
+      "bond_price_m(100000, 0.04, 0.05, 5)",
+      "bond_price_m(100000, 0.05, 0.03, 3)",
+      "bond_price_m(500000, 0.03, 0.03, 4)",
+      "bond_price_m(10000, 0.06, 0.04, 2)"
+     ],
+     "hints": [
+      "期數 n = years * m，每期利率 = market_rate / m。",
+      "票息也要除以 m。",
+      "最後一期加上面額的現值。"
+     ],
+     "float_tol": 0.01
+    }
+   ]
+  },
+  {
+   "id": "E05",
+   "title": "折舊：直線法、年數合計法、倍數餘額遞減法",
+   "minutes": 40,
+   "source": "Python 在財務與會計上的應用 第 4 章；史上最強 Python 入門邁向頂尖高手之路王者歸來 第 7～9 章（迴圈、函式、串列）",
+   "goals": [
+    "說出三種折舊法的差異",
+    "會用迴圈計算各年折舊與帳面價值",
+    "了解折舊不能把帳面價值減到低於殘值"
+   ],
+   "explain": [
+    {
+     "h": "財務觀念：把成本分攤到各年",
+     "p": "機器設備買來可用好幾年，會計上不會第一年就把全部成本當費用，而是依使用年限分攤，這就是折舊。折舊是帳面上的費用，沒有現金流出，但會影響損益與稅。"
+    },
+    {
+     "h": "直線法",
+     "p": "每年折舊相同：`(成本 - 殘值) / 耐用年數`。簡單、好理解，是最常見的方法。帳面價值 = 成本 − 累計折舊。",
+     "code": "cost, salvage, life = 1000000, 100000, 5\ndep = (cost - salvage) / life\nprint(dep)  # 180000.0"
+    },
+    {
+     "h": "年數合計法",
+     "p": "前期多提、後期少提。年數合計 S = 1 + 2 + … + n = `n * (n + 1) / 2`。第 k 年折舊 = `(成本 - 殘值) * (n - k + 1) / S`。例如耐用 5 年，第 1 年佔 5/15、第 2 年 4/15…"
+    },
+    {
+     "h": "倍數餘額遞減法",
+     "p": "用「帳面價值」乘以固定比率，比率 = 倍數 / 耐用年數（雙倍餘額為 2 / n）。每年折舊 = `期初帳面價值 * 倍數 / n`，但帳面價值不可低於殘值，所以最後要用 `min(折舊, 帳面價值 - 殘值)` 限制。"
+    },
+    {
+     "h": "實務判讀",
+     "p": "選擇折舊法會影響各年損益與稅負；稅法有規定可用的方法與耐用年數，本課只是教學假設。固定資產清單常用 Excel 管理，pandas 可以一次算完整份資產的折舊；先用純 Python 學會每一種公式，之後才看得懂工具輸出的數字。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "三種折舊法並排比較",
+     "code": "cost, salvage, n = 1000000, 100000, 5\ns = n * (n + 1) // 2\nbv_db = cost\nprint('年  直線法   年數合計   倍數餘額')\nfor k in range(1, n + 1):\n    sl = (cost - salvage) / n\n    syd = (cost - salvage) * (n - k + 1) / s\n    db = min(bv_db * 2 / n, bv_db - salvage)\n    bv_db -= db\n    print(f'{k}  {sl:>9,.0f} {syd:>9,.0f} {db:>9,.0f}')"
+    },
+    {
+     "title": "直線法帳面價值",
+     "code": "cost, salvage, life = 600000, 60000, 4\nbv = cost\nfor year in range(1, life + 1):\n    dep = (cost - salvage) / life\n    bv -= dep\n    print(f'第{year}年 折舊 {dep:,.2f} 帳面價值 {bv:,.2f}')"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "直線法：成本 {{c}}、殘值 {{s}}、{{n}} 年",
+     "mode": "stdout",
+     "params": {
+      "c": [
+       1000000,
+       600000,
+       2400000
+      ],
+      "s": [
+       100000,
+       0
+      ],
+      "n": [
+       5,
+       4
+      ]
+     },
+     "prompt": "固定資產成本 c = {{c}}、殘值 s = {{s}}、耐用年數 n = {{n}}，用直線法折舊。\n請用迴圈印出每年一行，格式：\n第k年 折舊 帳面價值\n例如：第1年 180,000.00 820,000.00\n（折舊與帳面價值用 :,.2f 格式，欄位用一個空白分隔；k 從 1 到 n）",
+     "starter": "c = {{c}}\ns = {{s}}\nn = {{n}}\nbv = c\n# 用迴圈印出各年折舊與帳面價值\n",
+     "solution": "c = {{c}}\ns = {{s}}\nn = {{n}}\nbv = c\nfor k in range(1, n + 1):\n    dep = (c - s) / n\n    bv -= dep\n    print(f'第{k}年 {dep:,.2f} {bv:,.2f}')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "每年折舊都一樣：(c - s) / n。",
+      "每一圈 bv -= dep。",
+      "f-string：f'第{k}年 {dep:,.2f} {bv:,.2f}'。"
+     ],
+     "float_tol": 0.01,
+     "must_use": [
+      "For"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "年數合計法（耐用 {{life}} 年）第 k 年折舊",
+     "mode": "func",
+     "func": "syd",
+     "params": {
+      "life": [
+       4,
+       5,
+       6,
+       8
+      ]
+     },
+     "prompt": "請寫函式 syd(cost, salvage, year)：耐用年數固定為 {{life}} 年，用年數合計法求第 year 年（從 1 開始）的折舊額。\n年數合計 S = n * (n + 1) / 2；第 year 年折舊 = (cost - salvage) * (n - year + 1) / S。回傳 round(…, 2)。",
+     "starter": "def syd(cost, salvage, year):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def syd(cost, salvage, year):\n    n = {{life}}\n    s = n * (n + 1) / 2\n    return round((cost - salvage) * (n - year + 1) / s, 2)",
+     "cases": [
+      "syd(1000000, 100000, 1)",
+      "syd(1000000, 100000, 2)",
+      "syd(600000, 0, 3)",
+      "syd(2400000, 200000, 4)"
+     ],
+     "hints": [
+      "先算年數合計 n * (n + 1) / 2。",
+      "第 year 年的權重是 n - year + 1。",
+      "折舊 = (cost - salvage) * 權重 / 年數合計。"
+     ],
+     "float_tol": 0.01
+    },
+    {
+     "id": "t3",
+     "title": "倍數餘額遞減法（倍數 {{f}}、耐用 {{n}} 年、成本 {{c}}）",
+     "mode": "stdout",
+     "params": {
+      "c": [
+       1000000,
+       800000
+      ],
+      "n": [
+       4,
+       5
+      ],
+      "f": [
+       1.5,
+       2
+      ]
+     },
+     "prompt": "成本 c = {{c}}、殘值固定 100000、耐用年數 n = {{n}}、倍數 f = {{f}}。\n每年折舊 = min(期初帳面價值 * f / n, 期初帳面價值 - 殘值)（帳面價值不可低於殘值）。\n請用迴圈印出每年一行，格式：\n第k年 折舊 帳面價值\n（折舊與帳面價值用 :,.2f，以一個空白分隔）。",
+     "starter": "c = {{c}}\nsalvage = 100000\nn = {{n}}\nf = {{f}}\nbv = c\n# 迴圈印出各年\n",
+     "solution": "c = {{c}}\nsalvage = 100000\nn = {{n}}\nf = {{f}}\nbv = c\nfor k in range(1, n + 1):\n    dep = min(bv * f / n, bv - salvage)\n    bv -= dep\n    print(f'第{k}年 {dep:,.2f} {bv:,.2f}')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "折舊是用「目前帳面價值」乘 f / n。",
+      "用 min(…, bv - salvage) 避免低於殘值。",
+      "每年更新 bv。"
+     ],
+     "float_tol": 0.01,
+     "must_use": [
+      "For"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "E06",
+   "title": "淨現值 NPV",
+   "minutes": 35,
+   "source": "Python 在財務與會計上的應用 第 6 章；史上最強 Python 入門邁向頂尖高手之路王者歸來 第 7～9 章（迴圈、串列）",
+   "goals": [
+    "理解淨現值是把所有現金流量折現後相加",
+    "會用串列表示現金流量並寫出 npv 函式",
+    "能用 NPV 的正負號做投資決策並比較兩個方案"
+   ],
+   "explain": [
+    {
+     "h": "財務觀念：值不值得投資",
+     "p": "投資案通常是「現在先花一筆錢，未來幾年陸續收回」。因為時間有價值，不能直接把未來收入加起來。淨現值（NPV）把每一期現金流量用折現率折回今天再相加，結果大於 0 代表報酬超過要求，值得投資。"
+    },
+    {
+     "h": "公式與現金流量串列",
+     "p": "現金流量用串列表示，第 0 期（今天）通常是負的投資額。`NPV = Σ CF_t / (1 + r) ** t`。例如 [-1000, 400, 400, 400]：第 0 期付 1000，之後三年每年收 400。",
+     "code": "def npv(rate, cfs):\n    return sum(cf / (1 + rate) ** t for t, cf in enumerate(cfs))\n\nprint(round(npv(0.1, [-1000, 400, 400, 400]), 2))"
+    },
+    {
+     "h": "決策規則",
+     "p": "NPV > 0：接受；NPV < 0：拒絕；NPV = 0：剛好達到要求報酬。比較互斥方案（只能選一個）時，選 NPV 最大且為正的那個。折現率代表資金成本或要求報酬率，越高則未來的錢越不值錢。"
+    },
+    {
+     "h": "Python 實作與注意",
+     "p": "`enumerate` 同時取得期數 t 與金額 cf，非常適合寫 NPV。要注意 Excel 的 NPV 函數把第一個數字當作第 1 期，不是第 0 期，所以實務上常寫成「投資額 + NPV(…)」；我們這裡的串列包含第 0 期，直接從 t = 0 開始折現。"
+    },
+    {
+     "h": "實務判讀",
+     "p": "NPV 的結果取決於預估的現金流量與折現率，預測不準時結果就不準，所以實務會做敏感度分析（換不同折現率看決策是否改變）。表格資料可用 pandas 讀取，但核心公式只有一行。題目中的數字都是假設。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "敏感度分析：折現率改變",
+     "code": "def npv(rate, cfs):\n    return sum(cf / (1 + rate) ** t for t, cf in enumerate(cfs))\n\ncfs = [-1000000, 300000, 400000, 500000, 300000]\nfor r in (0.04, 0.08, 0.12, 0.16):\n    v = npv(r, cfs)\n    print(f'折現率 {r:.0%}  NPV {v:>12,.2f}  ', '投資' if v > 0 else '不投資')"
+    },
+    {
+     "title": "比較兩個投資案",
+     "code": "def npv(rate, cfs):\n    return sum(cf / (1 + rate) ** t for t, cf in enumerate(cfs))\n\na = [-500000, 200000, 200000, 200000]\nb = [-500000, 50000, 150000, 400000]\nr = 0.08\nna, nb = npv(r, a), npv(r, b)\nprint('A', round(na, 2))\nprint('B', round(nb, 2))\nprint('選', 'A' if na > nb else 'B')"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "折現率 {{rate}} 的 NPV",
+     "mode": "func",
+     "func": "npv",
+     "params": {
+      "rate": [
+       0.05,
+       0.08,
+       0.1,
+       0.12
+      ]
+     },
+     "prompt": "請寫函式 npv(cashflows)：折現率固定為 {{rate}}。cashflows 是串列，第 0 項是今天（不折現），第 t 項折現 t 期。回傳 round(NPV, 2)。",
+     "starter": "def npv(cashflows):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def npv(cashflows):\n    r = {{rate}}\n    total = 0\n    for t, cf in enumerate(cashflows):\n        total += cf / (1 + r) ** t\n    return round(total, 2)",
+     "cases": [
+      "npv([-1000, 400, 400, 400])",
+      "npv([-50000, 10000, 20000, 30000, 25000])",
+      "npv([-200000, 0, 0, 300000])",
+      "npv([-1000000, 500000, 500000, 500000])"
+     ],
+     "hints": [
+      "enumerate(cashflows) 可以同時得到期數 t 和金額 cf。",
+      "每筆除以 (1 + r) ** t 再累加。"
+     ],
+     "float_tol": 0.01,
+     "must_use": [
+      "For"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "投資案 A 與 B（投資 {{c}}、折現率 {{rate}}）",
+     "mode": "stdout",
+     "params": {
+      "c": [
+       100000,
+       150000
+      ],
+      "cf": [
+       40000,
+       60000,
+       50000
+      ],
+      "rate": [
+       0.06,
+       0.1
+      ]
+     },
+     "prompt": "投資額 c = {{c}}、折現率 rate = {{rate}}。\n方案 A：第 0 期 -c，第 1～3 期每年收 cf = {{cf}}。\n方案 B：第 0 期 -c，第 1 期收 cf * 0.5，第 2 期收 cf，第 3 期收 cf * 1.6。\n請印出三行：\nA：A 的 NPV（:,.2f）\nB：B 的 NPV（:,.2f）\n選擇：NPV 較大且大於 0 的方案（印 A 或 B）；若兩者都不大於 0 印「都不投資」。",
+     "starter": "c = {{c}}\ncf = {{cf}}\nrate = {{rate}}\n# 建立兩個現金流量串列，算 NPV 並決策\n",
+     "solution": "c = {{c}}\ncf = {{cf}}\nrate = {{rate}}\n\ndef npv(r, flows):\n    return sum(x / (1 + r) ** t for t, x in enumerate(flows))\n\na = npv(rate, [-c, cf, cf, cf])\nb = npv(rate, [-c, cf * 0.5, cf, cf * 1.6])\nprint(f'A：{a:,.2f}')\nprint(f'B：{b:,.2f}')\nif max(a, b) <= 0:\n    print('選擇：都不投資')\nelif a >= b:\n    print('選擇：A')\nelse:\n    print('選擇：B')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "先寫 npv 函式或用迴圈算兩個串列。",
+      "兩個 NPV 都不大於 0 → 都不投資。",
+      "否則比較誰大，印出選擇。"
+     ],
+     "float_tol": 0.01,
+     "must_use": [
+      "If"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "投資決策（要求報酬 {{rate}}）",
+     "mode": "func",
+     "func": "decide",
+     "params": {
+      "rate": [
+       0.05,
+       0.08,
+       0.1,
+       0.12
+      ]
+     },
+     "prompt": "請寫函式 decide(cashflows)：要求報酬率（折現率）固定為 {{rate}}，第 0 項不折現。\n若 NPV 大於 0 回傳字串 '投資'，否則回傳 '不投資'。",
+     "starter": "def decide(cashflows):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def decide(cashflows):\n    r = {{rate}}\n    v = sum(cf / (1 + r) ** t for t, cf in enumerate(cashflows))\n    return '投資' if v > 0 else '不投資'",
+     "cases": [
+      "decide([-1000, 300, 400, 500])",
+      "decide([-5000, 1000, 1000, 1000])",
+      "decide([-20000, 8000, 9000, 10000])",
+      "decide([-100, 120])"
+     ],
+     "hints": [
+      "先算 NPV。",
+      "if v > 0 回傳 '投資'，否則 '不投資'。"
+     ],
+     "float_tol": 1e-06
+    }
+   ]
+  },
+  {
+   "id": "E07",
+   "title": "內部報酬率 IRR",
+   "minutes": 40,
+   "source": "Python 在財務與會計上的應用 第 7 章；史上最強 Python 入門邁向頂尖高手之路王者歸來 第 7～9 章（迴圈、函式）",
+   "goals": [
+    "理解 IRR 是讓 NPV 等於 0 的折現率",
+    "會用二分法求 IRR，誤差小於 1e-6",
+    "用 IRR 與要求報酬率比較做決策"
+   ],
+   "explain": [
+    {
+     "h": "財務觀念：這個案子年報酬幾 %",
+     "p": "NPV 要先給折現率才能算；IRR 反過來問：折現率是多少時 NPV 剛好是 0？這個折現率就是投資案本身的「年報酬率」。IRR 愈高，投資案愈好，可以直接和銀行利率或資金成本比較。"
+    },
+    {
+     "h": "為什麼要用數值方法",
+     "p": "IRR 滿足 `Σ CF_t / (1 + r) ** t = 0`，是 r 的高次方程式，通常沒有簡單的公式解。所以用程式「猜」：反覆縮小範圍，直到誤差夠小。"
+    },
+    {
+     "h": "二分法",
+     "p": "傳統投資案：NPV 隨折現率增加而遞減。先找一個 NPV 為正的 lo 與 NPV 為負的 hi，取中間值 mid：若 NPV(mid) > 0，根在 mid 的右邊，lo = mid；否則 hi = mid。重複直到 hi − lo 小於 1e-6。",
+     "code": "def npv(r, cfs):\n    return sum(cf / (1 + r) ** t for t, cf in enumerate(cfs))\n\ndef irr(cfs, lo=0.0, hi=1.0):\n    while hi - lo > 1e-6:\n        mid = (lo + hi) / 2\n        if npv(mid, cfs) > 0:\n            lo = mid\n        else:\n            hi = mid\n    return (lo + hi) / 2"
+    },
+    {
+     "h": "牛頓法簡介",
+     "p": "牛頓法用微分找下一個猜測值：`r_new = r - NPV(r) / NPV'(r)`，收斂比二分法快，但需要好的起始值，若斜率接近 0 可能發散。二分法穩定、容易理解，所以本課主要用二分法。"
+    },
+    {
+     "h": "實務判讀",
+     "p": "IRR 在現金流量正負號多次變換時可能有多個解或無解；也不能反映投資規模（小案子的 IRR 可能很高但賺的錢少）。所以實務上 IRR 與 NPV 會一起看。Excel 有 IRR 函數、套件也有 numpy-financial，但自己寫過一次二分法才知道結果怎麼來的。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "二分法求 IRR",
+     "code": "def npv(r, cfs):\n    return sum(cf / (1 + r) ** t for t, cf in enumerate(cfs))\n\ndef irr(cfs, lo=0.0, hi=1.0):\n    while hi - lo > 1e-6:\n        mid = (lo + hi) / 2\n        if npv(mid, cfs) > 0:\n            lo = mid\n        else:\n            hi = mid\n    return (lo + hi) / 2\n\ncfs = [-1000, 400, 400, 400]\nr = irr(cfs)\nprint(f'IRR = {r:.4%}')\nprint('驗算 NPV =', round(npv(r, cfs), 4))"
+    },
+    {
+     "title": "IRR 與資金成本比較",
+     "code": "def npv(r, cfs):\n    return sum(cf / (1 + r) ** t for t, cf in enumerate(cfs))\n\ndef irr(cfs):\n    lo, hi = 0.0, 1.0\n    while hi - lo > 1e-6:\n        mid = (lo + hi) / 2\n        lo, hi = (mid, hi) if npv(mid, cfs) > 0 else (lo, mid)\n    return (lo + hi) / 2\n\nfor name, cfs in [('甲案', [-100000, 50000, 50000, 50000]), ('乙案', [-100000, 20000, 30000, 80000])]:\n    r = irr(cfs)\n    print(name, f'{r:.2%}', '高於資金成本 10%' if r > 0.1 else '低於資金成本 10%')"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "年金型投資案的 IRR（投資 {{c}}、每年 {{cf}}、{{y}} 年）",
+     "mode": "stdout",
+     "params": {
+      "c": [
+       100000,
+       150000,
+       180000
+      ],
+      "cf": [
+       50000,
+       60000
+      ],
+      "y": [
+       4,
+       5
+      ]
+     },
+     "prompt": "投資額 c = {{c}}，之後連續 y = {{y}} 年，每年年底收 cf = {{cf}}（第 0 期為 -c）。\n請用二分法求 IRR：搜尋範圍 lo = 0.0、hi = 1.0，當 hi - lo > 1e-6 持續縮小（NPV(mid) > 0 則 lo = mid，否則 hi = mid），最後取 (lo + hi) / 2。\n印出：IRR：xx.xx%（把 IRR * 100 後用 :.2f，後面加 % 符號）。",
+     "starter": "c = {{c}}\ncf = {{cf}}\ny = {{y}}\ncfs = [-c] + [cf] * y\n# 用二分法求 IRR 並印出\n",
+     "solution": "c = {{c}}\ncf = {{cf}}\ny = {{y}}\ncfs = [-c] + [cf] * y\n\ndef npv(r):\n    return sum(x / (1 + r) ** t for t, x in enumerate(cfs))\n\nlo, hi = 0.0, 1.0\nwhile hi - lo > 1e-6:\n    mid = (lo + hi) / 2\n    if npv(mid) > 0:\n        lo = mid\n    else:\n        hi = mid\nirr = (lo + hi) / 2\nprint(f'IRR：{irr * 100:.2f}%')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "cfs 已經幫你建好，先寫一個算 NPV 的函式。",
+      "用 while hi - lo > 1e-6 迴圈。",
+      "NPV(mid) > 0 表示折現率還太低，lo = mid。"
+     ],
+     "float_tol": 0.011,
+     "must_use": [
+      "While"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "二分法 IRR（搜尋範圍 0 ~ {{hi}}）",
+     "mode": "func",
+     "func": "irr",
+     "params": {
+      "hi": [
+       1,
+       2,
+       5,
+       10
+      ]
+     },
+     "prompt": "請寫函式 irr(cashflows)：用二分法求 IRR。搜尋範圍 lo = 0.0、hi = {{hi}}，迴圈到 hi - lo <= 1e-6 為止；NPV(mid) > 0 時 lo = mid，否則 hi = mid；回傳 round((lo + hi) / 2, 4)。\nNPV(r) = Σ cf / (1 + r) ** t，t 從 0 開始。",
+     "starter": "def irr(cashflows):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def irr(cashflows):\n    def npv(r):\n        return sum(cf / (1 + r) ** t for t, cf in enumerate(cashflows))\n    lo, hi = 0.0, {{hi}}\n    while hi - lo > 1e-6:\n        mid = (lo + hi) / 2\n        if npv(mid) > 0:\n            lo = mid\n        else:\n            hi = mid\n    return round((lo + hi) / 2, 4)",
+     "cases": [
+      "irr([-1000, 400, 400, 400])",
+      "irr([-50000, 10000, 20000, 30000, 25000])",
+      "irr([-100000, 30000, 40000, 50000, 20000])",
+      "irr([-1000, 1100])"
+     ],
+     "hints": [
+      "先在函式裡寫一個內部 npv(r)。",
+      "while hi - lo > 1e-6。",
+      "NPV 為正就把 lo 往上推。"
+     ],
+     "float_tol": 0.0005,
+     "must_use": [
+      "While"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "IRR 決策（要求報酬率 {{hurdle}}）",
+     "mode": "func",
+     "func": "accept",
+     "params": {
+      "hurdle": [
+       0.05,
+       0.08,
+       0.1,
+       0.12
+      ]
+     },
+     "prompt": "請寫函式 accept(cashflows)：先用二分法（範圍 0.0～1.0，誤差 1e-6）求 IRR，若 IRR 大於要求報酬率 {{hurdle}} 回傳 '接受'，否則回傳 '拒絕'。",
+     "starter": "def accept(cashflows):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def accept(cashflows):\n    def npv(r):\n        return sum(cf / (1 + r) ** t for t, cf in enumerate(cashflows))\n    lo, hi = 0.0, 1.0\n    while hi - lo > 1e-6:\n        mid = (lo + hi) / 2\n        if npv(mid) > 0:\n            lo = mid\n        else:\n            hi = mid\n    return '接受' if (lo + hi) / 2 > {{hurdle}} else '拒絕'",
+     "cases": [
+      "accept([-1000, 400, 400, 400])",
+      "accept([-1000, 350, 350, 350])",
+      "accept([-100000, 20000, 30000, 40000, 40000])",
+      "accept([-1000, 1010])"
+     ],
+     "hints": [
+      "IRR 的二分法和上一題一樣。",
+      "最後用 IRR 與 {{hurdle}} 比大小。"
+     ],
+     "float_tol": 1e-06
+    }
+   ]
+  },
+  {
+   "id": "E08",
+   "title": "加權平均資金成本 WACC",
+   "minutes": 35,
+   "source": "Python 在財務與會計上的應用 第 9 章；史上最強 Python 入門邁向頂尖高手之路王者歸來 第 6～8 章（函式、運算）",
+   "goals": [
+    "理解資金成本來自權益與負債兩種來源",
+    "會計算稅後負債成本與權重",
+    "寫出 WACC 並用來當 NPV 的折現率"
+   ],
+   "explain": [
+    {
+     "h": "財務觀念：公司錢的成本",
+     "p": "公司的資金來自股東（權益）和債權人（負債）。股東要求報酬，債權人要求利息，兩者的加權平均就是公司平均每一塊錢要付出的成本，稱為 WACC。新專案的報酬率必須高於 WACC，才對公司有價值。"
+    },
+    {
+     "h": "權益成本與負債成本",
+     "p": "權益成本常用 CAPM：`re = rf + beta * (rm - rf)`，rf 是無風險利率、beta 是波動度、rm 是市場報酬率。負債成本是借款利率 rd，但利息可以抵稅，所以稅後負債成本 = `rd * (1 - 稅率)`。"
+    },
+    {
+     "h": "WACC 公式",
+     "p": "權益市值 E、負債 D，總資金 V = E + D。權重 we = E / V、wd = D / V。`WACC = we * re + wd * rd * (1 - tax)`。",
+     "code": "e, d = 6000000, 4000000\nre, rd, tax = 0.10, 0.04, 0.2\nv = e + d\nwacc = e / v * re + d / v * rd * (1 - tax)\nprint(round(wacc, 4))"
+    },
+    {
+     "h": "Python 實作",
+     "p": "把每個步驟拆成小函式（權益成本、稅後負債成本、WACC），不僅方便測試，也能讓報表人員清楚看到每一步。回傳比例時通常保留 4 位小數（等於 xx.xx%）。"
+    },
+    {
+     "h": "實務判讀",
+     "p": "WACC 愈高，新專案愈難通過（NPV 愈低）。提高負債比例可以降低 WACC（因為利息抵稅、負債成本較低），但風險也會提高，債權人與股東會要求更高報酬，所以不是借越多越好。題目中的利率與稅率都是假設。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "計算 WACC",
+     "code": "rf, beta, rm = 0.02, 1.2, 0.08\nre = rf + beta * (rm - rf)\ne, d = 6000000, 4000000\nrd, tax = 0.04, 0.2\nv = e + d\nwacc = e / v * re + d / v * rd * (1 - tax)\nprint('權益成本', round(re, 4))\nprint('稅後負債成本', round(rd * (1 - tax), 4))\nprint('WACC', f'{wacc:.2%}')"
+    },
+    {
+     "title": "負債比例對 WACC 的影響",
+     "code": "re, rd, tax = 0.10, 0.04, 0.2\nfor d_ratio in (0.0, 0.2, 0.4, 0.6):\n    w = (1 - d_ratio) * re + d_ratio * rd * (1 - tax)\n    print(f'負債 {d_ratio:.0%}  WACC {w:.2%}')",
+     "note": "假設 re 不變只是簡化，實際上負債增加後 re 也會上升。"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "CAPM 權益成本（無風險利率 {{rf}}）",
+     "mode": "func",
+     "func": "cost_of_equity",
+     "params": {
+      "rf": [
+       0.01,
+       0.015,
+       0.02,
+       0.025
+      ]
+     },
+     "prompt": "請寫函式 cost_of_equity(beta, rm)：無風險利率固定為 {{rf}}，權益成本 = rf + beta * (rm - rf)，回傳 round(…, 4)。",
+     "starter": "def cost_of_equity(beta, rm):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def cost_of_equity(beta, rm):\n    rf = {{rf}}\n    return round(rf + beta * (rm - rf), 4)",
+     "cases": [
+      "cost_of_equity(1.2, 0.08)",
+      "cost_of_equity(0.8, 0.07)",
+      "cost_of_equity(1.5, 0.1)",
+      "cost_of_equity(1.0, 0.06)"
+     ],
+     "hints": [
+      "rm - rf 是市場風險溢酬。",
+      "乘 beta 再加上 rf。"
+     ],
+     "float_tol": 0.0001
+    },
+    {
+     "id": "t2",
+     "title": "WACC（稅率 {{tax}}）",
+     "mode": "func",
+     "func": "wacc",
+     "params": {
+      "tax": [
+       0.17,
+       0.2,
+       0.25,
+       0.3
+      ]
+     },
+     "prompt": "請寫函式 wacc(e, d, re, rd)：權益市值 e、負債 d、權益成本 re、稅前負債成本 rd，稅率固定 {{tax}}。\nWACC = e/(e+d) * re + d/(e+d) * rd * (1 - 稅率)，回傳 round(…, 4)。",
+     "starter": "def wacc(e, d, re, rd):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def wacc(e, d, re, rd):\n    tax = {{tax}}\n    v = e + d\n    return round(e / v * re + d / v * rd * (1 - tax), 4)",
+     "cases": [
+      "wacc(6000000, 4000000, 0.1, 0.04)",
+      "wacc(5000000, 5000000, 0.09, 0.05)",
+      "wacc(8000000, 2000000, 0.12, 0.03)",
+      "wacc(3000000, 7000000, 0.11, 0.06)"
+     ],
+     "hints": [
+      "先算總資金 v = e + d。",
+      "權重 = e / v、d / v。",
+      "負債成本要乘 (1 - tax)。"
+     ],
+     "float_tol": 0.0001
+    },
+    {
+     "id": "t3",
+     "title": "資本結構與 WACC（權益 {{e}}、負債 {{d}}）",
+     "mode": "stdout",
+     "params": {
+      "e": [
+       6000000,
+       5000000
+      ],
+      "d": [
+       4000000,
+       2000000
+      ],
+      "tax": [
+       0.2,
+       0.17
+      ]
+     },
+     "prompt": "權益市值 e = {{e}}、負債 d = {{d}}、權益成本 re = 0.10、稅前負債成本 rd = 0.04、稅率 tax = {{tax}}。\n請印出三行（百分比用 值*100 並 :.2f，後面加 % ）：\n權益權重：xx.xx%\n負債權重：xx.xx%\nWACC：xx.xx%",
+     "starter": "e = {{e}}\nd = {{d}}\nre = 0.10\nrd = 0.04\ntax = {{tax}}\n# 計算權重與 WACC 並印出\n",
+     "solution": "e = {{e}}\nd = {{d}}\nre = 0.10\nrd = 0.04\ntax = {{tax}}\nv = e + d\nwe = e / v\nwd = d / v\nw = we * re + wd * rd * (1 - tax)\nprint(f'權益權重：{we * 100:.2f}%')\nprint(f'負債權重：{wd * 100:.2f}%')\nprint(f'WACC：{w * 100:.2f}%')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "權重 = 各自金額 / (e + d)。",
+      "WACC = we * re + wd * rd * (1 - tax)。",
+      "印出時用 f'…{x * 100:.2f}%'。"
+     ],
+     "float_tol": 0.01
+    }
+   ]
+  },
+  {
+   "id": "E09",
+   "title": "短期償債能力比率",
+   "minutes": 30,
+   "source": "Python 在財務與會計上的應用 第 10 章；史上最強 Python 入門邁向頂尖高手之路王者歸來 第 6～8 章（函式、運算）",
+   "goals": [
+    "了解流動比率、速動比率、現金比率的意義",
+    "會從資產負債表項目計算三種比率",
+    "能依比率結果做簡單的文字判讀"
+   ],
+   "explain": [
+    {
+     "h": "財務觀念：一年內還不還得出錢",
+     "p": "短期償債能力在看：公司一年內要還的錢（流動負債），手上一年內能變成現金的資產（流動資產）夠不夠。供應商、銀行放款前最先看這幾個比率。"
+    },
+    {
+     "h": "三個比率",
+     "p": "流動比率 = `流動資產 / 流動負債`。速動比率 = `(現金 + 有價證券 + 應收帳款) / 流動負債`，把不易變現的存貨與預付款扣掉，更保守。現金比率 = `(現金 + 有價證券) / 流動負債`，最嚴格。",
+     "code": "ca, cl = 1500000, 900000\nprint(round(ca / cl, 2))  # 流動比率 1.67"
+    },
+    {
+     "h": "Python 實作",
+     "p": "每個比率都是一個簡單的函式。實務上資料往往是整張資產負債表（Excel 檔），可以用 pandas / openpyxl 讀進來，再把每個科目傳給這些函式。注意分母不能為 0，正式程式要先判斷。"
+    },
+    {
+     "h": "怎麼判讀",
+     "p": "一般常用的經驗法則：流動比率約 2、速動比率約 1 以上較穩健。但每個產業不同：零售業現金回收快，比率可以較低；製造業存貨多，比率通常較高。比率太高也不見得好，可能代表資金閒置沒有被有效運用。"
+    },
+    {
+     "h": "使用時的提醒",
+     "p": "比率只是一個時間點的快照，要看「趨勢」與「同業比較」才有意義。本課所有金額都是假設資料，經驗法則僅供教學，不是投資建議。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "三個短期償債比率",
+     "code": "cash = 300000\nsecurities = 100000\nreceivable = 400000\ninventory = 600000\ncl = 900000\nca = cash + securities + receivable + inventory\nprint('流動比率', round(ca / cl, 2))\nprint('速動比率', round((cash + securities + receivable) / cl, 2))\nprint('現金比率', round((cash + securities) / cl, 2))"
+    },
+    {
+     "title": "兩家公司比較",
+     "code": "data = {'甲': (1800000, 900000), '乙': (1000000, 1100000)}\nfor name, (ca, cl) in data.items():\n    ratio = ca / cl\n    msg = '穩健' if ratio >= 2 else '尚可' if ratio >= 1 else '偏弱'\n    print(name, round(ratio, 2), msg)"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "流動比率（四捨五入到小數 {{d}} 位）",
+     "mode": "func",
+     "func": "current_ratio",
+     "params": {
+      "d": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "prompt": "請寫函式 current_ratio(current_assets, current_liabilities)：流動比率 = 流動資產 / 流動負債，回傳 round(結果, {{d}})。",
+     "starter": "def current_ratio(current_assets, current_liabilities):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def current_ratio(current_assets, current_liabilities):\n    return round(current_assets / current_liabilities, {{d}})",
+     "cases": [
+      "current_ratio(1500000, 900000)",
+      "current_ratio(800000, 1000000)",
+      "current_ratio(2400000, 1200000)",
+      "current_ratio(1234567, 765432)"
+     ],
+     "hints": [
+      "就是一個除法。",
+      "round(x, {{d}}) 四捨五入到指定位數。"
+     ],
+     "float_tol": 1e-06
+    },
+    {
+     "id": "t2",
+     "title": "速動比率（小數 {{d}} 位）",
+     "mode": "func",
+     "func": "quick_ratio",
+     "params": {
+      "d": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "prompt": "請寫函式 quick_ratio(cash, securities, receivable, current_liabilities)：速動比率 = (現金 + 有價證券 + 應收帳款) / 流動負債，回傳 round(結果, {{d}})。",
+     "starter": "def quick_ratio(cash, securities, receivable, current_liabilities):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def quick_ratio(cash, securities, receivable, current_liabilities):\n    return round((cash + securities + receivable) / current_liabilities, {{d}})",
+     "cases": [
+      "quick_ratio(300000, 100000, 400000, 900000)",
+      "quick_ratio(50000, 0, 200000, 600000)",
+      "quick_ratio(800000, 200000, 500000, 1000000)",
+      "quick_ratio(123456, 78910, 234567, 456789)"
+     ],
+     "hints": [
+      "分子是三項加總。",
+      "記得整個分子用括號包起來再除。"
+     ],
+     "float_tol": 1e-06
+    },
+    {
+     "id": "t3",
+     "title": "三個比率與判讀（現金 {{cash}}、存貨 {{inv}}、流動負債 {{cl}}）",
+     "mode": "stdout",
+     "params": {
+      "cash": [
+       200000,
+       500000
+      ],
+      "inv": [
+       300000,
+       800000
+      ],
+      "cl": [
+       400000,
+       900000
+      ]
+     },
+     "prompt": "某公司現金 cash = {{cash}}、有價證券 0、應收帳款 400000、存貨 inv = {{inv}}、流動負債 cl = {{cl}}。流動資產 = 現金 + 應收帳款 + 存貨。\n請印出四行（比率用 :.2f）：\n流動比率：x.xx\n速動比率：x.xx\n現金比率：x.xx\n判讀：依流動比率（未四捨五入）判斷：>= 2 印「良好」，>= 1 印「尚可」，否則印「偏弱」。",
+     "starter": "cash = {{cash}}\nar = 400000\ninv = {{inv}}\ncl = {{cl}}\n# 計算比率並印出\n",
+     "solution": "cash = {{cash}}\nar = 400000\ninv = {{inv}}\ncl = {{cl}}\nca = cash + ar + inv\ncr = ca / cl\nprint(f'流動比率：{cr:.2f}')\nprint(f'速動比率：{(cash + ar) / cl:.2f}')\nprint(f'現金比率：{cash / cl:.2f}')\nif cr >= 2:\n    print('判讀：良好')\nelif cr >= 1:\n    print('判讀：尚可')\nelse:\n    print('判讀：偏弱')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "流動資產 = cash + ar + inv。",
+      "速動比率不含存貨；現金比率只含現金。",
+      "用 if / elif / else 判讀。"
+     ],
+     "float_tol": 0.01,
+     "must_use": [
+      "If"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "E10",
+   "title": "長期償債與獲利能力比率",
+   "minutes": 35,
+   "source": "Python 在財務與會計上的應用 第 11、12 章；史上最強 Python 入門邁向頂尖高手之路王者歸來 第 6～8 章（函式、運算）",
+   "goals": [
+    "計算負債比率與利息保障倍數",
+    "計算 ROA、ROE、毛利率、淨利率",
+    "能解讀各比率代表的意義"
+   ],
+   "explain": [
+    {
+     "h": "財務觀念：撐得久、賺得多",
+     "p": "長期償債能力看公司的債務結構與付息能力；獲利能力看公司把資源變成利潤的效率。兩者合起來，才能判斷一家公司是穩健、還是只是靠借錢衝業績。"
+    },
+    {
+     "h": "長期償債比率",
+     "p": "負債比率 = `總負債 / 總資產`，越低越不依賴借款。利息保障倍數 = `稅前息前利益（EBIT）/ 利息費用`，代表賺的錢是利息的幾倍，一般至少要大於 1，愈高愈安全。"
+    },
+    {
+     "h": "獲利能力比率",
+     "p": "毛利率 = `(營收 - 營業成本) / 營收`，反映產品本身的賺錢力。淨利率 = `稅後淨利 / 營收`。ROA = `淨利 / 總資產`，看資產運用效率。ROE = `淨利 / 股東權益`，看股東出的錢賺了多少。",
+     "code": "rev, cogs, ni = 5000000, 3250000, 300000\nprint(round((rev - cogs) / rev * 100, 2))  # 毛利率 35.0"
+    },
+    {
+     "h": "Python 實作",
+     "p": "比率常用百分比呈現，所以公式乘 100 再 round，或用 f-string 的 `:.2%`。要先把資料放進變數或字典，再依序計算。資料量大時，會用 pandas 的欄位運算一次算完整年度所有公司，概念和這裡一樣。"
+    },
+    {
+     "h": "實務判讀",
+     "p": "ROE 高可能是因為利潤好，也可能是因為負債很高、股東權益很小（財務槓桿），所以要和負債比率一起看。不同產業的毛利率差異很大，只能和同業比。本課數據為假設值。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "獲利比率一覽",
+     "code": "rev = 8000000\ncogs = 5200000\nnet = 480000\nassets = 6000000\nequity = 3000000\nprint(f'毛利率 {(rev - cogs) / rev:.2%}')\nprint(f'淨利率 {net / rev:.2%}')\nprint(f'ROA   {net / assets:.2%}')\nprint(f'ROE   {net / equity:.2%}')"
+    },
+    {
+     "title": "負債與利息保障",
+     "code": "assets, liab = 6000000, 2800000\nebit, interest = 900000, 120000\nprint(f'負債比率 {liab / assets:.2%}')\nprint('利息保障倍數', round(ebit / interest, 2))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "負債比率％（小數 {{d}} 位）",
+     "mode": "func",
+     "func": "debt_ratio",
+     "params": {
+      "d": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "prompt": "請寫函式 debt_ratio(total_liabilities, total_assets)：負債比率（%）= 總負債 / 總資產 * 100，回傳 round(結果, {{d}})。例：負債 2800000、資產 6000000 → 46.67（d=2）。",
+     "starter": "def debt_ratio(total_liabilities, total_assets):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def debt_ratio(total_liabilities, total_assets):\n    return round(total_liabilities / total_assets * 100, {{d}})",
+     "cases": [
+      "debt_ratio(2800000, 6000000)",
+      "debt_ratio(500000, 2000000)",
+      "debt_ratio(7500000, 9000000)",
+      "debt_ratio(123456, 654321)"
+     ],
+     "hints": [
+      "先除再乘 100。",
+      "最後用 round。"
+     ],
+     "float_tol": 1e-06
+    },
+    {
+     "id": "t2",
+     "title": "利息保障倍數（小數 {{d}} 位）",
+     "mode": "func",
+     "func": "interest_coverage",
+     "params": {
+      "d": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "prompt": "請寫函式 interest_coverage(ebit, interest)：利息保障倍數 = 稅前息前利益 / 利息費用。若利息費用為 0，回傳 0；否則回傳 round(結果, {{d}})。",
+     "starter": "def interest_coverage(ebit, interest):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def interest_coverage(ebit, interest):\n    if interest == 0:\n        return 0\n    return round(ebit / interest, {{d}})",
+     "cases": [
+      "interest_coverage(900000, 120000)",
+      "interest_coverage(300000, 450000)",
+      "interest_coverage(500000, 0)",
+      "interest_coverage(1234567, 98765)"
+     ],
+     "hints": [
+      "先處理分母為 0 的情況。",
+      "其他情況就是一個除法再 round。"
+     ],
+     "float_tol": 1e-06,
+     "must_use": [
+      "If"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "獲利能力四比率（營收 {{rev}}、毛利率 {{gp}}）",
+     "mode": "stdout",
+     "params": {
+      "rev": [
+       5000000,
+       8000000
+      ],
+      "gp": [
+       0.3,
+       0.35,
+       0.4
+      ],
+      "net_pct": [
+       0.05,
+       0.08
+      ]
+     },
+     "prompt": "某公司營收 rev = {{rev}}，毛利率為 {{gp}}（營業成本 = 營收 * (1 - 毛利率)），稅後淨利 = 營收 * {{net_pct}}，總資產 6000000，股東權益 3000000。\n請印出四行（百分比 = 值*100，:.2f，後面加 %）：\n毛利率：xx.xx%\n淨利率：xx.xx%\nROA：xx.xx%\nROE：xx.xx%",
+     "starter": "rev = {{rev}}\ngp = {{gp}}\nnet = rev * {{net_pct}}\nassets = 6000000\nequity = 3000000\ncogs = rev * (1 - gp)\n# 計算四個比率並印出\n",
+     "solution": "rev = {{rev}}\ngp = {{gp}}\nnet = rev * {{net_pct}}\nassets = 6000000\nequity = 3000000\ncogs = rev * (1 - gp)\nprint(f'毛利率：{(rev - cogs) / rev * 100:.2f}%')\nprint(f'淨利率：{net / rev * 100:.2f}%')\nprint(f'ROA：{net / assets * 100:.2f}%')\nprint(f'ROE：{net / equity * 100:.2f}%')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "毛利 = 營收 - 營業成本。",
+      "淨利率 = 淨利 / 營收；ROA 用總資產；ROE 用股東權益。",
+      "每行用 f-string，數值先乘 100。"
+     ],
+     "float_tol": 0.01
+    }
+   ]
+  },
+  {
+   "id": "E11",
+   "title": "經營能力比率",
+   "minutes": 35,
+   "source": "Python 在財務與會計上的應用 第 13 章；史上最強 Python 入門邁向頂尖高手之路王者歸來 第 6～8 章（函式、運算）",
+   "goals": [
+    "計算存貨周轉率、應收帳款周轉率與平均天數",
+    "會用期初與期末平均值計算周轉率",
+    "了解周轉率高低代表的經營意義"
+   ],
+   "explain": [
+    {
+     "h": "財務觀念：資產轉得多快",
+     "p": "經營能力比率在問：公司的存貨、應收帳款、資產一年「轉」幾次？轉得越快，代表資金越快回收、閒置越少。周轉率常搭配「天數」一起看，天數更直觀：存貨平均放幾天才賣掉、客戶平均幾天付錢。"
+    },
+    {
+     "h": "周轉率公式",
+     "p": "存貨周轉率 = `銷貨成本 / 平均存貨`。應收帳款周轉率 = `營業收入 / 平均應收帳款`。總資產周轉率 = `營業收入 / 平均總資產`。平均值 = `(期初 + 期末) / 2`。",
+     "code": "def avg(a, b):\n    return (a + b) / 2\n\nprint(round(6000000 / avg(500000, 700000), 2))"
+    },
+    {
+     "h": "換成天數",
+     "p": "平均天數 = `一年天數 / 周轉率`。一年天數會計實務常用 365 或 360（題目會說明）。例如應收帳款周轉率 12 次，代表客戶平均 365 / 12 ≈ 30 天付款。"
+    },
+    {
+     "h": "Python 實作",
+     "p": "寫成三到四個小函式，再用一個主程式把資料代入並用 f-string 格式化。分母（平均存貨）為 0 時要特別處理，實務上要先檢查資料是否完整。"
+    },
+    {
+     "h": "實務判讀",
+     "p": "存貨周轉率高通常代表銷售順暢，但太高也可能是庫存不足、常缺貨。應收帳款天數愈長，資金被客戶占用愈久，壞帳風險也愈高，可以和公司給客戶的付款條件（例如月結 30 天）比較。不同產業差異很大，題目數據為假設。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "周轉率與天數",
+     "code": "cogs, sales = 4200000, 6000000\ninv0, inv1 = 500000, 700000\nar0, ar1 = 400000, 600000\ninv_turn = cogs / ((inv0 + inv1) / 2)\nar_turn = sales / ((ar0 + ar1) / 2)\nprint('存貨周轉率', round(inv_turn, 2), '次，', round(365 / inv_turn, 1), '天')\nprint('應收帳款周轉率', round(ar_turn, 2), '次，', round(365 / ar_turn, 1), '天')"
+    },
+    {
+     "title": "總資產周轉率",
+     "code": "sales = 9000000\nassets0, assets1 = 5000000, 6000000\nprint(round(sales / ((assets0 + assets1) / 2), 3))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "存貨周轉天數（一年 {{days}} 天、小數 {{d}} 位）",
+     "mode": "func",
+     "func": "inventory_days",
+     "params": {
+      "days": [
+       360,
+       365
+      ],
+      "d": [
+       1,
+       2
+      ]
+     },
+     "prompt": "請寫函式 inventory_days(cogs, beg_inv, end_inv)：平均存貨 = (期初 + 期末) / 2；存貨周轉率 = cogs / 平均存貨；存貨周轉天數 = {{days}} / 周轉率，回傳 round(結果, {{d}})。",
+     "starter": "def inventory_days(cogs, beg_inv, end_inv):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def inventory_days(cogs, beg_inv, end_inv):\n    avg = (beg_inv + end_inv) / 2\n    turnover = cogs / avg\n    return round({{days}} / turnover, {{d}})",
+     "cases": [
+      "inventory_days(4200000, 500000, 700000)",
+      "inventory_days(3000000, 300000, 300000)",
+      "inventory_days(8000000, 1000000, 1400000)",
+      "inventory_days(1234567, 150000, 210000)"
+     ],
+     "hints": [
+      "先算平均存貨。",
+      "周轉率 = cogs / 平均存貨。",
+      "天數 = {{days}} / 周轉率。"
+     ],
+     "float_tol": 0.011
+    },
+    {
+     "id": "t2",
+     "title": "應收帳款周轉率（小數 {{d}} 位）",
+     "mode": "func",
+     "func": "receivable_turnover",
+     "params": {
+      "d": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "prompt": "請寫函式 receivable_turnover(sales, beg_ar, end_ar)：應收帳款周轉率 = 營業收入 / 平均應收帳款，平均應收帳款 = (期初 + 期末) / 2，回傳 round(結果, {{d}})。",
+     "starter": "def receivable_turnover(sales, beg_ar, end_ar):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def receivable_turnover(sales, beg_ar, end_ar):\n    return round(sales / ((beg_ar + end_ar) / 2), {{d}})",
+     "cases": [
+      "receivable_turnover(6000000, 400000, 600000)",
+      "receivable_turnover(9000000, 750000, 750000)",
+      "receivable_turnover(2500000, 100000, 300000)",
+      "receivable_turnover(7654321, 345678, 456789)"
+     ],
+     "hints": [
+      "平均 = (期初 + 期末) / 2。",
+      "用營業收入除以平均值。"
+     ],
+     "float_tol": 1e-06
+    },
+    {
+     "id": "t3",
+     "title": "經營能力報告（營收 {{sales}}、成本率 {{cr}}）",
+     "mode": "stdout",
+     "params": {
+      "sales": [
+       6000000,
+       9000000
+      ],
+      "cr": [
+       0.6,
+       0.7
+      ],
+      "end_ar": [
+       500000,
+       800000
+      ]
+     },
+     "prompt": "營收 sales = {{sales}}，銷貨成本 = 營收 * {{cr}}。期初存貨 400000、期末存貨 600000；期初應收帳款 400000、期末應收帳款 {{end_ar}}；期初總資產 5000000、期末總資產 6000000。一年以 365 天計。\n請印出四行（數值用 :.2f）：\n存貨周轉率：x.xx\n應收帳款周轉率：x.xx\n應收帳款天數：x.xx\n總資產周轉率：x.xx\n周轉率皆用「平均值」計算；應收帳款天數 = 365 / 應收帳款周轉率。",
+     "starter": "sales = {{sales}}\ncogs = sales * {{cr}}\ninv = (400000 + 600000) / 2\nar = (400000 + {{end_ar}}) / 2\nassets = (5000000 + 6000000) / 2\n# 計算並印出四個數值\n",
+     "solution": "sales = {{sales}}\ncogs = sales * {{cr}}\ninv = (400000 + 600000) / 2\nar = (400000 + {{end_ar}}) / 2\nassets = (5000000 + 6000000) / 2\nar_turn = sales / ar\nprint(f'存貨周轉率：{cogs / inv:.2f}')\nprint(f'應收帳款周轉率：{ar_turn:.2f}')\nprint(f'應收帳款天數：{365 / ar_turn:.2f}')\nprint(f'總資產周轉率：{sales / assets:.2f}')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "起始程式已經幫你算好平均值 inv、ar、assets。",
+      "存貨周轉率用銷貨成本；其餘用營收。",
+      "天數 = 365 / 應收帳款周轉率。"
+     ],
+     "float_tol": 0.01
+    }
+   ]
+  },
+  {
+   "id": "E12",
+   "title": "薪資計算與統計",
+   "minutes": 40,
+   "source": "Python 在財務與會計上的應用 第 14、15 章；史上最強 Python 入門邁向頂尖高手之路王者歸來 第 6～10 章（函式、串列、統計）",
+   "goals": [
+    "依規則算出每位員工的應發、扣款與實領薪資",
+    "會用 statistics 模組算平均與中位數",
+    "能分析部門薪資分布並判讀平均與中位數的差異"
+   ],
+   "explain": [
+    {
+     "h": "財務觀念：薪資單的組成",
+     "p": "薪資處理是會計與人資最常見的工作：應發薪資 = 底薪 + 津貼（例如全勤）+ 獎金（例如績效）− 請假扣款；再扣掉勞保、健保與代扣所得稅，才是實領金額。把每一項拆開寫成程式，就不會算錯。"
+    },
+    {
+     "h": "本課使用的虛擬費率",
+     "p": "為了教學，本課統一採用「虛擬」規則，不是現行法定費率：全勤獎金 1500 元；績效獎金 = 底薪 × 10%；請假一天扣 底薪 / 30；勞保自付 = 底薪 × 2%；健保自付 = 底薪 × 1.5%；代扣所得稅：應發薪資達 40000 以上才扣，扣應發薪資的 5%。實務請以最新法規與公司規章為準。"
+    },
+    {
+     "h": "Python 實作",
+     "p": "把單一員工的計算寫成函式 `net_pay`，之後處理整個部門只要用迴圈或串列推導式呼叫它。金額最後 `round(…, 2)`。",
+     "code": "def net_pay(base, leave_days=0):\n    gross = base + 1500 + base * 0.10 - base / 30 * leave_days\n    labor = base * 0.02\n    health = base * 0.015\n    tax = gross * 0.05 if gross >= 40000 else 0\n    return round(gross - labor - health - tax, 2)"
+    },
+    {
+     "h": "統計函式：平均與中位數",
+     "p": "標準函式庫的 `statistics` 提供 `mean`（平均）與 `median`（中位數）。平均容易被極端值（例如高階主管）拉高，中位數代表「中間那一位」，更能反映一般員工。兩者差距很大，代表薪資分布偏斜。",
+     "code": "import statistics\nsalaries = [32000, 36000, 40000, 120000]\nprint(statistics.mean(salaries))    # 57000\nprint(statistics.median(salaries))  # 38000.0"
+    },
+    {
+     "h": "實務判讀",
+     "p": "薪資資料量大時，會用 pandas 的 `groupby` 一次算出各部門平均、中位數，再用 openpyxl 輸出成報表。無論工具如何，都要先確認計算規則並抽樣驗算。薪資屬於個人敏感資料，不能隨意公開。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "單一員工薪資單",
+     "code": "base = 36000\nleave_days = 2\nattendance = 0 if leave_days else 1500\nbonus = base * 0.10\ndeduct = base / 30 * leave_days\ngross = base + attendance + bonus - deduct\nlabor = base * 0.02\nhealth = base * 0.015\ntax = gross * 0.05 if gross >= 40000 else 0\nnet = gross - labor - health - tax\nprint(f'應發 {gross:,.2f}')\nprint(f'勞保 {labor:,.2f}  健保 {health:,.2f}  所得稅 {tax:,.2f}')\nprint(f'實領 {net:,.2f}')",
+     "note": "本例有請假就沒有全勤獎金（這是本範例自訂的規則）。"
+    },
+    {
+     "title": "部門薪資統計",
+     "code": "import statistics\nsalaries = [32000, 36000, 40000, 45000, 120000]\nprint('平均', statistics.mean(salaries))\nprint('中位數', statistics.median(salaries))\nprint('最高', max(salaries), '最低', min(salaries))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "實領薪資（勞保費率 {{lab}}）",
+     "mode": "func",
+     "func": "net_pay",
+     "params": {
+      "lab": [
+       0.02,
+       0.025,
+       0.03,
+       0.035
+      ]
+     },
+     "prompt": "請寫函式 net_pay(base, attendance, bonus, leave_days)（虛擬規則）：\n應發 = base + attendance + bonus - base / 30 * leave_days；\n勞保 = base * {{lab}}；健保 = base * 0.015；\n所得稅：應發 >= 40000 時為 應發 * 0.05，否則 0；\n實領 = 應發 - 勞保 - 健保 - 所得稅，回傳 round(實領, 2)。",
+     "starter": "def net_pay(base, attendance, bonus, leave_days):\n    # 在這裡計算\n    return 0\n",
+     "solution": "def net_pay(base, attendance, bonus, leave_days):\n    gross = base + attendance + bonus - base / 30 * leave_days\n    labor = base * {{lab}}\n    health = base * 0.015\n    tax = gross * 0.05 if gross >= 40000 else 0\n    return round(gross - labor - health - tax, 2)",
+     "cases": [
+      "net_pay(36000, 1500, 3600, 0)",
+      "net_pay(30000, 0, 2000, 2)",
+      "net_pay(50000, 1500, 5000, 1)",
+      "net_pay(40000, 0, 0, 0)",
+      "net_pay(28000, 1500, 0, 3)"
+     ],
+     "hints": [
+      "先算應發：記得扣請假（base / 30 * leave_days）。",
+      "稅只有應發 >= 40000 才扣。",
+      "最後 round(…, 2)。"
+     ],
+     "float_tol": 0.01
+    },
+    {
+     "id": "t2",
+     "title": "平均與中位數的差距（小數 {{d}} 位）",
+     "mode": "func",
+     "func": "mean_median_gap",
+     "params": {
+      "d": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "prompt": "請寫函式 mean_median_gap(salaries)：salaries 是薪資串列。回傳 平均數 - 中位數，並 round(結果, {{d}})。請使用 statistics 模組的 mean 與 median。",
+     "starter": "def mean_median_gap(salaries):\n    # 在這裡計算\n    return 0\n",
+     "solution": "import statistics\n\ndef mean_median_gap(salaries):\n    return round(statistics.mean(salaries) - statistics.median(salaries), {{d}})",
+     "cases": [
+      "mean_median_gap([32000, 36000, 40000, 120000])",
+      "mean_median_gap([30000, 30000, 30000])",
+      "mean_median_gap([28000, 35000, 41000, 52000, 60000])",
+      "mean_median_gap([25000, 26000, 27000, 90000, 100000, 28000])"
+     ],
+     "hints": [
+      "import statistics 後用 statistics.mean(…)。",
+      "中位數用 statistics.median(…)。",
+      "兩個相減再 round。"
+     ],
+     "float_tol": 1e-06,
+     "must_use": [
+      "import:statistics"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "三人部門薪資單（底薪 {{a}}、{{b}}、{{c}}）",
+     "mode": "stdout",
+     "params": {
+      "a": [
+       32000,
+       36000
+      ],
+      "b": [
+       40000,
+       45000
+      ],
+      "c": [
+       52000,
+       60000
+      ]
+     },
+     "prompt": "甲、乙、丙三人底薪分別為 a = {{a}}、b = {{b}}、c = {{c}}。三人皆全勤（全勤獎金 1500）、無請假，績效獎金 = 底薪 * 0.1。\n虛擬規則：應發 = 底薪 + 1500 + 績效；勞保 = 底薪 * 0.02；健保 = 底薪 * 0.015；所得稅：應發 >= 40000 時扣 應發 * 0.05，否則 0；實領 = 應發 - 勞保 - 健保 - 所得稅。\n請印出五行（金額 :,.2f）：\n甲：實領\n乙：實領\n丙：實領\n平均：三人實領的平均\n中位數：三人實領的中位數\n請使用 statistics 模組。",
+     "starter": "import statistics\n\na = {{a}}\nb = {{b}}\nc = {{c}}\n# 寫一個計算實領的函式，再印出結果\n",
+     "solution": "import statistics\n\na = {{a}}\nb = {{b}}\nc = {{c}}\n\ndef net(base):\n    gross = base + 1500 + base * 0.1\n    tax = gross * 0.05 if gross >= 40000 else 0\n    return gross - base * 0.02 - base * 0.015 - tax\n\nvals = [net(a), net(b), net(c)]\nfor name, v in zip(['甲', '乙', '丙'], vals):\n    print(f'{name}：{v:,.2f}')\nprint(f'平均：{statistics.mean(vals):,.2f}')\nprint(f'中位數：{statistics.median(vals):,.2f}')",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "寫 def net(base)，把公式裝進去。",
+      "把三人的結果放進串列 vals。",
+      "statistics.mean(vals)、statistics.median(vals)。"
+     ],
+     "float_tol": 0.01,
+     "must_use": [
+      "FunctionDef",
+      "import:statistics"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1604 @@
+{
+ "part": "A",
+ "lessons": [
+  {
+   "id": "A01",
+   "title": "認識 Python 與 print",
+   "minutes": 20,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 1 章、第 4 章；Python-100-Days Day 01",
+   "goals": [
+    "知道 Python 是什麼、可以做哪些事",
+    "會用 print() 印出文字與數字",
+    "知道字串要用引號包起來、# 是註解"
+   ],
+   "explain": [
+    {
+     "h": "Python 是什麼？",
+     "p": "Python 是一種語法很接近英文的程式語言，1991 年由荷蘭人 Guido van Rossum 發表。它可以寫網站、做資料分析、控制機器人、訓練 AI、寫遊戲和商用軟體，是目前最受歡迎的語言之一。\n電腦一行一行由上往下執行你寫的程式，每一行就是一個指令。"
+    },
+    {
+     "h": "第一個指令：print()",
+     "p": "`print()` 會把括號裡的東西印到畫面上。文字（字串）要用單引號或雙引號包起來，數字不用。",
+     "code": "print('哈囉，Python！')\nprint(2026)\nprint(3 + 4)"
+    },
+    {
+     "h": "一次印好幾個東西",
+     "p": "用逗號分開，`print()` 會自動在中間加一個空白。想換成別的分隔符號可以用 `sep=`；印完不想換行可以用 `end=`。",
+     "code": "print('今年', 2026, '年')\nprint('A', 'B', 'C', sep='-')\nprint('不換行', end='')\nprint('！')"
+    },
+    {
+     "h": "註解：寫給人看的說明",
+     "p": "`#` 後面的文字是註解，電腦會忽略。好的設計師會用註解說明程式在做什麼，日後自己和同事都看得懂。",
+     "code": "# 這一行不會執行\nprint('註解很重要')  # 行尾也可以寫註解"
+    },
+    {
+     "h": "常見錯誤",
+     "p": "1. 括號、引號要成對：`print('你好)` 會出現語法錯誤。\n2. Python 分大小寫：`Print` 和 `print` 不一樣。\n3. 括號和引號要用半形（英文模式）輸入，全形的「（）」「＇」電腦看不懂。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "自我介紹",
+     "code": "# 用 print 做一張名片\nprint('==========')\nprint('姓名：', '王小明')\nprint('職稱：', 'Python 設計師（實習）')\nprint('==========')",
+     "note": "每個 print 印一行；逗號會自動加空白。"
+    },
+    {
+     "title": "sep 與 end",
+     "code": "print(2026, 12, 8, sep='/')\nprint('載入中', end='')\nprint('.', end='')\nprint('.', end='')\nprint('完成')"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "印出 {{shop}} 的招牌",
+     "mode": "stdout",
+     "params": {
+      "shop": [
+       "小柯早餐店",
+       "資料助秘書店",
+       "阿明咖啡",
+       "Python 補習班"
+      ],
+      "line": [
+       "*",
+       "="
+      ]
+     },
+     "prompt": "請用 print() 印出三行招牌：\n第 1 行：10 個 {{line}}\n第 2 行：歡迎光臨 {{shop}}\n第 3 行：10 個 {{line}}\n\n範例（以 * 為例）：\n**********\n歡迎光臨 {{shop}}\n**********",
+     "starter": "# 印出招牌\nprint()\n",
+     "solution": "print('{{line}}' * 10)\nprint('歡迎光臨 {{shop}}')\nprint('{{line}}' * 10)",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "一共要 3 個 print，每個印一行。",
+      "字串可以乘以數字，例如 '-' * 3 會得到 '---'。",
+      "第 2 行的「歡迎光臨」和店名中間有一個空白。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "用 sep 印日期",
+     "mode": "stdout",
+     "params": {
+      "y": [
+       2026,
+       2027
+      ],
+      "m": [
+       1,
+       6,
+       12
+      ],
+      "sep": [
+       "/",
+       "-"
+      ]
+     },
+     "prompt": "請用「一個」print()，把 {{y}}、{{m}}、8 三個數字用 sep 參數以「{{sep}}」連接印出。\n\n輸出：{{y}}{{sep}}{{m}}{{sep}}8",
+     "starter": "print({{y}}, {{m}}, 8)\n",
+     "solution": "print({{y}}, {{m}}, 8, sep='{{sep}}')",
+     "cases": [
+      ""
+     ],
+     "must_use": [
+      "call:print"
+     ],
+     "hints": [
+      "print 可以用 sep= 指定分隔符號。",
+      "sep 的值是字串，要加引號。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "計算並印出 {{a}} {{op}} {{b}}",
+     "mode": "stdout",
+     "params": {
+      "a": [
+       12,
+       25,
+       48
+      ],
+      "b": [
+       3,
+       4
+      ],
+      "op": [
+       "+",
+       "*"
+      ]
+     },
+     "prompt": "請印出算式和答案，格式如下（等號左右各一個空白）：\n{{a}} {{op}} {{b}} = 答案\n\n答案要讓 Python 幫你算，不要自己算好直接寫。",
+     "starter": "print('{{a}} {{op}} {{b}} =')\n",
+     "solution": "print('{{a}} {{op}} {{b}} =', {{a}} {{op}} {{b}})",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "print 可以用逗號同時印字串和計算結果。",
+      "逗號會自動加一個空白，所以字串最後不用再加空白。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A02",
+   "title": "變數與數學運算",
+   "minutes": 25,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 2 章；Python-100-Days Day 02",
+   "goals": [
+    "會用 = 建立變數並重複使用",
+    "認識 + - * / // % ** 七種運算",
+    "知道運算的優先順序與括號"
+   ],
+   "explain": [
+    {
+     "h": "變數就像貼了名字的盒子",
+     "p": "`=` 不是「等於」，而是「把右邊的值放進左邊的盒子」。之後用盒子的名字就能拿到裡面的值，值也可以隨時換掉。",
+     "code": "price = 35\nqty = 3\nprint(price * qty)\nprice = 40   # 換新的值\nprint(price * qty)"
+    },
+    {
+     "h": "變數命名規則",
+     "p": "只能用英文字母、數字、底線（中文也可以，但不建議），不能用數字開頭，不能和 Python 關鍵字（如 if、for）同名。好名字要看得懂意思，例如 `total_price` 比 `tp` 好。"
+    },
+    {
+     "h": "七種數學運算",
+     "p": "`+` 加、`-` 減、`*` 乘、`/` 除（結果一定是小數）、`//` 整數除法（無條件捨去）、`%` 取餘數、`**` 次方。",
+     "code": "print(17 / 5)   # 3.4\nprint(17 // 5)  # 3\nprint(17 % 5)   # 2\nprint(2 ** 10)  # 1024"
+    },
+    {
+     "h": "優先順序",
+     "p": "和數學一樣先乘除後加減，`**` 最優先；不確定時就加括號，程式也比較好讀。",
+     "code": "print(2 + 3 * 4)    # 14\nprint((2 + 3) * 4)  # 20"
+    },
+    {
+     "h": "複合指定運算",
+     "p": "`x += 1` 等於 `x = x + 1`，同樣有 `-=`、`*=`、`/=`、`//=`、`%=`。計算累加時很常用。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "便當店結帳",
+     "code": "bento = 85      # 便當單價\ndrink = 25      # 飲料單價\nn = 4           # 人數\ntotal = (bento + drink) * n\nprint('總金額：', total)\nprint('每人：', total / n)",
+     "note": "用變數表示單價和人數，改數字就能重算。"
+    },
+    {
+     "title": "時間換算",
+     "code": "seconds = 3725\nh = seconds // 3600\nm = seconds % 3600 // 60\ns = seconds % 60\nprint(h, '小時', m, '分', s, '秒')"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "{{sec}} 秒是幾分幾秒",
+     "mode": "stdout",
+     "params": {
+      "sec": [
+       125,
+       367,
+       1000,
+       59,
+       3600
+      ]
+     },
+     "prompt": "變數 seconds = {{sec}}。請用 // 和 % 算出是幾分幾秒，印出：\n分 秒\n（兩個數字中間一個空白）\n\n例如 seconds = 125 時印出：2 5",
+     "starter": "seconds = {{sec}}\nminutes = 0\nremain = 0\nprint(minutes, remain)\n",
+     "solution": "seconds = {{sec}}\nminutes = seconds // 60\nremain = seconds % 60\nprint(minutes, remain)",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "1 分鐘 = 60 秒。",
+      "// 可以算出有幾個完整的 60。",
+      "% 可以算出剩下不滿 60 的秒數。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "圓的面積（半徑 {{r}}）",
+     "mode": "stdout",
+     "params": {
+      "r": [
+       3,
+       5,
+       10
+      ],
+      "pi": [
+       3.14,
+       3.1416
+      ]
+     },
+     "prompt": "半徑 r = {{r}}，圓周率 pi = {{pi}}。\n請印出圓面積（pi × r 的平方），用 round() 四捨五入到小數 2 位。\n\n格式：面積： 數值",
+     "starter": "r = {{r}}\npi = {{pi}}\narea = 0\nprint('面積：', area)\n",
+     "solution": "r = {{r}}\npi = {{pi}}\narea = round(pi * r ** 2, 2)\nprint('面積：', area)",
+     "cases": [
+      ""
+     ],
+     "must_use": [
+      "call:round"
+     ],
+     "hints": [
+      "平方可以用 ** 2。",
+      "round(數字, 2) 會四捨五入到小數 2 位。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "分 {{candy}} 顆糖果",
+     "mode": "stdout",
+     "params": {
+      "candy": [
+       50,
+       77,
+       100
+      ],
+      "kids": [
+       6,
+       7,
+       8
+      ]
+     },
+     "prompt": "有 {{candy}} 顆糖果平分給 {{kids}} 個小朋友，每人拿一樣多。\n請印出兩行：\n每人：幾顆\n剩下：幾顆\n（冒號後面直接接數字，沒有空白）",
+     "starter": "candy = {{candy}}\nkids = {{kids}}\n# 在這裡計算\n",
+     "solution": "candy = {{candy}}\nkids = {{kids}}\nprint('每人：' + str(candy // kids))\nprint('剩下：' + str(candy % kids))",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "每人幾顆用整數除法 //。",
+      "剩下幾顆用取餘數 %。",
+      "print 用逗號會多一個空白；可以用 str() 把數字轉成字串再用 + 接起來，或用 sep=''。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A03",
+   "title": "資料型態與型態轉換",
+   "minutes": 25,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 3 章；Python-100-Days Day 02",
+   "goals": [
+    "認識 int、float、str、bool 四種基本型態",
+    "會用 type() 查看資料型態",
+    "會用 int()、float()、str() 轉換型態，並避開常見錯誤"
+   ],
+   "explain": [
+    {
+     "h": "四種最常用的資料型態",
+     "p": "Python 的每一個值都有「型態」。整數叫 `int`（例如 35）、小數叫 `float`（例如 3.14）、文字叫 `str`（例如 '早安'）、真假叫 `bool`（只有 `True` 和 `False`）。\n型態決定了這個值可以做哪些事：數字可以相加，文字可以接起來，真假可以拿來做判斷。",
+     "code": "age = 18          # int\nheight = 172.5    # float\nname = '小明'      # str\nis_student = True # bool\nprint(age, height, name, is_student)"
+    },
+    {
+     "h": "用 type() 查型態",
+     "p": "不確定某個值是什麼型態時，用 `type()` 問 Python。它會告訴你答案，除錯的時候超好用。",
+     "code": "print(type(35))\nprint(type(3.5))\nprint(type('35'))\nprint(type(True))"
+    },
+    {
+     "h": "為什麼需要轉換？",
+     "p": "'35' 和 35 長得很像，但一個是文字、一個是數字。文字相加是「接起來」，數字相加才是「算數學」。之後學到 `input()` 時，讀進來的一定是文字，所以轉換是必備技能。",
+     "code": "print('3' + '4')   # 34（文字接起來）\nprint(3 + 4)       # 7\nprint('3' * 3)     # 333（文字重複）"
+    },
+    {
+     "h": "三個轉換函式",
+     "p": "`int()` 轉成整數、`float()` 轉成小數、`str()` 轉成文字。注意：`int(3.9)` 會直接捨去小數變成 3（不是四捨五入）；`int('3.5')` 會出錯，因為文字裡有小數點，要先 `float()` 再 `int()`。",
+     "code": "print(int('35') + 5)     # 40\nprint(float('2.5') * 2)  # 5.0\nprint(int(3.9))          # 3\nprint('共' + str(120) + '元')"
+    },
+    {
+     "h": "小陷阱：小數誤差與 bool",
+     "p": "電腦用二進位存小數，所以 `0.1 + 0.2` 會得到 0.30000000000000004，需要時用 `round()` 修飾。另外 `bool()` 轉換時，0、空字串 ''、空串列會變成 False，其他都是 True。",
+     "code": "print(0.1 + 0.2)\nprint(round(0.1 + 0.2, 2))\nprint(bool(0), bool(''), bool('0'), bool(7))"
+    }
+   ],
+   "demo": [
+    {
+     "title": "型態檢查表",
+     "code": "items = [42, 3.14, '早餐店', True, '42']\nfor x in items:\n    print(x, '的型態是', type(x))",
+     "note": "最後的 '42' 有引號，所以是 str。"
+    },
+    {
+     "title": "文字數字大不同",
+     "code": "a = '12'\nb = '30'\nprint('直接相加：', a + b)\nprint('轉成整數相加：', int(a) + int(b))\nprint('算平均：', (int(a) + int(b)) / 2)"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "把文字 '{{x}}' 轉成數字再加 {{y}}",
+     "mode": "stdout",
+     "params": {
+      "x": [
+       "12",
+       "30",
+       "45",
+       "8"
+      ],
+      "y": [
+       5,
+       10
+      ]
+     },
+     "prompt": "程式一開始有一個字串變數 s = '{{x}}'。請把 s 轉成整數後加上 {{y}}，只印出結果的數字。\n\n例如 s = '20'、要加 7 時印出：27",
+     "starter": "s = '{{x}}'\n# 把 s 轉成整數，再加上 {{y}}\nprint(s)\n",
+     "solution": "s = '{{x}}'\nprint(int(s) + {{y}})",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "s 是字串，不能直接和數字相加。",
+      "用 int() 把字串轉成整數。",
+      "int(s) 之後就可以跟數字做加法了。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "含稅價格（稅率 {{rate}}%）",
+     "mode": "func",
+     "func": "with_tax",
+     "params": {
+      "rate": [
+       5,
+       8,
+       10,
+       12
+      ]
+     },
+     "prompt": "請寫函式 with_tax(price_text)。price_text 是價格的字串（例如 '100'），稅率是 {{rate}}%。\n回傳含稅總價（float），四捨五入到小數 2 位。\n\n例如稅率 10% 時：with_tax('100') 回傳 110.0",
+     "starter": "def with_tax(price_text):\n    # 先把 price_text 轉成數字\n    return price_text\n",
+     "solution": "def with_tax(price_text):\n    return round(int(price_text) * (100 + {{rate}}) / 100, 2)",
+     "cases": [
+      "with_tax('100')",
+      "with_tax('250')",
+      "with_tax('99')",
+      "with_tax('0')"
+     ],
+     "hints": [
+      "先用 int() 把文字變成數字。",
+      "含稅總價 = 價格 × (100 + 稅率) ÷ 100。",
+      "最後用 round(數字, 2) 取到小數 2 位。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "型態中文名稱",
+     "mode": "func",
+     "func": "type_name",
+     "params": {
+      "a": [
+       "整數",
+       "數字"
+      ],
+      "b": [
+       "文字",
+       "字串"
+      ]
+     },
+     "prompt": "請寫函式 type_name(x)，依 x 的型態回傳中文名稱：\n整數 int → '{{a}}'\n小數 float → '小數'\n字串 str → '{{b}}'\n真假 bool → '布林'\n\n提醒：在 Python 裡 True 也算是一種整數，所以要先判斷 bool，再判斷 int。",
+     "starter": "def type_name(x):\n    # 用 type(x) == int 之類的方式判斷\n    return ''\n",
+     "solution": "def type_name(x):\n    if type(x) == bool:\n        return '布林'\n    if type(x) == int:\n        return '{{a}}'\n    if type(x) == float:\n        return '小數'\n    return '{{b}}'",
+     "cases": [
+      "type_name(7)",
+      "type_name(2.5)",
+      "type_name('7')",
+      "type_name(True)",
+      "type_name(False)",
+      "type_name(0)"
+     ],
+     "must_use": [
+      "If"
+     ],
+     "hints": [
+      "type(x) == int 可以判斷 x 是不是整數。",
+      "True 和 False 用 type() 查會是 bool，不是 int。",
+      "先判斷 bool，再判斷 int、float，剩下的就是字串。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A04",
+   "title": "輸入 input() 與 f-string 格式化輸出",
+   "minutes": 30,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 4 章；Python-100-Days Day 03",
+   "goals": [
+    "會用 input() 讀取使用者輸入並轉成數字",
+    "會用 f-string 把變數放進文字",
+    "會用 :.2f、:>8、:, 控制小數位數、對齊與千分位"
+   ],
+   "explain": [
+    {
+     "h": "input()：讓程式和人對話",
+     "p": "`input('提示文字')` 會停下來等使用者打字、按 Enter，然後把打的內容交回來。重點：**拿到的永遠是字串**，要算數學就得用 `int()` 或 `float()` 轉換。",
+     "code": "name = input('你叫什麼名字？')\nprint('你好，' + name)\nage = int(input('幾歲？'))\nprint('明年', age + 1, '歲')"
+    },
+    {
+     "h": "f-string：把變數嵌進文字",
+     "p": "在字串前面加 `f`，裡面用大括號 `{}` 放變數或算式，Python 會自動換成值，比用 `+` 接字串又省事又不用 `str()`。",
+     "code": "item = '紅茶'\nprice = 25\nqty = 3\nprint(f'{item} 每杯 {price} 元，買 {qty} 杯共 {price * qty} 元')"
+    },
+    {
+     "h": "控制小數位數：:.2f",
+     "p": "冒號後面可以寫「格式」。`.2f` 表示固定小數 2 位（會四捨五入），算平均、金額都很常用。`.1%` 則是把小數變成百分比。",
+     "code": "avg = 256 / 3\nprint(f'平均 {avg}')\nprint(f'平均 {avg:.2f}')\nprint(f'命中率 {0.8567:.1%}')"
+    },
+    {
+     "h": "對齊與補空白",
+     "p": "`:<8` 靠左、`:>8` 靠右、`:^8` 置中，數字是總寬度。做帳單、成績單時，對齊能讓表格整整齊齊。也可以在前面指定補的字元，例如 `:0>3` 會補 0。",
+     "code": "print(f'|{\"蛋餅\":<6}|{35:>6}|')\nprint(f'|{\"豆漿\":<6}|{20:>6}|')\nprint(f'座號 {7:0>3}')"
+    },
+    {
+     "h": "千分位 :,",
+     "p": "金額很大時，用 `:,` 自動加上千分位逗號，讀起來更清楚。可以和小數位數合用，例如 `:,.2f`。",
+     "code": "salary = 1234567\nprint(f'薪水 {salary:,} 元')\nprint(f'平均 {salary / 7:,.2f} 元')"
+    }
+   ],
+   "demo": [
+    {
+     "title": "便利商店結帳",
+     "code": "item = input()\nprice = int(input())\nqty = int(input())\nprint(f'{item} x{qty}')\nprint(f'小計：{price * qty:,} 元')",
+     "stdin": "巧克力牛奶\n32\n6",
+     "note": "stdin 的每一行就是 input() 依序讀到的內容。"
+    },
+    {
+     "title": "平均與對齊",
+     "code": "total = int(input())\npeople = int(input())\nprint(f'{\"總金額\":<6}{total:>8,}')\nprint(f'{\"人數\":<6}{people:>8}')\nprint(f'{\"每人\":<6}{total / people:>8.2f}')",
+     "stdin": "12850\n7"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "{{label}}計算",
+     "mode": "stdout",
+     "params": {
+      "label": [
+       "小計",
+       "合計"
+      ],
+      "unit": [
+       "元",
+       "塊"
+      ]
+     },
+     "prompt": "依序輸入三行：品名、單價（整數）、數量（整數）。請用 f-string 印出一行：\n品名 {{label}}：金額{{unit}}\n（品名後面一個空白，冒號是全形「：」，後面直接接金額和單位）\n\n範例輸入：\n紅茶\n25\n3\n範例輸出：\n紅茶 {{label}}：75{{unit}}",
+     "starter": "name = input()\nprice = int(input())\nqty = int(input())\n# 用 f-string 印出結果\n",
+     "solution": "name = input()\nprice = int(input())\nqty = int(input())\nprint(f'{name} {{label}}：{price * qty}{{unit}}')",
+     "cases": [
+      "紅茶\n25\n3",
+      "三明治\n45\n1",
+      "蛋餅\n35\n0",
+      "豆漿\n20\n12"
+     ],
+     "must_use": [
+      "JoinedStr"
+     ],
+     "hints": [
+      "input() 讀進來是字串，單價和數量要用 int() 轉換。",
+      "f-string 的大括號裡可以直接寫算式，例如 {price * qty}。",
+      "印出的文字格式要和範例一模一樣，包含全形冒號。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "{{label}}（小數 {{digits}} 位）",
+     "mode": "stdout",
+     "params": {
+      "label": [
+       "每人",
+       "平均"
+      ],
+      "digits": [
+       1,
+       2
+      ]
+     },
+     "prompt": "依序輸入兩行：總金額（整數）、人數（整數）。請算出總金額 ÷ 人數，印出：\n{{label}}：數值\n數值要固定顯示到小數 {{digits}} 位（四捨五入），冒號後面直接接數字。\n\n範例輸入：\n100\n3\n範例輸出（小數 2 位時）：\n{{label}}：33.33",
+     "starter": "total = int(input())\npeople = int(input())\n# 算出平均並用 f-string 印出\n",
+     "solution": "total = int(input())\npeople = int(input())\navg = total / people\nprint(f'{{label}}：{avg:.{{digits}}f}')",
+     "cases": [
+      "100\n3",
+      "500\n8",
+      "1000\n7",
+      "0\n5",
+      "7\n7"
+     ],
+     "hints": [
+      "平均 = total / people，結果是小數。",
+      "f-string 裡面用 {avg:.2f} 可以固定 2 位小數。",
+      "題目要的位數是 {{digits}}，把 .2f 的數字換成對應的位數。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "簡易價目表（靠左／靠右對齊）",
+     "mode": "stdout",
+     "params": {
+      "w": [
+       6,
+       8,
+       10
+      ],
+      "sep": [
+       "|",
+       "/"
+      ]
+     },
+     "prompt": "依序輸入兩行：品名、價錢（整數）。請印出一行：\n品名靠左占 6 格，接著印分隔符號「{{sep}}」，再接價錢靠右占 {{w}} 格。\n\n範例輸入：\nmilk\n35\n範例輸出（w=6、sep 是 |）：\nmilk  |    35",
+     "starter": "name = input()\nprice = int(input())\n# 用 f-string 的 <6 與 >{{w}} 對齊\n",
+     "solution": "name = input()\nprice = int(input())\nprint(f'{name:<6}{{sep}}{price:>{{w}}}')",
+     "cases": [
+      "milk\n35",
+      "bread\n1250",
+      "tea\n5",
+      "sandwich\n99999"
+     ],
+     "hints": [
+      "靠左用 :<6，靠右用 :>數字。",
+      "分隔符號直接寫在兩個大括號中間，例如 {name:<6}|{price:>8}。",
+      "品名超過 6 個字時不會被切掉，不用特別處理。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "{{label}}與利息",
+     "mode": "stdout",
+     "params": {
+      "label": [
+       "存款",
+       "薪水",
+       "房價",
+       "學費"
+      ]
+     },
+     "prompt": "輸入一個整數金額。請印出兩行（金額都加千分位逗號）：\n{{label}}：金額 元\n一年利息：利息 元\n利息以年利率 2% 計算，固定顯示小數 1 位。\n\n範例輸入：\n1234567\n範例輸出：\n{{label}}：1,234,567 元\n一年利息：24,691.3 元",
+     "starter": "n = int(input())\n# 印出兩行，記得千分位\n",
+     "solution": "n = int(input())\nprint(f'{{label}}：{n:,} 元')\nprint(f'一年利息：{n * 2 / 100:,.1f} 元')",
+     "cases": [
+      "1234567",
+      "1000",
+      "0",
+      "50000",
+      "999"
+     ],
+     "hints": [
+      "千分位用 :, 格式。",
+      "利息 = n * 2 / 100，要同時有千分位和 1 位小數，可以寫成 :,.1f。",
+      "注意數字和「元」之間有一個空白。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A05",
+   "title": "if／elif／else 條件判斷",
+   "minutes": 30,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 5 章；Python-100-Days Day 03",
+   "goals": [
+    "會用比較運算子與 and／or／not 組合條件",
+    "會用 if、elif、else 做多分支判斷",
+    "了解縮排的意義，並認識巢狀判斷與 match-case"
+   ],
+   "explain": [
+    {
+     "h": "比較運算子",
+     "p": "比較的結果是 `True` 或 `False`。`==` 等於、`!=` 不等於、`>` `<` `>=` `<=` 大小。注意：`=` 是指定，`==` 才是比較，初學者最常寫錯。",
+     "code": "score = 75\nprint(score >= 60)\nprint(score == 100)\nprint(score != 0)\nprint(60 <= score < 80)   # 連續比較"
+    },
+    {
+     "h": "if／else：二選一",
+     "p": "`if 條件:` 後面縮排（通常 4 個空白）的程式，只有條件成立才會執行；不成立就跑 `else:` 底下那一塊。縮排就是 Python 的「括號」，同一塊的縮排要一致。",
+     "code": "temp = 31\nif temp >= 30:\n    print('天氣很熱，多喝水')\nelse:\n    print('天氣還好')"
+    },
+    {
+     "h": "elif：多個分支",
+     "p": "超過兩種情況就加 `elif`（else if 的縮寫）。Python 由上往下檢查，遇到第一個成立的就執行，後面的全部略過，所以順序很重要。",
+     "code": "score = 85\nif score >= 90:\n    print('優')\nelif score >= 80:\n    print('甲')\nelif score >= 60:\n    print('及格')\nelse:\n    print('不及格')"
+    },
+    {
+     "h": "and、or、not 組合條件",
+     "p": "`and` 兩個都要成立、`or` 其中一個成立就好、`not` 把真假反過來。條件一多可以加括號，讓意思更清楚。",
+     "code": "age = 20\nhas_ticket = True\nif age >= 18 and has_ticket:\n    print('可以入場')\nif not has_ticket or age < 6:\n    print('請到櫃檯處理')"
+    },
+    {
+     "h": "巢狀判斷與 match-case",
+     "p": "if 裡面還可以再放 if，就是巢狀判斷；層數太多會難讀，能用 and 合併就合併。Python 3.10 之後還有 `match-case`，適合「某個值剛好等於幾種情況之一」。",
+     "code": "day = '六'\nmatch day:\n    case '六' | '日':\n        print('放假')\n    case _:\n        print('上班上課')"
+    }
+   ],
+   "demo": [
+    {
+     "title": "早餐店折扣",
+     "code": "total = int(input())\nis_member = input() == 'Y'\nif total >= 200 and is_member:\n    print('會員滿額，打 8 折：', total * 0.8)\nelif total >= 200:\n    print('滿額，打 9 折：', total * 0.9)\nelse:\n    print('原價：', total)",
+     "stdin": "260\nY",
+     "note": "試著把 stdin 改成 260 與 N，或 100 與 Y，看看走哪一條分支。"
+    },
+    {
+     "title": "match-case 星期幾",
+     "code": "n = 3\nmatch n:\n    case 1:\n        print('星期一')\n    case 2:\n        print('星期二')\n    case 3 | 4:\n        print('星期三或四')\n    case _:\n        print('其他')"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "及格線 {{pass_line}} 分",
+     "mode": "func",
+     "func": "grade",
+     "params": {
+      "pass_line": [
+       60,
+       70,
+       75,
+       80
+      ]
+     },
+     "prompt": "請寫函式 grade(score)，及格線是 {{pass_line}} 分：\n分數大於或等於 {{pass_line}} 回傳 '及格'，否則回傳 '不及格'。\n\n例如 grade({{pass_line}}) 回傳 '及格'。",
+     "starter": "def grade(score):\n    return ''\n",
+     "solution": "def grade(score):\n    if score >= {{pass_line}}:\n        return '及格'\n    else:\n        return '不及格'",
+     "cases": [
+      "grade(100)",
+      "grade(59)",
+      "grade(60)",
+      "grade(70)",
+      "grade(79)",
+      "grade(80)",
+      "grade(0)"
+     ],
+     "must_use": [
+      "If"
+     ],
+     "hints": [
+      "用 if score >= 及格線: 判斷。",
+      "剛好等於及格線也算及格，所以要用 >=。",
+      "兩種結果用 return 傳回字串。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "景點門票（{{kid}} 歲以下免費）",
+     "mode": "stdout",
+     "params": {
+      "kid": [
+       6,
+       7
+      ],
+      "senior": [
+       60,
+       65,
+       70
+      ]
+     },
+     "prompt": "輸入一個整數年齡，依規則印出票種：\n年齡小於 {{kid}}：印 免費\n年齡大於或等於 {{senior}}：印 半價\n其他：印 全票\n\n範例輸入：3\n範例輸出：免費",
+     "starter": "age = int(input())\n# 用 if / elif / else 判斷\n",
+     "solution": "age = int(input())\nif age < {{kid}}:\n    print('免費')\nelif age >= {{senior}}:\n    print('半價')\nelse:\n    print('全票')",
+     "cases": [
+      "3",
+      "6",
+      "7",
+      "30",
+      "59",
+      "64",
+      "65",
+      "70",
+      "80"
+     ],
+     "must_use": [
+      "If"
+     ],
+     "hints": [
+      "三種情況可以用 if、elif、else。",
+      "注意邊界：「小於」和「大於或等於」是不同的符號。",
+      "條件寫對後，else 就是剩下的全票。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "{{a}} 與 {{b}} 的倍數遊戲",
+     "mode": "func",
+     "func": "fizz",
+     "params": {
+      "a": [
+       3,
+       4
+      ],
+      "b": [
+       5,
+       7
+      ]
+     },
+     "prompt": "請寫函式 fizz(n)：\nn 同時是 {{a}} 和 {{b}} 的倍數，回傳 'FizzBuzz'\n只是 {{a}} 的倍數，回傳 'Fizz'\n只是 {{b}} 的倍數，回傳 'Buzz'\n都不是，回傳 n 轉成字串（例如 '8'）\n\n提醒：要先判斷「同時是兩個倍數」的情況。",
+     "starter": "def fizz(n):\n    return ''\n",
+     "solution": "def fizz(n):\n    if n % {{a}} == 0 and n % {{b}} == 0:\n        return 'FizzBuzz'\n    elif n % {{a}} == 0:\n        return 'Fizz'\n    elif n % {{b}} == 0:\n        return 'Buzz'\n    else:\n        return str(n)",
+     "cases": [
+      "fizz(1)",
+      "fizz(3)",
+      "fizz(4)",
+      "fizz(5)",
+      "fizz(7)",
+      "fizz(15)",
+      "fizz(20)",
+      "fizz(21)",
+      "fizz(28)",
+      "fizz(35)",
+      "fizz(140)"
+     ],
+     "hints": [
+      "n % 數字 == 0 表示 n 是那個數字的倍數。",
+      "同時成立要用 and。",
+      "如果先判斷只是 a 的倍數，同時是兩個倍數的數字就會被搶先攔截，所以順序要想一下。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "獎學金資格（平均 {{score}} 分、出席 {{days}} 天）",
+     "mode": "stdout",
+     "params": {
+      "score": [
+       80,
+       85
+      ],
+      "days": [
+       18,
+       20
+      ]
+     },
+     "prompt": "依序輸入兩行：平均分數（整數）、出席天數（整數）。\n平均分數 >= {{score}} 而且 出席天數 >= {{days}}，印 符合\n否則印 不符合\n\n範例輸入：\n90\n20\n範例輸出：符合",
+     "starter": "score = int(input())\ndays = int(input())\n# 用 and 組合兩個條件\n",
+     "solution": "score = int(input())\ndays = int(input())\nif score >= {{score}} and days >= {{days}}:\n    print('符合')\nelse:\n    print('不符合')",
+     "cases": [
+      "90\n20",
+      "79\n25",
+      "80\n17",
+      "85\n18",
+      "100\n0",
+      "{{score}}\n{{days}}"
+     ],
+     "hints": [
+      "兩個條件都要成立，要用 and。",
+      "寫成 if 分數條件 and 天數條件:",
+      "最後一筆測資剛好卡在門檻，所以要用 >=。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A06",
+   "title": "串列 list 基礎",
+   "minutes": 35,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 6 章；Python-100-Days Day 07",
+   "goals": [
+    "會建立串列並用索引、切片取出元素",
+    "會用 append／insert／pop／remove 修改串列",
+    "會用 len／sum／max／min 與排序處理資料"
+   ],
+   "explain": [
+    {
+     "h": "串列：一次放很多資料",
+     "p": "要記錄全班的成績，總不能開 40 個變數吧？`list`（串列）用中括號把很多資料排成一列，用逗號分開，裡面什麼型態都可以放。",
+     "code": "scores = [85, 92, 78, 60]\nfruits = ['蘋果', '香蕉', '芭樂']\nempty = []\nprint(scores)\nprint(len(fruits))   # 3"
+    },
+    {
+     "h": "索引與切片",
+     "p": "每個元素都有編號（索引），**從 0 開始**。負數索引從尾巴數：-1 是最後一個。切片 `[起:止]` 取出一段，包含起、不含止。",
+     "code": "fruits = ['蘋果', '香蕉', '芭樂', '橘子', '葡萄']\nprint(fruits[0])    # 蘋果\nprint(fruits[-1])   # 葡萄\nprint(fruits[1:3])  # ['香蕉', '芭樂']\nprint(fruits[:2])   # 前兩個\nprint(fruits[::2])  # 每隔一個"
+    },
+    {
+     "h": "新增、修改、刪除",
+     "p": "`append(x)` 加在最後面、`insert(位置, x)` 插到指定位置、`pop()` 拿掉最後一個（也可指定索引）並回傳它、`remove(x)` 刪掉第一個值等於 x 的元素。用索引指定可以直接改內容。",
+     "code": "cart = ['牛奶', '麵包']\ncart.append('雞蛋')\ncart.insert(0, '咖啡')\ncart[1] = '鮮奶'\nprint(cart)\nlast = cart.pop()\ncart.remove('麵包')\nprint(last, cart)"
+    },
+    {
+     "h": "統計與排序",
+     "p": "`len()` 算個數、`sum()` 加總、`max()` 最大、`min()` 最小。排序有兩種：`list.sort()` 直接改原本的串列；`sorted(list)` 回傳新串列，原本的不變。加上 `reverse=True` 就是由大到小。",
+     "code": "s = [85, 92, 78, 60]\nprint(len(s), sum(s), max(s), min(s))\nprint(sum(s) / len(s))\nprint(sorted(s, reverse=True))\nprint(s)   # 沒被改到\ns.sort()\nprint(s)"
+    },
+    {
+     "h": "小心：兩個名字指向同一份",
+     "p": "`b = a` 並不會複製串列，a 和 b 其實指向同一份資料，改一個另一個也變。要複製請用 `a.copy()` 或 `a[:]`。另外，用 `x in 串列` 可以檢查元素在不在裡面。",
+     "code": "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)       # [1, 2, 3, 4]\nc = a.copy()\nc.append(5)\nprint(a, c)\nprint(3 in a)"
+    }
+   ],
+   "demo": [
+    {
+     "title": "成績小統計",
+     "code": "scores = [85, 92, 78, 60, 100]\nprint('人數：', len(scores))\nprint('最高分：', max(scores))\nprint('最低分：', min(scores))\nprint(f'平均：{sum(scores) / len(scores):.1f}')\nscores.sort()\nprint('由小到大：', scores)"
+    },
+    {
+     "title": "購物清單變化",
+     "code": "cart = ['牛奶']\ncart.append('麵包')\ncart.append('雞蛋')\nprint(cart)\ncart.insert(1, '優格')\nprint(cart)\ncart.remove('麵包')\nprint(cart, '最後一樣：', cart[-1])"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "去掉最高 {{k}} 個分數的平均",
+     "mode": "func",
+     "func": "drop_top_avg",
+     "params": {
+      "k": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "prompt": "請寫函式 drop_top_avg(scores)：把分數串列由小到大排序，去掉最高的 {{k}} 個分數，回傳剩下分數的平均（四捨五入到小數 2 位）。\n測資保證分數至少有 5 個。\n\n例如 k=1、scores=[80, 90, 70, 60, 100]：去掉 100，剩 [60, 70, 80, 90]，平均 75.0",
+     "starter": "def drop_top_avg(scores):\n    # 先排序，再切片，再算平均\n    return 0\n",
+     "solution": "def drop_top_avg(scores):\n    s = sorted(scores)\n    s = s[:-{{k}}]\n    return round(sum(s) / len(s), 2)",
+     "cases": [
+      "drop_top_avg([80, 90, 70, 60, 100])",
+      "drop_top_avg([55, 65, 75, 85, 95, 45])",
+      "drop_top_avg([100, 100, 100, 100, 100])",
+      "drop_top_avg([60, 70, 80, 90, 50, 40, 30])"
+     ],
+     "hints": [
+      "sorted(scores) 可以得到由小到大的新串列。",
+      "s[:-1] 表示去掉最後一個，想去掉 k 個就把 1 換成 k。",
+      "平均 = sum(s) / len(s)，最後用 round 取兩位。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "購物清單頭尾",
+     "mode": "stdout",
+     "params": {
+      "first_label": [
+       "第一個",
+       "開頭"
+      ],
+      "last_label": [
+       "最後一個",
+       "結尾"
+      ]
+     },
+     "prompt": "輸入一行文字，裡面有幾個物品，用空白隔開（至少 1 個）。請用 split() 切成串列，印出三行：\n{{first_label}}：第一個物品\n{{last_label}}：最後一個物品\n共 n 項\n\n範例輸入：牛奶 麵包 雞蛋\n範例輸出：\n{{first_label}}：牛奶\n{{last_label}}：雞蛋\n共 3 項",
+     "starter": "items = input().split()\n# 印出第一個、最後一個、數量\n",
+     "solution": "items = input().split()\nprint('{{first_label}}：' + items[0])\nprint('{{last_label}}：' + items[-1])\nprint('共', len(items), '項')",
+     "cases": [
+      "牛奶 麵包 雞蛋",
+      "蘋果",
+      "a b c d e",
+      "咖啡 紅茶"
+     ],
+     "must_use": [
+      "call:len"
+     ],
+     "hints": [
+      "input().split() 會把一行文字切成串列。",
+      "第一個是索引 0，最後一個是索引 -1。",
+      "數量用 len()；print 用逗號會自動加空白，剛好符合「共 3 項」的格式。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "加入 {{x}} 並排序",
+     "mode": "func",
+     "func": "add_sorted",
+     "params": {
+      "x": [
+       10,
+       20,
+       30,
+       40
+      ]
+     },
+     "prompt": "請寫函式 add_sorted(nums)：把 {{x}} 加進 nums，然後回傳由小到大排好的新串列。\n不要改動傳進來的 nums（可以先複製再處理）。\n\n例如 add_sorted([5, 25, 35]) 在 x=20 時回傳 [5, 20, 25, 35]",
+     "starter": "def add_sorted(nums):\n    return nums\n",
+     "solution": "def add_sorted(nums):\n    result = nums.copy()\n    result.append({{x}})\n    result.sort()\n    return result",
+     "cases": [
+      "add_sorted([])",
+      "add_sorted([5, 25, 35])",
+      "add_sorted([50, 10, 30])",
+      "add_sorted([40])",
+      "add_sorted([10, 10, 20, 30, 40])"
+     ],
+     "must_use": [
+      "method:append"
+     ],
+     "hints": [
+      "先用 nums.copy() 複製一份。",
+      "用 append 加入數字。",
+      "sort() 會直接排好那份串列，最後 return 它。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A07",
+   "title": "字串方法與切片",
+   "minutes": 30,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 6 章 6-9 節；Python-100-Days Day 05",
+   "goals": [
+    "會用索引與切片取出字串的一部分",
+    "會用 upper／lower／strip／replace 整理文字",
+    "會用 split／join／find／count／startswith 和 in 處理與查找文字"
+   ],
+   "explain": [
+    {
+     "h": "字串像是字元串成的串列",
+     "p": "字串可以像串列一樣用索引和切片取出字元，從 0 開始、-1 是最後一個。`len()` 可以算長度。但字串**不能直接修改**其中一個字，要改只能產生新字串。",
+     "code": "s = 'Python教學'\nprint(s[0], s[-1])\nprint(s[0:6])\nprint(s[::-1])   # 反過來\nprint(len(s))"
+    },
+    {
+     "h": "大小寫與清理空白",
+     "p": "`upper()` 全大寫、`lower()` 全小寫、`title()` 每個單字開頭大寫。`strip()` 去掉頭尾的空白和換行，處理使用者輸入時特別需要。這些方法都不會改原字串，而是回傳新的。",
+     "code": "name = '  ada LOVELACE  '\nprint(name.strip())\nprint(name.strip().title())\nprint('abc'.upper(), 'ABC'.lower())"
+    },
+    {
+     "h": "切開與接起來：split 和 join",
+     "p": "`split(分隔符號)` 把字串切成串列，不給分隔符號就以空白切；`'分隔符號'.join(串列)` 把串列接成一個字串。兩個剛好是相反操作。",
+     "code": "line = '蛋餅,豆漿,鮪魚吐司'\nitems = line.split(',')\nprint(items)\nprint(' + '.join(items))\nprint('a b  c'.split())"
+    },
+    {
+     "h": "取代、尋找、計數",
+     "p": "`replace(舊, 新)` 取代所有相同片段；`find(x)` 回傳第一次出現的位置，找不到是 -1；`count(x)` 算出現幾次；`startswith()`、`endswith()` 判斷開頭和結尾。",
+     "code": "s = 'banana'\nprint(s.replace('a', 'A'))\nprint(s.find('na'), s.find('z'))\nprint(s.count('a'))\nprint('photo.jpg'.endswith('.jpg'))"
+    },
+    {
+     "h": "用 in 判斷有沒有",
+     "p": "`'子字串' in 字串` 會回傳 True 或 False，比 find 更直覺；前面加 `not` 就是「不包含」。常用在檢查關鍵字、過濾資料。",
+     "code": "msg = '今天的早餐很好吃'\nprint('早餐' in msg)\nprint('午餐' in msg)\nprint('午餐' not in msg)"
+    }
+   ],
+   "demo": [
+    {
+     "title": "整理使用者輸入",
+     "code": "raw = input()\nclean = raw.strip().lower()\nprint('[' + raw + ']')\nprint('[' + clean + ']')\nprint('長度：', len(clean))",
+     "stdin": "   Hello World  "
+    },
+    {
+     "title": "解析一行訂單",
+     "code": "order = '蛋餅*2,豆漿*1,飯糰*3'\ntotal = 0\nfor part in order.split(','):\n    name, qty = part.split('*')\n    print(name, '→', qty, '份')\n    total += int(qty)\nprint('總共', total, '份')",
+     "note": "split 可以一層一層切：先用逗號分項目，再用星號分名稱和數量。"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "整理文字：strip 後 {{fn}}",
+     "mode": "func",
+     "func": "tidy",
+     "params": {
+      "fn": [
+       "upper",
+       "lower",
+       "title",
+       "capitalize"
+      ]
+     },
+     "prompt": "請寫函式 tidy(text)：先用 strip() 去掉頭尾空白，再呼叫字串的 {{fn}}() 方法，回傳結果。\n\n例如 tidy('  hello WORLD ') 在 {{fn}} 時，是先變成 'hello WORLD' 再轉換。",
+     "starter": "def tidy(text):\n    return text\n",
+     "solution": "def tidy(text):\n    return text.strip().{{fn}}()",
+     "cases": [
+      "tidy('  hello world ')",
+      "tidy('PYTHON')",
+      "tidy(' aBc dEf  ')",
+      "tidy('')",
+      "tidy('小柯 Python')"
+     ],
+     "must_use": [
+      "method:strip"
+     ],
+     "hints": [
+      "字串方法可以串在一起：text.strip().xxx()。",
+      "{{fn}}() 是這題指定要用的第二個方法。",
+      "別忘了 return。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "字母 '{{ch}}' 出現幾次、第一次在哪",
+     "mode": "stdout",
+     "params": {
+      "ch": [
+       "a",
+       "o",
+       "n",
+       "e"
+      ]
+     },
+     "prompt": "輸入一行英文句子。請印出兩行：\n次數：字母 {{ch}} 出現的次數\n位置：第一次出現的位置（從 0 算起，找不到就是 -1）\n\n範例輸入（以 a 為例）：banana\n範例輸出：\n次數：3\n位置：1",
+     "starter": "s = input()\n# 用 count 和 find\n",
+     "solution": "s = input()\nprint('次數：' + str(s.count('{{ch}}')))\nprint('位置：' + str(s.find('{{ch}}')))",
+     "cases": [
+      "banana and orange",
+      "Python is fun",
+      "xyz",
+      "hello world",
+      "aaa"
+     ],
+     "hints": [
+      "s.count('x') 可以算出現次數。",
+      "s.find('x') 找不到會回傳 -1，剛好符合題目。",
+      "冒號後面直接接數字，用 str() 轉成文字再接，或是用 f-string。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "訂單總份數（分隔符號 {{sep}}）",
+     "mode": "func",
+     "func": "total_qty",
+     "params": {
+      "sep": [
+       ",",
+       ";",
+       "|",
+       "/"
+      ]
+     },
+     "prompt": "請寫函式 total_qty(line)，line 是一串訂單，各項目之間用「{{sep}}」隔開，每個項目是「品名*份數」。回傳所有份數加起來的整數。\n測資保證至少有一個項目。\n\n例如 total_qty('milk*2{{sep}}bread*1') 回傳 3",
+     "starter": "def total_qty(line):\n    total = 0\n    # 先用分隔符號切開每個項目\n    return total\n",
+     "solution": "def total_qty(line):\n    total = 0\n    for part in line.split('{{sep}}'):\n        total += int(part.split('*')[1])\n    return total",
+     "cases": [
+      "total_qty('milk*2{{sep}}bread*1')",
+      "total_qty('egg*12')",
+      "total_qty('a*1{{sep}}b*2{{sep}}c*3{{sep}}d*4')",
+      "total_qty('tea*0{{sep}}cake*5')"
+     ],
+     "must_use": [
+      "method:split"
+     ],
+     "hints": [
+      "先 line.split('{{sep}}') 得到每個項目。",
+      "每個項目再用 split('*') 切成品名和份數兩段。",
+      "份數是文字，要用 int() 轉成數字才能加。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "檢查電子郵件網域 {{suffix}}",
+     "mode": "stdout",
+     "params": {
+      "suffix": [
+       ".com",
+       ".tw",
+       ".edu.tw",
+       ".org"
+      ]
+     },
+     "prompt": "輸入一個電子郵件地址（只有一個 @）。請印出三行：\n帳號：@ 前面的文字\n網域：@ 後面的文字\n符合 或 不符合（網域是否以 {{suffix}} 結尾）\n\n範例輸入：amy@school.edu.tw\n範例輸出（以 .tw 為例）：\n帳號：amy\n網域：school.edu.tw\n符合",
+     "starter": "email = input()\n# 用 split('@') 切開\n",
+     "solution": "email = input()\nuser, domain = email.split('@')\nprint('帳號：' + user)\nprint('網域：' + domain)\nif domain.endswith('{{suffix}}'):\n    print('符合')\nelse:\n    print('不符合')",
+     "cases": [
+      "xiaoming@gmail.com",
+      "amy@school.edu.tw",
+      "tom@company.org",
+      "bob@abc.com.tw",
+      "x@y.com"
+     ],
+     "must_use": [
+      "method:split"
+     ],
+     "hints": [
+      "email.split('@') 會得到兩段，可以一次指定給兩個變數。",
+      "判斷結尾用 endswith()。",
+      "三行輸出的格式要和範例一樣，冒號是全形。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A08",
+   "title": "for 迴圈與 range",
+   "minutes": 30,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 7 章；Python-100-Days Day 04",
+   "goals": [
+    "會用 for 搭配 range() 重複執行程式",
+    "會用 for 走訪串列與字串",
+    "會寫累加器，並用 enumerate() 同時取得編號與內容"
+   ],
+   "explain": [
+    {
+     "h": "for：把事情重複做",
+     "p": "要印 100 次「我愛 Python」，不用寫 100 行。`for 變數 in 可重複的東西:` 會把東西裡的每一項依序交給變數，縮排的區塊就會重複執行。",
+     "code": "for fruit in ['蘋果', '香蕉', '芭樂']:\n    print('我愛吃', fruit)"
+    },
+    {
+     "h": "range()：產生數字序列",
+     "p": "`range(5)` 是 0、1、2、3、4；`range(1, 6)` 是 1～5（不含 6）；`range(0, 10, 2)` 是 0、2、4、6、8（第三個數字是間隔）；間隔可以是負數，例如 `range(5, 0, -1)` 是倒數。",
+     "code": "for i in range(3):\n    print('第', i, '次')\nfor n in range(1, 6):\n    print(n, end=' ')\nprint()\nfor n in range(10, 0, -3):\n    print(n, end=' ')"
+    },
+    {
+     "h": "累加器：算總和",
+     "p": "先準備一個起始值 0 的變數，每圈把新的數加進去，迴圈結束後就是總和。計數、找最大值也是同樣的套路：先放起始值，再在迴圈裡更新。",
+     "code": "total = 0\nfor n in range(1, 11):\n    total += n\nprint('1 加到 10 =', total)\n\ncount = 0\nfor n in range(1, 31):\n    if n % 7 == 0:\n        count += 1\nprint('30 以內的 7 的倍數有', count, '個')"
+    },
+    {
+     "h": "走訪串列與字串",
+     "p": "for 可以直接走訪串列的每一個元素，不需要自己算索引。字串也一樣，一次拿一個字元。",
+     "code": "prices = [35, 20, 55, 45]\ntotal = 0\nfor p in prices:\n    total += p\nprint('共', total, '元')\nfor ch in 'abc':\n    print(ch.upper(), end=' ')"
+    },
+    {
+     "h": "enumerate：編號和內容一起拿",
+     "p": "想要「第幾個」又想要「內容」，用 `enumerate(串列)` 每圈給你（編號, 內容）。預設從 0 開始，用 `start=1` 可以改成從 1 開始，像座號、排名。",
+     "code": "names = ['小明', '小華', '小美']\nfor no, name in enumerate(names, start=1):\n    print(f'{no} 號：{name}')"
+    }
+   ],
+   "demo": [
+    {
+     "title": "存錢計畫",
+     "code": "total = 0\nfor week in range(1, 9):\n    total += 150\n    print(f'第 {week} 週：{total} 元')",
+     "note": "每週存 150 元，印出累計。"
+    },
+    {
+     "title": "找出最高分",
+     "code": "scores = [72, 95, 88, 60, 95, 79]\nbest = scores[0]\nbest_no = 1\nfor no, s in enumerate(scores, start=1):\n    if s > best:\n        best = s\n        best_no = no\nprint('最高分', best, '是', best_no, '號')"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "1 到 n 裡 {{k}} 的倍數總和",
+     "mode": "stdout",
+     "params": {
+      "k": [
+       2,
+       3,
+       5,
+       7
+      ]
+     },
+     "prompt": "輸入一個整數 n（n 可能是 0）。請用 for 迴圈把 1 到 n 之間所有 {{k}} 的倍數加起來，印出：\n總和：數字\n（冒號是全形，後面直接接數字）\n\n範例輸入（以 2 為例）：10\n範例輸出：總和：30",
+     "starter": "n = int(input())\ntotal = 0\n# 用 for 走訪 1 到 n\nprint(f'總和：{total}')\n",
+     "solution": "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    if i % {{k}} == 0:\n        total += i\nprint(f'總和：{total}')",
+     "cases": [
+      "1",
+      "10",
+      "20",
+      "0",
+      "100"
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "range(1, n + 1) 會從 1 走到 n。",
+      "用 i % {{k}} == 0 判斷是不是倍數。",
+      "是倍數才 total += i。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "每週存 {{w}} 元",
+     "mode": "stdout",
+     "params": {
+      "w": [
+       100,
+       150,
+       200,
+       500
+      ]
+     },
+     "prompt": "輸入一個整數 n（週數）。每週存 {{w}} 元，請用 for 迴圈印出每一週結束後的累計金額，共 n 行：\n第 i 週：累計\n\n範例輸入（以 100 為例）：3\n範例輸出：\n第 1 週：100\n第 2 週：200\n第 3 週：300",
+     "starter": "n = int(input())\ntotal = 0\n# 用 for 印出每一週\n",
+     "solution": "n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total += {{w}}\n    print(f'第 {i} 週：{total}')",
+     "cases": [
+      "1",
+      "3",
+      "5",
+      "8"
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "每一圈 total 都要加一次 {{w}}。",
+      "週數 i 從 1 開始，用 range(1, n + 1)。",
+      "印出的動作要寫在迴圈裡面（有縮排）。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "找出低於 {{line}} 分的座號",
+     "mode": "func",
+     "func": "fail_seats",
+     "params": {
+      "line": [
+       60,
+       70,
+       80,
+       90
+      ]
+     },
+     "prompt": "請寫函式 fail_seats(scores)：scores 是全班成績串列，座號從 1 開始。回傳分數「小於 {{line}}」的座號串列（由小到大）。如果沒有人，回傳空串列 []。\n\n例如 fail_seats([95, 50, 88, 59]) 在 line=60 時回傳 [2, 4]",
+     "starter": "def fail_seats(scores):\n    result = []\n    # 用 enumerate(scores, start=1) 走訪\n    return result\n",
+     "solution": "def fail_seats(scores):\n    result = []\n    for seat, s in enumerate(scores, start=1):\n        if s < {{line}}:\n            result.append(seat)\n    return result",
+     "cases": [
+      "fail_seats([95, 50, 88, 59])",
+      "fail_seats([100, 100, 100])",
+      "fail_seats([])",
+      "fail_seats([10, 20, 30, 40, 50])",
+      "fail_seats([60, 70, 80, 90, 100])"
+     ],
+     "must_use": [
+      "call:enumerate"
+     ],
+     "hints": [
+      "for 座號, 分數 in enumerate(scores, start=1) 可以一次拿到兩樣。",
+      "條件成立就 result.append(座號)。",
+      "最後 return result。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A09",
+   "title": "while 迴圈、break 與 continue",
+   "minutes": 30,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 7 章；Python-100-Days Day 04",
+   "goals": [
+    "會用 while 在「條件成立時」重複執行",
+    "會用 break 提前結束、continue 跳過這一圈",
+    "會用哨兵值與 while True 處理不知道要跑幾次的輸入"
+   ],
+   "explain": [
+    {
+     "h": "while：條件成立就一直做",
+     "p": "for 適合「知道要跑幾次」；while 適合「不知道要跑幾次，只知道什麼時候停」。每次迴圈開頭先檢查條件，成立就執行，不成立就結束。",
+     "code": "n = 1\nwhile n <= 3:\n    print('第', n, '圈')\n    n += 1\nprint('結束')"
+    },
+    {
+     "h": "小心無窮迴圈",
+     "p": "while 裡面一定要有讓條件「最後會變成不成立」的動作（例如 `n += 1`）。忘了更新，程式就會永遠停不下來。真的卡住時，在終端機按 Ctrl+C 可以強制停止。",
+     "code": "money = 100\nwhile money > 0:\n    money -= 30      # 每次花 30，最後一定會 <= 0\n    print('剩下', money)"
+    },
+    {
+     "h": "break：直接跳出迴圈",
+     "p": "`break` 一執行，迴圈立刻結束。常和 `while True:`（永遠成立）搭配，改成在裡面用 if 判斷何時 break，寫起來最直覺。",
+     "code": "while True:\n    text = input('輸入 q 離開：')\n    if text == 'q':\n        break\n    print('你輸入了', text)"
+    },
+    {
+     "h": "continue：跳過這一圈",
+     "p": "`continue` 會略過這圈後面的程式，直接進入下一圈。很適合「這筆資料不合格就跳過」。",
+     "code": "total = 0\nfor n in [5, -2, 8, -1, 3]:\n    if n < 0:\n        continue    # 負數不算\n    total += n\nprint(total)   # 16"
+    },
+    {
+     "h": "哨兵值與猜數字邏輯",
+     "p": "「哨兵值」是約定好的結束訊號，例如輸入 0 代表輸入完畢。猜數字遊戲也是 while 的經典應用：一直問，直到猜對。寫程式時先把「怎麼結束」想清楚，就不容易出錯。",
+     "code": "secret = 42\nguess = 0\ncount = 0\nwhile guess != secret:\n    guess = int(input('猜：'))\n    count += 1\n    if guess > secret:\n        print('太大')\n    elif guess < secret:\n        print('太小')\nprint('猜對了，共', count, '次')"
+    }
+   ],
+   "demo": [
+    {
+     "title": "加總到 0 為止",
+     "code": "total = 0\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    total += n\nprint('總和：', total)",
+     "stdin": "12\n8\n30\n0",
+     "note": "0 是哨兵值，輸入 0 就停止，0 本身不加進去。"
+    },
+    {
+     "title": "猜數字（固定輸入）",
+     "code": "secret = 37\ncount = 0\nwhile True:\n    g = int(input())\n    count += 1\n    if g > secret:\n        print('太大')\n    elif g < secret:\n        print('太小')\n    else:\n        print('猜對了！共猜', count, '次')\n        break",
+     "stdin": "50\n25\n40\n37"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "輸入到 {{stop}} 為止",
+     "mode": "stdout",
+     "params": {
+      "stop": [
+       0,
+       -1,
+       999,
+       -999
+      ]
+     },
+     "prompt": "反覆輸入整數，直到輸入 {{stop}} 就停止（{{stop}} 不算在資料裡）。請印出：\n共 n 筆，總和 s\n（n 是筆數、s 是總和，逗號是全形「，」）\n\n範例輸入（以 0 為例）：\n5\n10\n3\n0\n範例輸出：共 3 筆，總和 18\n\n如果一開始就輸入 {{stop}}，印 共 0 筆，總和 0",
+     "starter": "total = 0\ncount = 0\n# 用 while True 不斷讀取\nprint(f'共 {count} 筆，總和 {total}')\n",
+     "solution": "total = 0\ncount = 0\nwhile True:\n    n = int(input())\n    if n == {{stop}}:\n        break\n    total += n\n    count += 1\nprint(f'共 {count} 筆，總和 {total}')",
+     "cases": [
+      "5\n10\n3\n{{stop}}",
+      "{{stop}}",
+      "100\n{{stop}}",
+      "7\n8\n9\n10\n11\n{{stop}}"
+     ],
+     "must_use": [
+      "While"
+     ],
+     "hints": [
+      "while True: 搭配 break 最適合哨兵值。",
+      "每讀一個數字，先判斷是不是 {{stop}}，是就 break。",
+      "不是才加進總和，筆數也要 +1。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "猜數字（答案是 {{secret}}）",
+     "mode": "stdout",
+     "params": {
+      "secret": [
+       37,
+       50,
+       64,
+       88
+      ]
+     },
+     "prompt": "答案固定是 {{secret}}。請反覆輸入猜測的整數，每次猜完依結果印出一行：\n猜的數字比答案大：太大\n比答案小：太小\n猜中時印：猜對了，共猜 n 次 （n 是總共猜了幾次），然後結束程式。\n測資一定會猜中。\n\n範例輸入（答案是 37）：\n50\n20\n37\n範例輸出：\n太大\n太小\n猜對了，共猜 3 次",
+     "starter": "secret = {{secret}}\ncount = 0\n# 用 while 反覆讀取猜測\n",
+     "solution": "secret = {{secret}}\ncount = 0\nwhile True:\n    g = int(input())\n    count += 1\n    if g > secret:\n        print('太大')\n    elif g < secret:\n        print('太小')\n    else:\n        print(f'猜對了，共猜 {count} 次')\n        break",
+     "cases": [
+      "{{secret}}",
+      "1\n100\n{{secret}}",
+      "50\n75\n25\n{{secret}}",
+      "99\n98\n1\n2\n{{secret}}"
+     ],
+     "must_use": [
+      "While"
+     ],
+     "hints": [
+      "每次迴圈做：讀一個數字、次數加 1、比較。",
+      "比較有三種情況：大、小、剛好等於。",
+      "剛好猜中時印出訊息並 break 結束迴圈。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "存錢要幾天（第一天 {{start}}、每天多 {{inc}}）",
+     "mode": "func",
+     "func": "days_to_goal",
+     "params": {
+      "start": [
+       10,
+       20
+      ],
+      "inc": [
+       5,
+       10
+      ]
+     },
+     "prompt": "小明存錢：第一天存 {{start}} 元，之後每天比前一天多存 {{inc}} 元。請寫函式 days_to_goal(goal)，回傳累計金額「大於或等於」goal 最少要幾天。goal 為 0 時回傳 0。\n\n例如 start=10、inc=5：第 1 天累計 10、第 2 天累計 25、第 3 天累計 45。days_to_goal(25) 回傳 2。",
+     "starter": "def days_to_goal(goal):\n    total = 0\n    days = 0\n    # 用 while 一天一天累加\n    return days\n",
+     "solution": "def days_to_goal(goal):\n    total = 0\n    today = {{start}}\n    days = 0\n    while total < goal:\n        total += today\n        today += {{inc}}\n        days += 1\n    return days",
+     "cases": [
+      "days_to_goal(0)",
+      "days_to_goal(1)",
+      "days_to_goal(25)",
+      "days_to_goal(100)",
+      "days_to_goal(1000)"
+     ],
+     "must_use": [
+      "While"
+     ],
+     "hints": [
+      "迴圈條件是「還沒存夠」：total < goal。",
+      "每一天：存進 today、天數加 1、明天要存的金額增加。",
+      "迴圈結束時的天數就是答案。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "跳過負數、超過 {{limit}} 就停（{{label}}）",
+     "mode": "stdout",
+     "params": {
+      "limit": [
+       100,
+       200
+      ],
+      "label": [
+       "總和",
+       "合計"
+      ]
+     },
+     "prompt": "反覆輸入整數，直到輸入 0 才結束，規則如下：\n負數：跳過，不加進去（用 continue）\n大於 {{limit}} 的數：立刻結束輸入（用 break），這個數不加\n其他：加進總和\n最後印出：{{label}}：數字\n\n範例輸入：\n5\n-3\n10\n0\n範例輸出（以 總和 為例）：總和：15",
+     "starter": "total = 0\n# 用 while True 讀取\nprint(f'{{label}}：{total}')\n",
+     "solution": "total = 0\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    if n < 0:\n        continue\n    if n > {{limit}}:\n        break\n    total += n\nprint(f'{{label}}：{total}')",
+     "cases": [
+      "5\n-3\n10\n0",
+      "-1\n0",
+      "50\n300\n20\n0",
+      "150\n0",
+      "100\n-100\n200\n0"
+     ],
+     "must_use": [
+      "While",
+      "Continue"
+     ],
+     "hints": [
+      "先處理結束條件 n == 0，再處理負數和超過上限的情況。",
+      "continue 會直接進入下一圈，所以寫在 total += n 之前。",
+      "三種判斷順序：等於 0 → break；小於 0 → continue；超過 {{limit}} → break。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "A10",
+   "title": "巢狀迴圈與綜合專題",
+   "minutes": 40,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 7 章專題；Python-100-Days Day 06",
+   "goals": [
+    "了解巢狀迴圈「外圈跑一次、內圈跑一輪」的運作",
+    "會用巢狀迴圈印九九乘法表與圖形",
+    "會把輸入、迴圈、判斷組合成購物車與成績統計的小專題"
+   ],
+   "explain": [
+    {
+     "h": "迴圈裡面還有迴圈",
+     "p": "外圈每執行一次，內圈就會完整跑一輪。就像時鐘：分針走一整圈，時針才走一格。內圈的縮排要比外圈再多一層。",
+     "code": "for i in range(1, 4):\n    for j in range(1, 3):\n        print(f'i={i}, j={j}')"
+    },
+    {
+     "h": "九九乘法表",
+     "p": "外圈控制「被乘數」，內圈控制「乘數」。每算完一整列，用 `print()` 換行。把一列的結果先放進串列，最後用 `' '.join()` 接起來，就不會有多餘的結尾空白。",
+     "code": "for i in range(1, 4):\n    row = []\n    for j in range(1, 10):\n        row.append(f'{i * j:>2}')\n    print(' '.join(row))"
+    },
+    {
+     "h": "圖形列印",
+     "p": "圖形題的訣竅：先看「第幾列」和「每列印幾個」的關係。三角形第 i 列印 i 個星號；金字塔第 i 列前面要補空白，再印 2i-1 個星號。字串乘以數字就能重複字元。",
+     "code": "n = 4\nfor i in range(1, n + 1):\n    print(' ' * (n - i) + '*' * (2 * i - 1))"
+    },
+    {
+     "h": "專題一：購物車小計",
+     "p": "把學過的東西組合起來：先讀有幾項商品，再用 for 一項一項讀「品名 單價 數量」，算小計、累加總計，最後用 if 判斷是否免運費。這就是真實系統的雛形。",
+     "code": "n = int(input())\ntotal = 0\nfor _ in range(n):\n    name, price, qty = input().split()\n    sub = int(price) * int(qty)\n    total += sub\n    print(f'{name}：{sub}')\nprint('總計：', total)"
+    },
+    {
+     "h": "專題二：成績統計與拆解問題",
+     "p": "遇到大問題時先拆成小步驟：讀資料 → 逐筆處理（累計總分、找最高、數及格人數）→ 輸出結果。每個步驟各自寫對，再接起來。找最高分時要用「大於」而不是「大於等於」，同分時才會保留先出現的人。",
+     "code": "scores = {'Amy': 85, 'Ben': 92, 'Cindy': 58}\nbest_name, best = '', -1\nfor name, s in scores.items():\n    if s > best:\n        best_name, best = name, s\nprint('最高分：', best_name, best)"
+    }
+   ],
+   "demo": [
+    {
+     "title": "九九乘法表",
+     "code": "for i in range(1, 10):\n    row = []\n    for j in range(1, 10):\n        row.append(f'{i}x{j}={i * j:>2}')\n    print('  '.join(row))"
+    },
+    {
+     "title": "早餐店購物車",
+     "code": "n = int(input())\ntotal = 0\nfor _ in range(n):\n    name, price, qty = input().split()\n    sub = int(price) * int(qty)\n    total += sub\n    print(f'{name:<4}{sub:>5}')\nprint(f'{\"總計\":<4}{total:>5}')\nif total >= 150:\n    print('免運費')\nelse:\n    print('運費 60')",
+     "stdin": "3\n蛋餅 35 2\n豆漿 20 2\n鮪魚吐司 50 1"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "乘法表（到 {{n}}，分隔「{{sep}}」）",
+     "mode": "stdout",
+     "params": {
+      "n": [
+       3,
+       4,
+       5,
+       9
+      ],
+      "sep": [
+       " ",
+       ",",
+       "|"
+      ]
+     },
+     "prompt": "請用巢狀迴圈印出「下三角」乘法表：共 {{n}} 列，第 i 列印 i 個算式，從 1 乘 i 到 i 乘 i。\n每個算式寫成 jxi=結果（中間沒有空白，例如 2x3=6），同一列的算式之間用「{{sep}}」連接，最後不要有多餘的符號。\n\n範例（n=3、sep 是 逗號）：\n1x1=1\n1x2=2,2x2=4\n1x3=3,2x3=6,3x3=9",
+     "starter": "for i in range(1, {{n}} + 1):\n    # 內圈印出這一列\n    print('?')\n",
+     "solution": "for i in range(1, {{n}} + 1):\n    row = []\n    for j in range(1, i + 1):\n        row.append(f'{j}x{i}={i * j}')\n    print('{{sep}}'.join(row))",
+     "cases": [
+      ""
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "外圈 i 從 1 跑到 {{n}}，代表第幾列。",
+      "內圈 j 從 1 跑到 i，每次產生一個 jxi=結果 的字串放進串列。",
+      "內圈跑完後，用分隔符號 join 串列再 print。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "金字塔（符號 {{ch}}）",
+     "mode": "stdout",
+     "params": {
+      "ch": [
+       "*",
+       "#",
+       "@",
+       "+"
+      ]
+     },
+     "prompt": "輸入一個整數 n（層數）。請印出 n 層的置中金字塔，使用符號 {{ch}}：第 i 層前面有 n-i 個空白，接著印 2i-1 個 {{ch}}（行尾不加空白）。\n\n範例輸入（以 * 為例）：3\n範例輸出：\n  *\n ***\n*****",
+     "starter": "n = int(input())\nfor i in range(1, n + 1):\n    pass\n",
+     "solution": "n = int(input())\nfor i in range(1, n + 1):\n    print(' ' * (n - i) + '{{ch}}' * (2 * i - 1))",
+     "cases": [
+      "1",
+      "3",
+      "5",
+      "2"
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "第 i 層前面空白數是 n - i。",
+      "符號個數是 2 * i - 1。",
+      "字串乘以數字可以重複，例如 ' ' * 3。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "購物車（{{label}}，滿 {{free}} 免運）",
+     "mode": "stdout",
+     "params": {
+      "label": [
+       "總計",
+       "合計"
+      ],
+      "free": [
+       100,
+       200,
+       300
+      ]
+     },
+     "prompt": "第一行輸入商品項數 n，接下來 n 行，每行是「品名 單價 數量」（用空白隔開，單價與數量是整數）。請印出：\n每個商品一行：品名：小計\n接著一行：{{label}}：總金額\n最後一行：總金額 >= {{free}} 印 免運費，否則印 運費 60\n\n範例輸入：\n2\n紅茶 25 3\n三明治 45 2\n範例輸出（以 200 為例）：\n紅茶：75\n三明治：90\n{{label}}：165\n運費 60",
+     "starter": "n = int(input())\ntotal = 0\n# 用 for 讀 n 行商品\n",
+     "solution": "n = int(input())\ntotal = 0\nfor _ in range(n):\n    name, price, qty = input().split()\n    sub = int(price) * int(qty)\n    total += sub\n    print(f'{name}：{sub}')\nprint(f'{{label}}：{total}')\nif total >= {{free}}:\n    print('免運費')\nelse:\n    print('運費 60')",
+     "cases": [
+      "2\n紅茶 25 3\n三明治 45 2",
+      "1\n麵包 30 1",
+      "3\n蛋餅 35 2\n豆漿 20 2\n鮪魚吐司 50 3",
+      "1\n便當 100 3",
+      "1\n飯糰 100 1"
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "先讀 n，再用 for _ in range(n) 重複讀 n 行。",
+      "input().split() 切成三段，單價與數量要用 int() 轉成數字。",
+      "每行算出小計印出來，同時累加到 total，迴圈結束後再判斷免運。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "成績統計（{{line}} 分及格）",
+     "mode": "stdout",
+     "params": {
+      "line": [
+       60,
+       70,
+       80
+      ],
+      "label": [
+       "最高分",
+       "第一名"
+      ]
+     },
+     "prompt": "第一行輸入學生人數 n（至少 1），接下來 n 行，每行是「姓名 分數」。請印出三行：\n{{label}}：姓名 分數（同分時取先輸入的人）\n平均：平均分數（小數 1 位）\n及格人數：分數大於或等於 {{line}} 的人數\n\n範例輸入：\n3\nAmy 85\nBen 92\nCindy 58\n範例輸出（以 60 為例）：\n{{label}}：Ben 92\n平均：78.3\n及格人數：2",
+     "starter": "n = int(input())\n# 用 for 讀 n 位學生，累計總分、找最高分、數及格人數\n",
+     "solution": "n = int(input())\nbest_name = ''\nbest = -1\ntotal = 0\npassed = 0\nfor _ in range(n):\n    name, score = input().split()\n    score = int(score)\n    total += score\n    if score > best:\n        best = score\n        best_name = name\n    if score >= {{line}}:\n        passed += 1\nprint(f'{{label}}：{best_name} {best}')\nprint(f'平均：{total / n:.1f}')\nprint(f'及格人數：{passed}')",
+     "cases": [
+      "3\nAmy 85\nBen 92\nCindy 58",
+      "1\nZed 60",
+      "4\nA 70\nB 70\nC 50\nD 80",
+      "2\nX 100\nY 100"
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "在迴圈前先準備好：總分 0、最高分（可以先放 -1）、及格人數 0。",
+      "每讀一位：累加總分；比目前最高分「大」才更新最高分與姓名；達到及格線就把及格人數加 1。",
+      "平均 = 總分 / n，輸出時用 :.1f 固定一位小數。"
+     ]
+    }
+   ]
+  }
+ ]
+}

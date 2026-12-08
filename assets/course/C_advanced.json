@@ -1,0 +1,1546 @@
+{
+ "part": "C",
+ "lessons": [
+  {
+   "id": "C01",
+   "title": "串列／字典／集合生成式",
+   "minutes": 30,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 7 章串列生成；Python-100-Days Day 16-20 Python 語言進階",
+   "goals": [
+    "會用 [運算式 for 變數 in 資料] 建立串列",
+    "會加上 if 條件過濾，並寫出巢狀（兩層）生成式",
+    "會用 {鍵: 值 for ...} 與 {運算式 for ...} 建立字典與集合"
+   ],
+   "explain": [
+    {
+     "h": "生成式：一行建立串列",
+     "p": "把「迴圈 + append」濃縮成一行就是串列生成式，語法是 `[運算式 for 變數 in 資料]`。例如把每一筆銷售額加上 5% 稅金，不用先建空串列再一個一個放。",
+     "code": "prices = [100, 250, 80]\nwith_tax = [p * 1.05 for p in prices]\nprint(with_tax)\n\n# 等價的傳統寫法\nresult = []\nfor p in prices:\n    result.append(p * 1.05)"
+    },
+    {
+     "h": "加上 if 條件過濾",
+     "p": "在最後面加 `if 條件`，只有符合條件的資料才會進入新串列。例如只挑出庫存低於 10 的商品名稱。",
+     "code": "stock = {'筆': 5, '本子': 40, '橡皮擦': 8}\nlow = [name for name, qty in stock.items() if qty < 10]\nprint(low)   # ['筆', '橡皮擦']"
+    },
+    {
+     "h": "if...else 要放在前面",
+     "p": "如果每筆資料都要留下、只是結果不同，就把 `運算式1 if 條件 else 運算式2` 寫在 for 的前面。注意：單純過濾的 if 寫在最後面，兩種位置意思不同。",
+     "code": "scores = [58, 92, 75, 40]\nlabels = ['及格' if s >= 60 else '不及格' for s in scores]\nprint(labels)"
+    },
+    {
+     "h": "巢狀生成式",
+     "p": "兩層迴圈可以寫成兩個 for，順序和傳統寫法的「外層在前、內層在後」一樣。常用來把二維表格攤平，或做出所有組合。",
+     "code": "table = [[1, 2, 3], [4, 5, 6]]\nflat = [x for row in table for x in row]\nprint(flat)            # [1, 2, 3, 4, 5, 6]\nmatrix = [[r * c for c in range(1, 4)] for r in range(1, 4)]\nprint(matrix)"
+    },
+    {
+     "h": "字典與集合生成式",
+     "p": "把中括號換成大括號：`{鍵: 值 for ...}` 是字典生成式，`{運算式 for ...}` 是集合生成式（自動去除重複）。會員資料轉成「編號對姓名」的查詢表就很適合。",
+     "code": "members = [(101, '小明'), (102, '小華'), (103, '小美')]\nid_to_name = {i: n for i, n in members}\nprint(id_to_name)\ncities = ['台北', '高雄', '台北', '台中']\nprint({c for c in cities})   # 重複的台北只留一個"
+    },
+    {
+     "h": "什麼時候不該用生成式",
+     "p": "生成式適合「一件事、一行寫完」。如果條件很多、要印出中間過程，或需要 try/except，就老實用 for 迴圈，程式比較好讀。可讀性比短更重要。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "銷售報表篩選",
+     "code": "sales = [('蘋果', 120), ('香蕉', 45), ('牛奶', 300), ('麵包', 60)]\nbig = [name for name, amt in sales if amt >= 100]\nprint('大額商品：', big)\ntotals = {name: amt * 2 for name, amt in sales}\nprint(totals)",
+     "note": "同一份資料，用串列生成式取名稱、用字典生成式做對照表。"
+    },
+    {
+     "title": "巢狀：九九乘法表",
+     "code": "table = [[r * c for c in range(1, 10)] for r in range(1, 10)]\nfor row in table[:3]:\n    print(row)\nprint(len({x for row in table for x in row}))",
+     "note": "最後一行用集合統計九九乘法表共有幾種不同的結果。"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "挑出大於 {{th}} 的數字再取 {{pow}} 次方",
+     "mode": "stdout",
+     "params": {
+      "th": [
+       0,
+       3,
+       5,
+       10
+      ],
+      "pow": [
+       2,
+       3
+      ]
+     },
+     "prompt": "輸入一行以空白分開的整數。請用串列生成式，挑出「大於 {{th}}」的數字並算 {{pow}} 次方（保持原本順序），最後用 print 印出這個串列。\n\n範例（th=3、pow=2）：\n輸入：1 5 3 4\n輸出：[25, 16]\n沒有符合的數字就印 []。",
+     "sample_in": "1 5 3 4",
+     "starter": "nums = list(map(int, input().split()))\nresult = []\nprint(result)\n",
+     "solution": "nums = list(map(int, input().split()))\nresult = [x ** {{pow}} for x in nums if x > {{th}}]\nprint(result)",
+     "cases": [
+      "1 2 3 4 5 6",
+      "10 20",
+      "-5 0 3",
+      "1 2",
+      "7"
+     ],
+     "must_use": [
+      "ListComp"
+     ],
+     "hints": [
+      "先用 map(int, ...) 把輸入轉成整數串列。",
+      "生成式的格式：[運算式 for x in nums if 條件]。",
+      "運算式放最前面（x 的次方），條件放最後面。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "貴重商品字典（價格 >= {{min}}）",
+     "mode": "func",
+     "func": "expensive",
+     "params": {
+      "min": [
+       20,
+       30,
+       50,
+       100
+      ]
+     },
+     "prompt": "請定義函式 `expensive(items)`。items 是 (商品名, 價格) 的串列。請用字典生成式回傳「價格 >= {{min}}」的商品，格式為 {商品名: 價格}。\n\n例如 expensive([('筆', 20), ('本', 35)]) 在 min=30 時回傳 {'本': 35}。",
+     "starter": "def expensive(items):\n    return {}\n",
+     "solution": "def expensive(items):\n    return {name: price for name, price in items if price >= {{min}}}",
+     "cases": [
+      "expensive([('筆', 20), ('本', 35), ('尺', 50), ('膠', 100)])",
+      "expensive([])",
+      "expensive([('A', 19), ('B', 120), ('C', 30)])",
+      "expensive([('X', 100), ('Y', 99)])"
+     ],
+     "must_use": [
+      "DictComp"
+     ],
+     "hints": [
+      "字典生成式的格式是 {鍵: 值 for ... in ... if ...}。",
+      "for 後面可以直接拆開成 name, price。",
+      "鍵放商品名，值放價格，最後加上價格的 if 條件。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "攤平二維表格，只留 {{k}} 的倍數",
+     "mode": "func",
+     "func": "multiples_flat",
+     "params": {
+      "k": [
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "prompt": "請定義函式 `multiples_flat(matrix)`。matrix 是二維串列（每一列是一個串列）。請用「巢狀串列生成式」把所有數字攤成一維串列，只保留 {{k}} 的倍數，順序為由上到下、由左到右。\n\n例如 [[1,2,3],[4,5,6]] 在 k=3 時回傳 [3, 6]。",
+     "starter": "def multiples_flat(matrix):\n    return []\n",
+     "solution": "def multiples_flat(matrix):\n    return [x for row in matrix for x in row if x % {{k}} == 0]",
+     "cases": [
+      "multiples_flat([[1, 2, 3], [4, 5, 6], [7, 8, 9]])",
+      "multiples_flat([[12, 24], [60, 0]])",
+      "multiples_flat([])",
+      "multiples_flat([[], [20, 15], [30]])"
+     ],
+     "must_use": [
+      "ListComp"
+     ],
+     "hints": [
+      "兩層迴圈：外層走每一列 row，內層走 row 裡的每個 x。",
+      "寫法是 [x for row in matrix for x in row ...]，順序和傳統巢狀 for 一樣。",
+      "條件 x 除以 k 的餘數是 0 就代表是倍數。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "email 網域集合（只留 {{tld}}）",
+     "mode": "func",
+     "func": "domains",
+     "params": {
+      "tld": [
+       ".com",
+       ".tw",
+       ".org",
+       ".net"
+      ]
+     },
+     "prompt": "請定義函式 `domains(emails)`。emails 是 email 字串的串列。請用集合生成式，回傳「以 {{tld}} 結尾」的 email 的網域（@ 後面的部分，轉成小寫）所組成的集合。\n\n例如 domains(['a@Shop.com', 'b@shop.com']) 在 tld=.com 時回傳 {'shop.com'}。",
+     "starter": "def domains(emails):\n    return set()\n",
+     "solution": "def domains(emails):\n    return {e.split('@')[1].lower() for e in emails if e.lower().endswith('{{tld}}')}",
+     "cases": [
+      "domains(['a@Shop.com', 'b@shop.com', 'c@mail.tw'])",
+      "domains(['x@Foo.ORG', 'y@bar.net', 'z@Baz.Tw', 'w@qux.COM'])",
+      "domains([])",
+      "domains(['u1@test.com', 'u2@test.com', 'u3@store.org', 'u4@a.net', 'u5@b.tw'])"
+     ],
+     "must_use": [
+      "SetComp"
+     ],
+     "hints": [
+      "集合生成式用大括號：{運算式 for ...}。",
+      "split('@')[1] 可以取出 @ 後面的網域。",
+      "判斷結尾用 endswith；為了不分大小寫，先 lower() 再判斷。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "title": "排序技巧",
+   "minutes": 30,
+   "source": "Python-100-Days Day 16-20 Python 語言進階；史上最強 Python 入門邁向頂尖高手之路王者歸來 串列排序相關章節",
+   "goals": [
+    "分辨 sorted() 與 list.sort() 的差別",
+    "會用 key=lambda 指定排序依據，並用 reverse 反向",
+    "會用 tuple 做多重鍵排序，以及 operator.itemgetter"
+   ],
+   "explain": [
+    {
+     "h": "sorted() 與 .sort()",
+     "p": "`sorted(資料)` 會「回傳一個新串列」，原本的資料不變，任何可迭代的東西都能排；`串列.sort()` 是「直接改原串列」，回傳 None。不確定要不要保留原資料時，用 sorted 比較安全。",
+     "code": "nums = [30, 5, 18]\nprint(sorted(nums))   # [5, 18, 30]\nprint(nums)           # 原本沒變\nnums.sort()\nprint(nums)           # 這次原串列被改了"
+    },
+    {
+     "h": "reverse 與 key",
+     "p": "`reverse=True` 變成由大到小。`key=` 接一個函式，Python 會先對每個元素呼叫它，再用回傳值比大小。例如字串依長度排序用 `key=len`。",
+     "code": "words = ['banana', 'fig', 'apple']\nprint(sorted(words, key=len))\nprint(sorted(words, key=len, reverse=True))"
+    },
+    {
+     "h": "key=lambda：自訂排序依據",
+     "p": "資料是 tuple 或字典時，用 `lambda` 小函式指定要比哪個欄位。例如銷售紀錄是 (商品, 數量)，想依數量由多到少排。",
+     "code": "rows = [('蘋果', 30), ('香蕉', 80), ('牛奶', 50)]\nrows2 = sorted(rows, key=lambda r: r[1], reverse=True)\nprint(rows2)\nmembers = [{'name': '小明', 'age': 30}, {'name': '小華', 'age': 25}]\nprint(sorted(members, key=lambda m: m['age']))"
+    },
+    {
+     "h": "多重鍵：先比這個、再比那個",
+     "p": "key 回傳 tuple，Python 會先比第一個元素，相同才比第二個。想讓某欄位「由大到小」，數字欄位可以加負號。Python 的排序是穩定的：鍵相同的資料保持原本的先後順序。",
+     "code": "scores = [('小明', 90), ('小華', 85), ('小美', 90)]\n# 分數高的在前；同分再依姓名排\nprint(sorted(scores, key=lambda s: (-s[1], s[0])))"
+    },
+    {
+     "h": "operator.itemgetter",
+     "p": "`itemgetter(1)` 等於 `lambda r: r[1]`，寫起來更短也稍快；可以取多個位置，例如 `itemgetter(0, 2)`。字典的欄位用 `itemgetter('age')`。",
+     "code": "from operator import itemgetter\nrows = [('A', 3, 50), ('B', 1, 80), ('C', 2, 50)]\nprint(sorted(rows, key=itemgetter(1)))\nprint(sorted(rows, key=itemgetter(2, 1)))"
+    }
+   ],
+   "demo": [
+    {
+     "title": "訂單依金額排行",
+     "code": "orders = [{'id': 'A01', 'amt': 520}, {'id': 'A02', 'amt': 1800}, {'id': 'A03', 'amt': 90}]\nfor o in sorted(orders, key=lambda o: o['amt'], reverse=True):\n    print(o['id'], o['amt'])"
+    },
+    {
+     "title": "多重鍵：城市、再比金額",
+     "code": "rows = [('台北', 300), ('高雄', 500), ('台北', 100), ('高雄', 200)]\nfor city, amt in sorted(rows, key=lambda r: (r[0], -r[1])):\n    print(city, amt)",
+     "note": "同城市內金額由大到小，因為對數字加了負號。"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "分數排行榜前 {{k}} 名",
+     "mode": "stdout",
+     "params": {
+      "k": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "prompt": "第一行輸入人數 n，接著 n 行，每行是「姓名 分數」（分數為整數）。請依分數由高到低排序，分數相同時依姓名（字串順序）由小到大，印出前 {{k}} 名，每行格式：姓名 分數。若人數不足就全部印出。\n\n範例（k=2）：\n輸入：\n3\nAmy 80\nBob 95\nCat 80\n輸出：\nBob 95\nAmy 80",
+     "sample_in": "3\nAmy 80\nBob 95\nCat 80",
+     "starter": "n = int(input())\nrows = []\nfor _ in range(n):\n    name, score = input().split()\n    rows.append((name, int(score)))\n# 排序後印出前幾名\n",
+     "solution": "n = int(input())\nrows = []\nfor _ in range(n):\n    name, score = input().split()\n    rows.append((name, int(score)))\nrows.sort(key=lambda r: (-r[1], r[0]))\nfor name, score in rows[:{{k}}]:\n    print(name, score)",
+     "cases": [
+      "3\nAmy 80\nBob 95\nCat 80",
+      "1\nZed 60",
+      "5\nA 70\nB 70\nC 90\nD 50\nE 90",
+      "4\n小明 88\n小華 88\n小美 92\n小強 75"
+     ],
+     "must_use": [
+      "Lambda"
+     ],
+     "hints": [
+      "把每一行存成 (姓名, 整數分數) 的 tuple 放進串列。",
+      "sort 的 key 可以回傳 tuple：第一個比分數，第二個比姓名。",
+      "分數由高到低可以對分數加負號；最後用切片取前幾筆。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "訂單排序：{{fld}}，reverse={{rev}}",
+     "mode": "func",
+     "func": "sort_orders",
+     "params": {
+      "fld": [
+       "amount",
+       "qty"
+      ],
+      "rev": [
+       "True",
+       "False"
+      ]
+     },
+     "prompt": "請定義函式 `sort_orders(orders)`。orders 是字典的串列，每個字典有 city、amount、qty 三個鍵。請回傳「新的」排序後串列：先依 city 排序，city 相同再依 {{fld}} 排序，且整個排序使用 reverse={{rev}}。原串列不可被改動。",
+     "starter": "def sort_orders(orders):\n    return orders\n",
+     "solution": "def sort_orders(orders):\n    return sorted(orders, key=lambda o: (o['city'], o['{{fld}}']), reverse={{rev}})",
+     "cases": [
+      "sort_orders([{'city': '高雄', 'amount': 500, 'qty': 2}, {'city': '台北', 'amount': 300, 'qty': 9}, {'city': '台北', 'amount': 100, 'qty': 4}])",
+      "sort_orders([{'city': 'B', 'amount': 5, 'qty': 1}, {'city': 'A', 'amount': 9, 'qty': 3}, {'city': 'A', 'amount': 2, 'qty': 7}, {'city': 'B', 'amount': 1, 'qty': 8}])",
+      "sort_orders([])",
+      "sort_orders([{'city': 'X', 'amount': 50, 'qty': 5}])"
+     ],
+     "must_use": [
+      "Lambda"
+     ],
+     "hints": [
+      "sorted 回傳新串列，不會改動原本的資料。",
+      "key 要回傳 (城市, 欄位值) 這樣的 tuple。",
+      "reverse 的值要照題目填入 sorted 的 reverse= 參數。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "用 itemgetter 依第 {{idx}} 欄排序",
+     "mode": "func",
+     "func": "sort_rows",
+     "params": {
+      "idx": [
+       1,
+       2
+      ],
+      "rev": [
+       "True",
+       "False"
+      ]
+     },
+     "prompt": "請定義函式 `sort_rows(rows)`。rows 是 tuple 的串列，每個 tuple 有 3 個欄位。請使用 `operator.itemgetter` 當作 key，依第 {{idx}} 欄（從 0 開始算）排序，reverse={{rev}}，回傳新串列。",
+     "starter": "def sort_rows(rows):\n    return rows\n",
+     "solution": "from operator import itemgetter\n\ndef sort_rows(rows):\n    return sorted(rows, key=itemgetter({{idx}}), reverse={{rev}})",
+     "cases": [
+      "sort_rows([('A', 3, 50), ('B', 1, 80), ('C', 2, 50)])",
+      "sort_rows([('x', 9, 1), ('y', 8, 2), ('z', 7, 3)])",
+      "sort_rows([])",
+      "sort_rows([('p', 5, 5), ('q', 5, 6), ('r', 4, 5)])"
+     ],
+     "must_use": [
+      "import:operator"
+     ],
+     "hints": [
+      "先 from operator import itemgetter。",
+      "itemgetter(1) 就是取每個 tuple 的第 1 欄。",
+      "把 itemgetter(欄位) 放進 sorted 的 key=，再加上 reverse=。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "title": "collections 模組",
+   "minutes": 30,
+   "source": "Python-100-Days Day 16-20 Python 語言進階",
+   "goals": [
+    "用 Counter 統計次數與 most_common",
+    "用 defaultdict 做分組與累加，不必先檢查鍵存在",
+    "會用 namedtuple 建立有欄位名稱的資料，以及 deque 做固定長度紀錄"
+   ],
+   "explain": [
+    {
+     "h": "Counter：數數專家",
+     "p": "`Counter(可迭代資料)` 會統計每個項目出現幾次，結果是一種字典。`most_common(n)` 回傳出現最多的前 n 項。查不到的項目次數是 0，不會出錯。",
+     "code": "from collections import Counter\nsold = ['茶', '咖啡', '茶', '果汁', '茶', '咖啡']\nc = Counter(sold)\nprint(c)\nprint(c.most_common(2))\nprint(c['汽水'])   # 0"
+    },
+    {
+     "h": "defaultdict：自動建立預設值",
+     "p": "一般字典要先判斷鍵存不存在才能累加。`defaultdict(int)` 遇到沒有的鍵會自動當成 0，`defaultdict(list)` 會自動給空串列，做分組和累加報表非常方便。",
+     "code": "from collections import defaultdict\nrows = [('北', 100), ('南', 50), ('北', 70)]\ntotal = defaultdict(int)\nfor area, amt in rows:\n    total[area] += amt\nprint(dict(total))\ngroups = defaultdict(list)\nfor area, amt in rows:\n    groups[area].append(amt)\nprint(dict(groups))"
+    },
+    {
+     "h": "namedtuple：有名字的 tuple",
+     "p": "tuple 用 `row[2]` 取值不容易看懂是什麼。`namedtuple` 讓你用 `row.price` 這樣的欄位名稱存取，仍然是不可變的 tuple，很適合表示一筆會員或訂單資料。",
+     "code": "from collections import namedtuple\nMember = namedtuple('Member', ['name', 'level', 'points'])\nm = Member('小明', 'VIP', 1200)\nprint(m.name, m.points)\nprint(m)\nprint(m._replace(points=1300))"
+    },
+    {
+     "h": "deque：兩端都快的佇列",
+     "p": "`deque` 是雙端佇列，從頭尾加入或取出都很快（`list.pop(0)` 很慢）。設定 `maxlen` 後，超過長度時舊資料會自動被擠掉，很適合「只記最近 N 筆」。",
+     "code": "from collections import deque\nrecent = deque(maxlen=3)\nfor x in [1, 2, 3, 4, 5]:\n    recent.append(x)\nprint(list(recent))   # [3, 4, 5]\nq = deque([1, 2, 3])\nq.appendleft(0)\nprint(q.popleft(), list(q))"
+    },
+    {
+     "h": "怎麼選？",
+     "p": "要數次數用 Counter；要分組或累加用 defaultdict；資料欄位固定又想要好讀用 namedtuple；只保留最近幾筆或當佇列用 deque。這四個都在標準函式庫，不用額外安裝。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "熱銷商品統計",
+     "code": "from collections import Counter\norders = '茶 咖啡 茶 汽水 茶 咖啡 咖啡 茶'.split()\nfor name, n in Counter(orders).most_common(3):\n    print(name, n)"
+    },
+    {
+     "title": "最近三筆登入",
+     "code": "from collections import deque, namedtuple\nLog = namedtuple('Log', ['user', 'ip'])\nlogs = deque(maxlen=3)\nfor u, ip in [('a', '1'), ('b', '2'), ('c', '3'), ('d', '4')]:\n    logs.append(Log(u, ip))\nfor lg in logs:\n    print(lg.user, lg.ip)"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "最常出現的前 {{n}} 個字",
+     "mode": "stdout",
+     "params": {
+      "n": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "prompt": "輸入一行以空白分開的單字。請用 Counter 統計次數，依 most_common 的順序印出前 {{n}} 個，每行格式：單字 次數。出現次數相同時，維持它們第一次出現的先後順序（most_common 預設就是這樣）。\n\n範例（n=2）：\n輸入：a b a c b a\n輸出：\na 3\nb 2",
+     "sample_in": "a b a c b a",
+     "starter": "words = input().split()\n# 統計並印出\n",
+     "solution": "from collections import Counter\nwords = input().split()\nfor w, c in Counter(words).most_common({{n}}):\n    print(w, c)",
+     "cases": [
+      "a b a c b a",
+      "apple",
+      "x y z",
+      "tea milk tea milk coffee tea"
+     ],
+     "must_use": [
+      "import:collections"
+     ],
+     "hints": [
+      "from collections import Counter。",
+      "Counter(words) 之後呼叫 .most_common(n)。",
+      "most_common 回傳 (單字, 次數) 的串列，用 for w, c in ... 拆開印出。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "分類加總（金額 >= {{min}} 才計入）",
+     "mode": "func",
+     "func": "total_by_category",
+     "params": {
+      "min": [
+       0,
+       10,
+       50,
+       100
+      ]
+     },
+     "prompt": "請定義函式 `total_by_category(rows)`。rows 是 (分類, 金額) 的串列。請用 defaultdict 計算每個分類的金額合計，只計入「金額 >= {{min}}」的資料，回傳一般字典 {分類: 合計}。沒有任何資料的分類不會出現在結果中。",
+     "starter": "def total_by_category(rows):\n    return {}\n",
+     "solution": "from collections import defaultdict\n\ndef total_by_category(rows):\n    totals = defaultdict(int)\n    for cat, amt in rows:\n        if amt >= {{min}}:\n            totals[cat] += amt\n    return dict(totals)",
+     "cases": [
+      "total_by_category([('飲料', 30), ('零食', 120), ('飲料', 60), ('零食', 5)])",
+      "total_by_category([])",
+      "total_by_category([('A', 100), ('A', 100), ('B', 99), ('C', 500)])",
+      "total_by_category([('x', 0), ('y', 1000)])"
+     ],
+     "must_use": [
+      "import:collections"
+     ],
+     "hints": [
+      "defaultdict(int) 遇到新鍵會從 0 開始。",
+      "用 for cat, amt in rows 拆開每一筆，先判斷金額再累加。",
+      "最後可以用 dict(...) 轉成一般字典回傳。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "只記最近 {{n}} 筆",
+     "mode": "func",
+     "func": "last_n",
+     "params": {
+      "n": [
+       1,
+       2,
+       3,
+       5
+      ]
+     },
+     "prompt": "請定義函式 `last_n(items, n)`，用 deque(maxlen=n) 依序加入 items 的每個元素，最後回傳 deque 轉成的串列（也就是最後 n 個元素）。\n呼叫時會傳入 n 等於 {{n}}。",
+     "starter": "def last_n(items, n):\n    return []\n",
+     "solution": "from collections import deque\n\ndef last_n(items, n):\n    d = deque(maxlen=n)\n    for x in items:\n        d.append(x)\n    return list(d)",
+     "cases": [
+      "last_n(list(range(10)), {{n}})",
+      "last_n([], {{n}})",
+      "last_n(['a', 'b'], {{n}})",
+      "last_n(list('abcdefgh'), {{n}})"
+     ],
+     "must_use": [
+      "call:deque"
+     ],
+     "hints": [
+      "from collections import deque。",
+      "deque(maxlen=n) 超過長度時，最舊的資料會自動被丟掉。",
+      "最後用 list() 把 deque 轉成串列。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "累積點數達 {{pts}} 的會員",
+     "mode": "func",
+     "func": "vip_names",
+     "params": {
+      "pts": [
+       100,
+       500,
+       1000,
+       2000
+      ]
+     },
+     "prompt": "請定義函式 `vip_names(rows)`。rows 是 (姓名, 等級, 點數) 的串列。請先建立 namedtuple `Member`（欄位 name、level、points），把每一筆轉成 Member，再回傳「點數 >= {{pts}}」的會員姓名串列（保持原順序）。",
+     "starter": "def vip_names(rows):\n    return []\n",
+     "solution": "from collections import namedtuple\n\ndef vip_names(rows):\n    Member = namedtuple('Member', ['name', 'level', 'points'])\n    members = [Member(*r) for r in rows]\n    return [m.name for m in members if m.points >= {{pts}}]",
+     "cases": [
+      "vip_names([('小明', 'A', 150), ('小華', 'B', 600), ('小美', 'A', 3000)])",
+      "vip_names([])",
+      "vip_names([('甲', 'C', 100), ('乙', 'C', 99), ('丙', 'B', 2000), ('丁', 'A', 5000)])",
+      "vip_names([('王', 'A', 1000), ('李', 'B', 2500), ('陳', 'C', 20)])"
+     ],
+     "must_use": [
+      "call:namedtuple"
+     ],
+     "hints": [
+      "namedtuple('Member', ['name', 'level', 'points']) 會建立一個類別。",
+      "Member(*r) 可以把 tuple 直接展開成三個欄位。",
+      "之後就能用 m.points 取值做判斷。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C04",
+   "title": "JSON 資料處理",
+   "minutes": 30,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 21 章；Python-100-Days Day 16-20",
+   "goals": [
+    "了解 JSON 與 Python 字典／串列的對應關係",
+    "會用 json.dumps / json.loads 轉換字串，並設定 indent、ensure_ascii",
+    "會從巢狀資料取值，並安全處理缺少的鍵"
+   ],
+   "explain": [
+    {
+     "h": "JSON 是什麼？",
+     "p": "JSON 是網路上最常用的資料交換格式，長得很像 Python 的字典和串列：物件 `{}` 對應 dict、陣列 `[]` 對應 list、字串、數字，另外 `true/false/null` 對應 `True/False/None`。API 回傳、設定檔、資料匯出幾乎都是 JSON。"
+    },
+    {
+     "h": "dumps：Python 轉 JSON 字串",
+     "p": "`json.dumps(資料)` 會把 Python 資料變成 JSON 文字。`indent=2` 讓輸出縮排好讀，`sort_keys=True` 依鍵排序。中文預設會被轉成 \\uXXXX，要加 `ensure_ascii=False` 才會保留中文。",
+     "code": "import json\norder = {'id': 'A01', 'items': ['茶', '咖啡'], 'paid': True}\nprint(json.dumps(order))\nprint(json.dumps(order, ensure_ascii=False, indent=2))"
+    },
+    {
+     "h": "loads：JSON 字串轉 Python",
+     "p": "`json.loads(文字)` 把 JSON 字串轉回 Python 資料。注意 JSON 字串裡的字串一定要用雙引號，用單引號會出錯。",
+     "code": "import json\ntext = '{\"name\": \"小明\", \"scores\": [90, 85], \"vip\": null}'\ndata = json.loads(text)\nprint(data['name'], data['scores'][1], data['vip'])\nprint(type(data))"
+    },
+    {
+     "h": "巢狀資料取值",
+     "p": "實際的 JSON 常常是多層：字典裡有串列、串列裡又有字典。一層一層用 `[鍵]` 或 `[索引]` 取下去。想避免 KeyError，可以用 `.get(鍵, 預設值)`。",
+     "code": "import json\ndata = json.loads('{\"shop\": {\"name\": \"小柯\", \"orders\": [{\"id\": 1, \"total\": 120}, {\"id\": 2, \"total\": 80}]}}')\nprint(data['shop']['orders'][0]['total'])\nprint(data['shop'].get('phone', '未提供'))\nprint(sum(o['total'] for o in data['shop']['orders']))"
+    },
+    {
+     "h": "dump / load 與檔案",
+     "p": "`json.dump(資料, 檔案)` 和 `json.load(檔案)` 是處理檔案的版本（沒有 s）。多一個 s 的 dumps/loads 處理的是「字串」。讀寫檔案時別忘了 `encoding='utf-8'`。練習題為了安全，都用字串版本。",
+     "code": "import json, io\nbuf = io.StringIO()\njson.dump({'a': 1}, buf)\nbuf.seek(0)\nprint(json.load(buf))"
+    }
+   ],
+   "demo": [
+    {
+     "title": "會員資料轉 JSON",
+     "code": "import json\nmembers = [{'name': '小明', 'age': 25}, {'name': '小華', 'age': 31}]\ntext = json.dumps(members, ensure_ascii=False, indent=1)\nprint(text)\nback = json.loads(text)\nprint(back == members)"
+    },
+    {
+     "title": "訂單 JSON 算總額",
+     "code": "import json\ntext = '{\"items\": [{\"name\": \"茶\", \"price\": 30, \"qty\": 2}, {\"name\": \"餅\", \"price\": 45, \"qty\": 1}]}'\norder = json.loads(text)\ntotal = sum(i['price'] * i['qty'] for i in order['items'])\nprint('總額：', total)"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "訂單總額（折扣 {{off}}%）",
+     "mode": "func",
+     "func": "order_total",
+     "params": {
+      "off": [
+       0,
+       10,
+       20,
+       50
+      ]
+     },
+     "prompt": "請定義函式 `order_total(text)`。text 是 JSON 字串，格式如 {\"items\": [{\"price\": 100, \"qty\": 2}, ...]}。請回傳所有品項 price × qty 的總和，再打 {{off}}% 的折扣，也就是 總和 × (100 - {{off}}) / 100。",
+     "starter": "import json\n\ndef order_total(text):\n    return 0\n",
+     "solution": "import json\n\ndef order_total(text):\n    data = json.loads(text)\n    total = sum(i['price'] * i['qty'] for i in data['items'])\n    return total * (100 - {{off}}) / 100",
+     "cases": [
+      "order_total('{\"items\": [{\"price\": 100, \"qty\": 2}]}')",
+      "order_total('{\"items\": [{\"price\": 30, \"qty\": 3}, {\"price\": 45, \"qty\": 2}]}')",
+      "order_total('{\"items\": []}')",
+      "order_total('{\"items\": [{\"price\": 999, \"qty\": 1}, {\"price\": 1, \"qty\": 10}]}')"
+     ],
+     "must_use": [
+      "import:json"
+     ],
+     "hints": [
+      "先 json.loads(text) 取得字典。",
+      "data['items'] 是串列，每個元素是有 price 和 qty 的字典。",
+      "用 sum 配合生成式算總和，最後再乘折扣比例。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "年齡 >= {{age}} 的會員",
+     "mode": "stdout",
+     "params": {
+      "age": [
+       18,
+       20,
+       30,
+       40
+      ]
+     },
+     "prompt": "輸入一行 JSON 字串，內容是會員串列，如 [{\"name\": \"小明\", \"age\": 25}, ...]。請印出年齡 >= {{age}} 的會員姓名，以逗號 , 連接成一行（保持原順序、逗號後面沒有空白）。如果沒有任何人符合就印「無」。",
+     "starter": "import json\nmembers = json.loads(input())\n# 印出符合的姓名\n",
+     "solution": "import json\nmembers = json.loads(input())\nnames = [m['name'] for m in members if m['age'] >= {{age}}]\nprint(','.join(names) if names else '無')",
+     "cases": [
+      "[{\"name\": \"小明\", \"age\": 25}, {\"name\": \"小華\", \"age\": 31}, {\"name\": \"小美\", \"age\": 17}]",
+      "[]",
+      "[{\"name\": \"A\", \"age\": 40}]",
+      "[{\"name\": \"甲\", \"age\": 18}, {\"name\": \"乙\", \"age\": 20}, {\"name\": \"丙\", \"age\": 30}, {\"name\": \"丁\", \"age\": 45}]"
+     ],
+     "must_use": [
+      "import:json"
+     ],
+     "hints": [
+      "輸入的是 JSON 字串，要用 json.loads 轉成串列。",
+      "用串列生成式取出符合年齡的 name。",
+      "字串的 ','.join(串列) 可以用逗號連接；沒有人時串列是空的。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "輸出 JSON（ensure_ascii={{ea}}、indent={{ind}}）",
+     "mode": "func",
+     "func": "to_json",
+     "params": {
+      "ea": [
+       "True",
+       "False"
+      ],
+      "ind": [
+       "None",
+       "2"
+      ]
+     },
+     "prompt": "請定義函式 `to_json(d)`，使用 json.dumps 把字典 d 轉成 JSON 字串回傳，參數要求：ensure_ascii={{ea}}、indent={{ind}}、sort_keys=True。",
+     "starter": "def to_json(d):\n    return str(d)\n",
+     "solution": "import json\n\ndef to_json(d):\n    return json.dumps(d, ensure_ascii={{ea}}, indent={{ind}}, sort_keys=True)",
+     "cases": [
+      "to_json({'name': '小明', 'age': 20})",
+      "to_json({'b': 1, 'a': [1, 2]})",
+      "to_json({})",
+      "to_json({'店': {'city': '台北', 'open': True, 'note': None}})"
+     ],
+     "must_use": [
+      "import:json"
+     ],
+     "hints": [
+      "需要 import json。",
+      "dumps 可以直接接 ensure_ascii=、indent=、sort_keys= 三個參數。",
+      "把題目指定的值照抄到對應的參數。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "巢狀取值，找不到回傳 {{dflt}}",
+     "mode": "func",
+     "func": "deep_get",
+     "params": {
+      "dflt": [
+       "None",
+       "0",
+       "'無'",
+       "''"
+      ]
+     },
+     "prompt": "請定義函式 `deep_get(text, path)`。text 是 JSON 字串，path 是用點號連接的路徑，例如 'shop.orders.1.total'：遇到字典就當鍵取值，遇到串列就把片段當索引（整數）取值。路徑中任何一步找不到（鍵不存在、索引超出範圍）就回傳 {{dflt}}。",
+     "starter": "import json\n\ndef deep_get(text, path):\n    return None\n",
+     "solution": "import json\n\ndef deep_get(text, path):\n    cur = json.loads(text)\n    for key in path.split('.'):\n        if isinstance(cur, dict) and key in cur:\n            cur = cur[key]\n        elif isinstance(cur, list) and key.isdigit() and int(key) < len(cur):\n            cur = cur[int(key)]\n        else:\n            return {{dflt}}\n    return cur",
+     "cases": [
+      "deep_get('{\"a\": {\"b\": [10, 20]}}', 'a.b.1')",
+      "deep_get('{\"a\": {\"b\": [10, 20]}}', 'a.c')",
+      "deep_get('{\"a\": {\"b\": [10, 20]}}', 'a.b.5')",
+      "deep_get('{\"shop\": {\"name\": \"小柯\"}}', 'shop.name')"
+     ],
+     "must_use": [
+      "import:json"
+     ],
+     "hints": [
+      "path.split('.') 可以把路徑拆成一段一段。",
+      "用迴圈逐段往下走：每次判斷目前是 dict 還是 list。",
+      "取不到時直接 return 預設值；走完全部路徑就回傳目前的值。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C05",
+   "title": "CSV 資料處理",
+   "minutes": 30,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 22 章",
+   "goals": [
+    "會用 csv.reader / csv.DictReader 讀取 CSV 內容",
+    "會用 csv.writer 輸出 CSV，了解逗號與引號的處理",
+    "會把 CSV 欄位轉成數字做加總與報表"
+   ],
+   "explain": [
+    {
+     "h": "CSV 是什麼？",
+     "p": "CSV（逗號分隔值）是最簡單的表格格式：每行一筆資料，欄位用逗號隔開，第一行通常是欄位名稱。Excel、會計軟體、POS 系統幾乎都能匯出 CSV。為什麼不用 split(',')？因為欄位內容本身可能有逗號，`csv` 模組會正確處理引號。"
+    },
+    {
+     "h": "csv.reader：一列一個串列",
+     "p": "`csv.reader(來源)` 每次給你一列，是字串串列。來源可以是檔案物件，練習時我們用 `io.StringIO(文字)` 模擬檔案。讀進來的都是字串，要算數字記得轉型。",
+     "code": "import csv, io\ntext = '日期,品名,數量\\n12-01,茶,3\\n12-02,餅,5\\n'\nfor row in csv.reader(io.StringIO(text)):\n    print(row)"
+    },
+    {
+     "h": "csv.DictReader：用欄位名稱取值",
+     "p": "`csv.DictReader` 會把第一行當欄位名稱，後面每列變成字典，可以用 `row['品名']` 取值，比用編號好讀、也不怕欄位順序改變。",
+     "code": "import csv, io\ntext = 'name,qty,price\\n茶,3,30\\n餅,5,45\\n'\ntotal = 0\nfor row in csv.DictReader(io.StringIO(text)):\n    total += int(row['qty']) * int(row['price'])\nprint('總額', total)"
+    },
+    {
+     "h": "csv.writer：寫出 CSV",
+     "p": "`csv.writer(檔案)` 的 `writerow` 寫一列、`writerows` 寫多列。有逗號或引號的欄位會自動加上引號。預設換行是 \\r\\n，用 `lineterminator='\\n'` 可改成一般換行。",
+     "code": "import csv, io\nbuf = io.StringIO()\nw = csv.writer(buf, lineterminator='\\n')\nw.writerow(['name', 'qty'])\nw.writerows([['茶', 3], ['Lee, Amy', 5]])\nprint(buf.getvalue())"
+    },
+    {
+     "h": "報表加總的流程",
+     "p": "實務上的 CSV 報表流程：讀入 → 轉型（int/float）→ 依條件過濾 → 加總或分組 → 輸出。分組統計可以搭配上一課的 defaultdict。實際讀寫檔案要用 `open(路徑, newline='', encoding='utf-8')`；Excel 開啟中文 CSV 常需要 `utf-8-sig`。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "各商品銷售額",
+     "code": "import csv, io\nfrom collections import defaultdict\ntext = 'product,qty,price\\n蘋果,3,40\\n牛奶,2,60\\n蘋果,1,40\\n'\nsales = defaultdict(int)\nfor row in csv.DictReader(io.StringIO(text)):\n    sales[row['product']] += int(row['qty']) * int(row['price'])\nprint(dict(sales))"
+    },
+    {
+     "title": "寫出含逗號的欄位",
+     "code": "import csv, io\nbuf = io.StringIO()\nw = csv.writer(buf, lineterminator='\\n')\nw.writerow(['客戶', '金額'])\nw.writerow(['王, 小明', 1200])\nprint(buf.getvalue(), end='')",
+     "note": "含逗號的欄位自動被加上雙引號。"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "計算 {{p}} 的銷售額",
+     "mode": "stdout",
+     "params": {
+      "p": [
+       "蘋果",
+       "香蕉",
+       "牛奶",
+       "麵包"
+      ]
+     },
+     "prompt": "第一行輸入資料筆數 n，接著是 1 行欄位名稱「date,product,qty,price」，再來 n 行 CSV 資料（也就是共有 n+1 行 CSV）。請用 csv.DictReader（搭配 io.StringIO）找出 product 是「{{p}}」的所有列，把 qty × price 加總（兩者都是整數），印出：銷售額：加總\n（冒號是全形，後面沒有空白；沒有這個商品就印 銷售額：0）。\n\n範例（p=蘋果）：\n輸入：\n2\ndate,product,qty,price\n12-01,蘋果,3,40\n12-01,牛奶,2,60\n輸出：銷售額：120",
+     "sample_in": "3\ndate,product,qty,price\n12-01,蘋果,3,40\n12-01,牛奶,2,60\n12-02,蘋果,1,40",
+     "starter": "import csv\nimport io\nn = int(input())\nlines = [input() for _ in range(n + 1)]\ntotal = 0\nprint('銷售額：' + str(total))\n",
+     "solution": "import csv\nimport io\nn = int(input())\nlines = [input() for _ in range(n + 1)]\ntotal = 0\nfor row in csv.DictReader(io.StringIO('\\n'.join(lines))):\n    if row['product'] == '{{p}}':\n        total += int(row['qty']) * int(row['price'])\nprint('銷售額：' + str(total))",
+     "cases": [
+      "3\ndate,product,qty,price\n12-01,蘋果,3,40\n12-01,牛奶,2,60\n12-02,蘋果,1,40",
+      "1\ndate,product,qty,price\n12-03,香蕉,10,15",
+      "4\ndate,product,qty,price\n12-01,麵包,2,35\n12-02,香蕉,4,15\n12-02,牛奶,1,60\n12-03,麵包,5,35",
+      "2\ndate,product,qty,price\n12-05,蘋果,2,50\n12-05,香蕉,3,20"
+     ],
+     "must_use": [
+      "import:csv"
+     ],
+     "hints": [
+      "先讀 n，再用串列生成式讀 n+1 行（含欄位名稱那一行）。",
+      "把這些行用 '\\n'.join(...) 接起來，再丟給 io.StringIO 和 csv.DictReader。",
+      "CSV 讀進來都是字串，算 qty × price 前要用 int() 轉型。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "加總類別 {{cat}} 的 {{col}} 欄",
+     "mode": "func",
+     "func": "sum_col",
+     "params": {
+      "col": [
+       "qty",
+       "price",
+       "stock"
+      ],
+      "cat": [
+       "A",
+       "B"
+      ]
+     },
+     "prompt": "請定義函式 `sum_col(text)`。text 是 CSV 文字，欄位名稱為 type,qty,price,stock（欄位值都是整數，type 是類別代號）。請用 csv.DictReader 讀取，把 type 是「{{cat}}」的所有列的「{{col}}」欄位加總後回傳整數。沒有符合的列回傳 0。",
+     "starter": "def sum_col(text):\n    return 0\n",
+     "solution": "import csv\nimport io\n\ndef sum_col(text):\n    total = 0\n    for row in csv.DictReader(io.StringIO(text)):\n        if row['type'] == '{{cat}}':\n            total += int(row['{{col}}'])\n    return total",
+     "cases": [
+      "sum_col('type,qty,price,stock\\nA,3,50,10\\nB,2,80,5\\nA,4,20,7\\n')",
+      "sum_col('type,qty,price,stock\\nA,1,1,1\\nB,2,2,2\\n')",
+      "sum_col('type,qty,price,stock\\n')",
+      "sum_col('type,qty,price,stock\\nB,10,100,9\\nB,5,60,8\\nA,7,7,7\\n')"
+     ],
+     "must_use": [
+      "import:csv"
+     ],
+     "hints": [
+      "io.StringIO(text) 可以把字串當成檔案。",
+      "DictReader 每列是字典，用 row['type'] 判斷類別。",
+      "取值後要 int() 轉成整數再累加。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "輸出表頭 {{h1}},{{h2}} 的 CSV",
+     "mode": "func",
+     "func": "make_csv",
+     "params": {
+      "h1": [
+       "name",
+       "item"
+      ],
+      "h2": [
+       "qty",
+       "price"
+      ]
+     },
+     "prompt": "請定義函式 `make_csv(rows)`。rows 是「列」的串列（每列是兩個欄位的串列）。請用 csv.writer 搭配 io.StringIO，先寫表頭列 [{{h1}}, {{h2}}]（兩個都是字串），再寫入所有資料列，換行符號使用 '\\n'（設定 lineterminator='\\n'），最後回傳整個 CSV 字串。",
+     "starter": "def make_csv(rows):\n    return ''\n",
+     "solution": "import csv\nimport io\n\ndef make_csv(rows):\n    buf = io.StringIO()\n    w = csv.writer(buf, lineterminator='\\n')\n    w.writerow(['{{h1}}', '{{h2}}'])\n    w.writerows(rows)\n    return buf.getvalue()",
+     "cases": [
+      "make_csv([['蘋果', 30], ['香蕉', 25]])",
+      "make_csv([])",
+      "make_csv([['Lee, Amy', 100]])",
+      "make_csv([['說\"嗨\"', 5]])"
+     ],
+     "must_use": [
+      "import:csv"
+     ],
+     "hints": [
+      "buf = io.StringIO() 當作寫入的目的地。",
+      "csv.writer(buf, lineterminator='\\n') 建立寫入器。",
+      "writerow 寫表頭、writerows 寫資料；最後用 buf.getvalue() 取得字串。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C06",
+   "title": "搜尋與排序演算法",
+   "minutes": 35,
+   "source": "Python-100-Days Day 16-20 資料結構與算法",
+   "goals": [
+    "會寫線性搜尋與二分搜尋",
+    "會寫氣泡排序、選擇排序，理解它們的運作過程",
+    "用 O(n)、O(log n)、O(n²) 比較演算法的快慢"
+   ],
+   "explain": [
+    {
+     "h": "為什麼要學演算法？",
+     "p": "Python 內建的 `sorted`、`in` 已經很好用，但學演算法能訓練你「拆解步驟」的能力，也能理解資料量變大時為什麼有的程式會突然變很慢。面試與檢定也常考。"
+    },
+    {
+     "h": "線性搜尋：一個一個找",
+     "p": "從頭到尾逐一比對，找到就回傳位置，找不到回傳 -1。資料不需要排序，最壞情況要比對 n 次，時間複雜度是 O(n)。",
+     "code": "def linear_search(items, target):\n    for i, x in enumerate(items):\n        if x == target:\n            return i\n    return -1\n\nprint(linear_search(['茶', '咖啡', '果汁'], '咖啡'))   # 1"
+    },
+    {
+     "h": "二分搜尋：每次砍掉一半",
+     "p": "資料「已排序」時，先看中間：比目標大就往左半找，比目標小就往右半找，每次剩一半。100 萬筆資料最多只要比對約 20 次，時間複雜度 O(log n)。",
+     "code": "def binary_search(arr, target):\n    lo, hi = 0, len(arr) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if arr[mid] == target:\n            return mid\n        if arr[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n\nprint(binary_search([2, 4, 6, 8, 10], 8))   # 3"
+    },
+    {
+     "h": "氣泡排序與選擇排序",
+     "p": "氣泡排序：相鄰兩個比大小，順序錯了就交換，一輪下來最大的會「浮」到最後。選擇排序：每一輪從剩下的資料中選出最小的，換到前面。兩者都是 O(n²)，資料多時很慢，但邏輯簡單，適合學習。",
+     "code": "def bubble_sort(nums):\n    a = list(nums)\n    for i in range(len(a) - 1):\n        for j in range(len(a) - 1 - i):\n            if a[j] > a[j + 1]:\n                a[j], a[j + 1] = a[j + 1], a[j]\n    return a\n\nprint(bubble_sort([5, 1, 4, 2, 8]))"
+    },
+    {
+     "h": "時間複雜度怎麼看",
+     "p": "大 O 表示「資料變成 n 筆時，步驟數大約的成長趨勢」。迴圈一層通常是 O(n)，兩層巢狀是 O(n²)，每次折半是 O(log n)。實務上 Python 內建排序（Timsort）是 O(n log n)，比自己寫的氣泡排序快得多，正式專案請用內建的。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "二分搜尋過程",
+     "code": "arr = [3, 8, 15, 22, 40, 57, 80]\ntarget = 40\nlo, hi = 0, len(arr) - 1\nwhile lo <= hi:\n    mid = (lo + hi) // 2\n    print('範圍', lo, hi, '看', arr[mid])\n    if arr[mid] == target:\n        print('找到，位置', mid)\n        break\n    if arr[mid] < target:\n        lo = mid + 1\n    else:\n        hi = mid - 1"
+    },
+    {
+     "title": "氣泡排序每一輪",
+     "code": "a = [5, 1, 4, 2, 8]\nfor i in range(len(a) - 1):\n    for j in range(len(a) - 1 - i):\n        if a[j] > a[j + 1]:\n            a[j], a[j + 1] = a[j + 1], a[j]\n    print('第', i + 1, '輪：', a)"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "二分搜尋 {{t}}",
+     "mode": "func",
+     "func": "binary_search",
+     "params": {
+      "t": [
+       4,
+       10,
+       7,
+       13
+      ]
+     },
+     "prompt": "請定義函式 `binary_search(arr, target)`：arr 是「由小到大排序、沒有重複」的整數串列。請用 while 迴圈寫二分搜尋，找到就回傳索引，找不到回傳 -1。（本題測試的目標值為 {{t}}）",
+     "starter": "def binary_search(arr, target):\n    return -1\n",
+     "solution": "def binary_search(arr, target):\n    lo, hi = 0, len(arr) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if arr[mid] == target:\n            return mid\n        if arr[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1",
+     "cases": [
+      "binary_search([2, 4, 6, 8, 10, 12], {{t}})",
+      "binary_search([], {{t}})",
+      "binary_search([{{t}}], {{t}})",
+      "binary_search(list(range(0, 30, 2)), {{t}})",
+      "binary_search([1, 7, 13, 20], {{t}})"
+     ],
+     "must_use": [
+      "While"
+     ],
+     "hints": [
+      "用 lo、hi 兩個變數表示目前的搜尋範圍，一開始是整個串列。",
+      "中間位置 mid = (lo + hi) // 2；比較 arr[mid] 和 target。",
+      "目標比較大就把 lo 移到 mid + 1，否則把 hi 移到 mid - 1；while lo <= hi。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "氣泡排序跑 {{k}} 輪（交換條件 {{sw}}）",
+     "mode": "func",
+     "func": "bubble_k",
+     "params": {
+      "k": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "sw": [
+       ">",
+       "<"
+      ]
+     },
+     "prompt": "請定義函式 `bubble_k(nums, k)`：複製 nums（不要改到原串列），做 k 輪氣泡排序。每一輪都從 j = 0 比到 j = 長度-2，若 a[j] {{sw}} a[j+1] 就交換，最後回傳目前的串列。本題測試的 k 為 {{k}}。（k 大於需要的輪數也沒關係，照做即可）",
+     "starter": "def bubble_k(nums, k):\n    return list(nums)\n",
+     "solution": "def bubble_k(nums, k):\n    a = list(nums)\n    for _ in range(k):\n        for j in range(len(a) - 1):\n            if a[j] {{sw}} a[j + 1]:\n                a[j], a[j + 1] = a[j + 1], a[j]\n    return a",
+     "cases": [
+      "bubble_k([5, 1, 4, 2, 8], {{k}})",
+      "bubble_k([1, 2, 3], {{k}})",
+      "bubble_k([3, 2, 1], {{k}})",
+      "bubble_k([], {{k}})",
+      "bubble_k([9], {{k}})",
+      "bubble_k([6, 3, 9, 1, 7, 2], {{k}})"
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "外層迴圈重複 k 輪，內層 j 從 0 到 len-2。",
+      "先 a = list(nums) 複製一份。",
+      "交換兩個元素可以寫成 a[j], a[j+1] = a[j+1], a[j]。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "選擇排序的前 {{k}} 輪",
+     "mode": "stdout",
+     "params": {
+      "k": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "prompt": "輸入一行以空白分開的整數。請用選擇排序（由小到大）：第 i 輪從位置 i 到最後找出最小值，與位置 i 的元素交換，交換後印出整個串列（用 print(串列)）。最多印出 {{k}} 輪，但最多只做「長度 - 1」輪。\n\n範例（k=2）：\n輸入：7 3 9 1 5\n輸出：\n[1, 3, 9, 7, 5]\n[1, 3, 9, 7, 5]",
+     "sample_in": "7 3 9 1 5",
+     "starter": "arr = list(map(int, input().split()))\n# 做選擇排序\n",
+     "solution": "arr = list(map(int, input().split()))\nfor i in range(min({{k}}, len(arr) - 1)):\n    m = i\n    for j in range(i + 1, len(arr)):\n        if arr[j] < arr[m]:\n            m = j\n    arr[i], arr[m] = arr[m], arr[i]\n    print(arr)",
+     "cases": [
+      "7 3 9 1 5",
+      "1 2 3",
+      "4 4 1",
+      "9 8 7 6 5 4"
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "外層迴圈的輪數是 min(k, 長度-1)。",
+      "每輪先假設最小值在位置 i，再往後掃描找更小的位置。",
+      "掃描完成後才交換 arr[i] 和 arr[最小位置]，然後 print(arr)。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "線性搜尋找出所有 {{x}} 的位置",
+     "mode": "func",
+     "func": "linear_all",
+     "params": {
+      "x": [
+       "a",
+       "b",
+       "c",
+       "d"
+      ]
+     },
+     "prompt": "請定義函式 `linear_all(items, x)`：用 for 迴圈和 enumerate，回傳 items 中所有等於 x 的位置（索引）組成的串列，找不到回傳空串列 []。本題測試的 x 為 '{{x}}'。",
+     "starter": "def linear_all(items, x):\n    return []\n",
+     "solution": "def linear_all(items, x):\n    result = []\n    for i, v in enumerate(items):\n        if v == x:\n            result.append(i)\n    return result",
+     "cases": [
+      "linear_all(['a', 'b', 'a', 'c', 'b', 'a'], '{{x}}')",
+      "linear_all(list('banana'), '{{x}}')",
+      "linear_all(['d', 'x', 'd'], '{{x}}')",
+      "linear_all([], '{{x}}')"
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "enumerate(items) 可以同時得到索引和值。",
+      "準備一個空串列收集結果。",
+      "每次相等就 append 目前的索引。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C07",
+   "title": "動態規劃入門",
+   "minutes": 40,
+   "source": "Python-100-Days Day 16-20 資料結構與算法",
+   "goals": [
+    "理解「把大問題拆成小問題、並記住答案」的動態規劃概念",
+    "會用 dp 串列寫出爬樓梯、找零錢、最長遞增子序列",
+    "會寫小型 0/1 背包問題"
+   ],
+   "explain": [
+    {
+     "h": "動態規劃是什麼？",
+     "p": "動態規劃（Dynamic Programming，DP）的想法很單純：一個大問題可以拆成重複出現的小問題，那就把每個小問題的答案記下來，不要重算。做法通常是：1. 定義 dp[i] 的意思；2. 找出 dp[i] 和前面答案的關係（狀態轉移）；3. 決定起點（初始值）；4. 由小到大依序算。"
+    },
+    {
+     "h": "爬樓梯：最基本的 DP",
+     "p": "每次可以走 1 階或 2 階，爬到第 n 階有幾種走法？到第 i 階的最後一步，不是從 i-1 階來、就是從 i-2 階來，所以 `ways[i] = ways[i-1] + ways[i-2]`。",
+     "code": "def climb(n):\n    ways = [0] * (n + 1)\n    ways[0] = 1\n    for i in range(1, n + 1):\n        ways[i] = ways[i - 1] + (ways[i - 2] if i >= 2 else 0)\n    return ways[n]\n\nprint([climb(i) for i in range(1, 8)])"
+    },
+    {
+     "h": "找零錢：最少硬幣數",
+     "p": "給一組硬幣面額，湊出金額 amount 最少要幾枚？令 dp[a] 為湊出 a 元的最少枚數，dp[0]=0，其他一開始設為無限大，對每個硬幣 c：`dp[a] = min(dp[a], dp[a-c] + 1)`。最後若仍是無限大就代表湊不出來。",
+     "code": "def min_coins(coins, amount):\n    INF = float('inf')\n    dp = [0] + [INF] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a and dp[a - c] + 1 < dp[a]:\n                dp[a] = dp[a - c] + 1\n    return dp[amount] if dp[amount] != INF else -1\n\nprint(min_coins([1, 3, 4], 6))   # 2（3+3）"
+    },
+    {
+     "h": "最長遞增子序列 LIS",
+     "p": "從數列中挑出一些數字（維持原順序），讓它們一路變大，最長可以挑幾個？令 dp[i] 為「以第 i 個數結尾」的最長長度，對所有 j < i，若 a[j] < a[i] 就能接在後面：`dp[i] = max(dp[i], dp[j] + 1)`。答案是 dp 的最大值。",
+     "code": "def lis(a):\n    dp = [1] * len(a)\n    for i in range(len(a)):\n        for j in range(i):\n            if a[j] < a[i]:\n                dp[i] = max(dp[i], dp[j] + 1)\n    return max(dp) if a else 0\n\nprint(lis([10, 9, 2, 5, 3, 7, 101, 18]))   # 4"
+    },
+    {
+     "h": "0/1 背包問題",
+     "p": "每個物品有重量和價值，只能選一次，背包容量固定，怎麼裝價值最高？令 dp[c] 為容量 c 的最高價值。對每個物品，容量要「由大到小」更新，避免同一個物品被重複使用：`dp[c] = max(dp[c], dp[c-w] + v)`。像庫存裝箱、預算挑選專案都是這類問題。",
+     "code": "def knapsack(weights, values, cap):\n    dp = [0] * (cap + 1)\n    for w, v in zip(weights, values):\n        for c in range(cap, w - 1, -1):\n            dp[c] = max(dp[c], dp[c - w] + v)\n    return dp[cap]\n\nprint(knapsack([1, 3, 4, 5], [1, 4, 5, 7], 7))   # 9"
+    }
+   ],
+   "demo": [
+    {
+     "title": "爬樓梯前幾項",
+     "code": "n = 10\nways = [0] * (n + 1)\nways[0] = 1\nways[1] = 1\nfor i in range(2, n + 1):\n    ways[i] = ways[i - 1] + ways[i - 2]\nprint(ways)"
+    },
+    {
+     "title": "找零錢：看 dp 表",
+     "code": "coins = [1, 5, 10]\namount = 12\nINF = 999\ndp = [0] + [INF] * amount\nfor a in range(1, amount + 1):\n    for c in coins:\n        if c <= a:\n            dp[a] = min(dp[a], dp[a - c] + 1)\nprint(dp)\nprint('最少硬幣數：', dp[amount])"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "爬樓梯（每次最多 {{m}} 階）",
+     "mode": "func",
+     "func": "climb",
+     "params": {
+      "m": [
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "prompt": "請定義函式 `climb(n)`：每次可以爬 1 到 {{m}} 階，爬到第 n 階共有幾種不同的走法？規定 climb(0) = 1（站在原地算一種）。請用 dp 串列由小到大計算。",
+     "starter": "def climb(n):\n    return 0\n",
+     "solution": "def climb(n):\n    ways = [0] * (n + 1)\n    ways[0] = 1\n    for i in range(1, n + 1):\n        for s in range(1, {{m}} + 1):\n            if i - s >= 0:\n                ways[i] += ways[i - s]\n    return ways[n]",
+     "cases": [
+      "climb(0)",
+      "climb(1)",
+      "climb(4)",
+      "climb(10)",
+      "climb(20)"
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "ways[i] 代表爬到第 i 階的走法數，ways[0] = 1。",
+      "最後一步可以走 1 到 m 階，所以 ways[i] 要加上 ways[i - 步數]。",
+      "注意 i - 步數 不能是負數。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "找零錢：硬幣 {{coins}}",
+     "mode": "func",
+     "func": "min_coins",
+     "params": {
+      "coins": [
+       "[1, 5, 10]",
+       "[1, 3, 4]",
+       "[2, 5]",
+       "[1, 5, 10, 50]"
+      ]
+     },
+     "prompt": "請定義函式 `min_coins(amount)`：可用的硬幣面額為 {{coins}}（每種數量不限），回傳湊出金額 amount 所需的「最少硬幣數」，湊不出來回傳 -1。amount 為 0 時回傳 0。",
+     "starter": "def min_coins(amount):\n    return -1\n",
+     "solution": "def min_coins(amount):\n    coins = {{coins}}\n    INF = float('inf')\n    dp = [0] + [INF] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a and dp[a - c] + 1 < dp[a]:\n                dp[a] = dp[a - c] + 1\n    return dp[amount] if dp[amount] != INF else -1",
+     "cases": [
+      "min_coins(0)",
+      "min_coins(6)",
+      "min_coins(11)",
+      "min_coins(3)",
+      "min_coins(30)"
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "dp[a] 表示湊出 a 元的最少硬幣數，dp[0] = 0，其他先設無限大（float('inf')）。",
+      "對每個 a、每種硬幣 c（c <= a）：dp[a] = min(dp[a], dp[a-c] + 1)。",
+      "最後如果 dp[amount] 還是無限大，代表湊不出來，要回傳 -1。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "最長子序列（序列 {{seq}}，相鄰需 前 {{op}} 後）",
+     "mode": "func",
+     "func": "lis_length",
+     "params": {
+      "seq": [
+       "nums",
+       "nums[::-1]"
+      ],
+      "op": [
+       "<",
+       "<="
+      ]
+     },
+     "prompt": "請定義函式 `lis_length(nums)`：令 a = {{seq}}，在 a 中找「最長的子序列」（元素維持原本先後順序，不必相鄰），使得子序列中每個相鄰的兩個元素都符合「前一個 {{op}} 後一個」，回傳最長長度。空串列回傳 0。",
+     "starter": "def lis_length(nums):\n    return 0\n",
+     "solution": "def lis_length(nums):\n    a = {{seq}}\n    if not a:\n        return 0\n    dp = [1] * len(a)\n    for i in range(len(a)):\n        for j in range(i):\n            if a[j] {{op}} a[i]:\n                dp[i] = max(dp[i], dp[j] + 1)\n    return max(dp)",
+     "cases": [
+      "lis_length([10, 9, 2, 5, 3, 7, 101, 18])",
+      "lis_length([3, 3, 3])",
+      "lis_length([])",
+      "lis_length([1, 2, 3, 4])",
+      "lis_length([5, 4, 3, 2, 1])"
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "先照題意設定 a，若 a 是空的直接回傳 0。",
+      "dp[i] 是「以 a[i] 結尾」的最長長度，起始都是 1。",
+      "對每個 j < i，若 a[j] 與 a[i] 符合題目的比較，就能更新 dp[i] = max(dp[i], dp[j] + 1)。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "背包問題（容量 {{cap}}）",
+     "mode": "func",
+     "func": "max_value",
+     "params": {
+      "cap": [
+       7,
+       8,
+       9,
+       10
+      ]
+     },
+     "prompt": "請定義函式 `max_value(weights, values, cap)`：第 i 個物品的重量是 weights[i]、價值是 values[i]，每個物品最多選一次，背包容量為 cap，回傳可以裝入的最大總價值。本題測試的 cap 為 {{cap}}。",
+     "starter": "def max_value(weights, values, cap):\n    return 0\n",
+     "solution": "def max_value(weights, values, cap):\n    dp = [0] * (cap + 1)\n    for w, v in zip(weights, values):\n        for c in range(cap, w - 1, -1):\n            dp[c] = max(dp[c], dp[c - w] + v)\n    return dp[cap]",
+     "cases": [
+      "max_value([1, 3, 4, 5], [1, 4, 5, 7], {{cap}})",
+      "max_value([2], [10], {{cap}})",
+      "max_value([], [], {{cap}})",
+      "max_value([5, 4, 6, 3], [10, 40, 30, 50], {{cap}})"
+     ],
+     "must_use": [
+      "For"
+     ],
+     "hints": [
+      "dp[c] 代表容量為 c 時的最高價值，一開始全部是 0。",
+      "對每個物品，容量 c 從 cap 往下遞減到該物品的重量。",
+      "每次比較「不放」dp[c] 和「放入」dp[c - w] + v，取較大者。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C08",
+   "title": "迭代器與產生器",
+   "minutes": 30,
+   "source": "Python-100-Days Day 16-20 Python 語言進階",
+   "goals": [
+    "理解可迭代物件、迭代器，會用 iter() 與 next()",
+    "會用 yield 寫產生器函式",
+    "會用產生器運算式節省記憶體，並處理無限序列"
+   ],
+   "explain": [
+    {
+     "h": "可迭代物件與迭代器",
+     "p": "能放在 `for` 後面的東西（串列、字串、字典、檔案…）叫可迭代物件。`iter(物件)` 會得到一個迭代器，每次呼叫 `next(迭代器)` 就給下一個值，給完了就丟出 `StopIteration`。for 迴圈其實就是自動幫你做這些事。",
+     "code": "it = iter(['a', 'b', 'c'])\nprint(next(it))\nprint(next(it))\nprint(next(it))\n# 再 next(it) 會出現 StopIteration\nprint(next(iter([]), '沒有了'))   # 第二個參數是預設值"
+    },
+    {
+     "h": "yield：寫產生器函式",
+     "p": "函式裡只要出現 `yield`，呼叫它就不會直接執行，而是得到一個產生器（generator）。每次 next 時才執行到下一個 yield，把值交出來並「暫停」，下次從暫停處繼續。比先算出整個串列更省記憶體。",
+     "code": "def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nfor x in countdown(3):\n    print(x)\nprint(list(countdown(5)))"
+    },
+    {
+     "h": "產生器運算式",
+     "p": "把串列生成式的中括號換成小括號，就是產生器運算式，不會一次建立整個串列，而是用到才算。對大量資料做加總特別好用：`sum(x * x for x in range(1000000))`。",
+     "code": "g = (x * x for x in range(5))\nprint(next(g), next(g))\nprint(sum(g))   # 剩下的 4 + 9 + 16\nprint(sum(p * q for p, q in [(30, 2), (45, 1)]))"
+    },
+    {
+     "h": "無限序列與 islice",
+     "p": "產生器可以是「永遠不會結束」的，例如費氏數列。因為它是用到才產生，所以不會當機。要取前 n 個用 `itertools.islice(產生器, n)`，或自己用 for 加計數。注意不能對無限產生器直接 `list()`。",
+     "code": "from itertools import islice\n\ndef naturals():\n    n = 1\n    while True:\n        yield n\n        n += 1\n\nprint(list(islice(naturals(), 5)))"
+    },
+    {
+     "h": "產生器只能用一次",
+     "p": "產生器走完就沒了，不能回頭。要再用一次要重新呼叫函式建立新的。處理大檔案逐行讀取、分批處理訂單，都很適合用產生器。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "費氏數列產生器",
+     "code": "from itertools import islice\n\ndef fib():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\nprint(list(islice(fib(), 10)))"
+    },
+    {
+     "title": "逐筆處理訂單",
+     "code": "def big_orders(orders, limit):\n    for oid, amt in orders:\n        if amt >= limit:\n            yield oid\n\norders = [('A1', 500), ('A2', 80), ('A3', 1200)]\nfor oid in big_orders(orders, 100):\n    print('大單：', oid)"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "{{step}} 的前幾個倍數產生器",
+     "mode": "func",
+     "func": "multiples",
+     "params": {
+      "step": [
+       3,
+       5,
+       7,
+       10
+      ]
+     },
+     "prompt": "請用 yield 定義產生器函式 `multiples(k, count)`：依序產生 k 的 1 倍、2 倍、…，共 count 個。（本題測試的 k 為 {{step}}）\n呼叫例：list(multiples(3, 4)) 得到 [3, 6, 9, 12]。",
+     "starter": "def multiples(k, count):\n    return []\n",
+     "solution": "def multiples(k, count):\n    n = 1\n    while n <= count:\n        yield k * n\n        n += 1",
+     "cases": [
+      "list(multiples({{step}}, 5))",
+      "list(multiples({{step}}, 1))",
+      "list(multiples({{step}}, 0))",
+      "list(multiples({{step}}, 8))"
+     ],
+     "must_use": [
+      "Yield"
+     ],
+     "hints": [
+      "函式裡要出現 yield，而不是 return 串列。",
+      "用 while 或 for 迴圈重複 count 次。",
+      "每次 yield k 乘以目前的倍數。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "廣義費氏數列（起始 {{a}}, {{b}}）",
+     "mode": "stdout",
+     "params": {
+      "a": [
+       0,
+       1,
+       2
+      ],
+      "b": [
+       1,
+       3
+      ]
+     },
+     "prompt": "數列的前兩項是 {{a}} 和 {{b}}，之後每一項都是前兩項的和。輸入一個整數 n，請先用 yield 寫一個「無限」的產生器，再用 next() 取前 n 項，用空白連接印出在同一行。\n\n範例（a=0、b=1）：輸入 6，輸出：0 1 1 2 3 5",
+     "sample_in": "6",
+     "starter": "n = int(input())\n# 寫一個產生器，並印出前 n 項\n",
+     "solution": "def seq():\n    a, b = {{a}}, {{b}}\n    while True:\n        yield a\n        a, b = b, a + b\n\ng = seq()\nn = int(input())\nprint(' '.join(str(next(g)) for _ in range(n)))",
+     "cases": [
+      "1",
+      "2",
+      "6",
+      "10"
+     ],
+     "must_use": [
+      "Yield"
+     ],
+     "hints": [
+      "無限產生器：while True 裡面 yield。",
+      "用兩個變數 a, b 保存前兩項，yield a 之後同時更新成 b 和 a + b。",
+      "g = seq() 之後，呼叫 n 次 next(g) 取前 n 項。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "產生器運算式加總（> {{th}} 的 {{m}} 倍）",
+     "mode": "func",
+     "func": "total_over",
+     "params": {
+      "m": [
+       1,
+       2,
+       3
+      ],
+      "th": [
+       0,
+       10,
+       50
+      ]
+     },
+     "prompt": "請定義函式 `total_over(nums)`：用「產生器運算式」（小括號、不要建立串列）把 nums 中「大於 {{th}}」的數字乘以 {{m}} 後加總，回傳總和。",
+     "starter": "def total_over(nums):\n    return 0\n",
+     "solution": "def total_over(nums):\n    return sum(x * {{m}} for x in nums if x > {{th}})",
+     "cases": [
+      "total_over([5, 20, 60, 100])",
+      "total_over([])",
+      "total_over([1, 2, 3])",
+      "total_over([51, 11, 1, 300, 0])"
+     ],
+     "must_use": [
+      "GeneratorExp"
+     ],
+     "hints": [
+      "sum(...) 裡面直接寫產生器運算式就不需要多一層括號。",
+      "格式：sum(運算式 for x in nums if 條件)。",
+      "運算式是 x 乘以倍率。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "讀到 END 為止再算 {{agg}}",
+     "mode": "stdout",
+     "params": {
+      "agg": [
+       "sum",
+       "max",
+       "min",
+       "len"
+      ]
+     },
+     "prompt": "每行輸入一個整數，遇到單獨一行「END」就停止。請用兩個參數的 iter()（iter(input, 'END')）讀取所有整數，最後印出 {{agg}}(所有整數的串列) 的結果。\n\n範例（agg=sum）：\n輸入：\n3\n5\n8\nEND\n輸出：16",
+     "sample_in": "3\n5\n8\nEND",
+     "starter": "nums = []\nprint(0)\n",
+     "solution": "nums = [int(x) for x in iter(input, 'END')]\nprint({{agg}}(nums))",
+     "cases": [
+      "3\n5\n8\nEND",
+      "10\nEND",
+      "-2\n7\n7\nEND",
+      "4\n9\n1\n6\n2\nEND"
+     ],
+     "hints": [
+      "iter(input, 'END') 會一直呼叫 input()，直到讀到 'END' 就停止。",
+      "用生成式把每一行轉成整數：[int(x) for x in iter(...)]。",
+      "最後把串列交給題目指定的內建函式。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C09",
+   "title": "裝飾器 decorator",
+   "minutes": 40,
+   "source": "Python-100-Days Day 16-20 Python 語言進階",
+   "goals": [
+    "理解函式是一等公民，可以當參數傳遞與回傳",
+    "會寫閉包與 @decorator 語法",
+    "會用 functools.lru_cache 做快取，並寫記錄、計數類的裝飾器"
+   ],
+   "explain": [
+    {
+     "h": "函式是一等公民",
+     "p": "在 Python 裡函式也是一種「值」：可以放進變數、當參數傳給另一個函式、也可以當作回傳值。這是裝飾器的基礎。",
+     "code": "def hello(name):\n    return '哈囉，' + name\n\ngreet = hello           # 沒有括號：只是取得函式本身\nprint(greet('小明'))\n\ndef run(fn, arg):\n    return fn(arg)\nprint(run(hello, '小華'))"
+    },
+    {
+     "h": "閉包：函式記得外面的變數",
+     "p": "在函式裡面定義另一個函式，內層函式可以使用外層的變數，即使外層已經結束，內層仍然記得，這叫閉包（closure）。",
+     "code": "def make_adder(n):\n    def add(x):\n        return x + n\n    return add\n\nadd5 = make_adder(5)\nprint(add5(10))   # 15"
+    },
+    {
+     "h": "第一個裝飾器",
+     "p": "裝飾器就是「接收函式、回傳新函式」的函式。內層 wrapper 通常用 `*args, **kwargs` 接收任何參數，在呼叫原函式前後加料。`@裝飾器` 寫在 def 上方，等於 `函式 = 裝飾器(函式)`。",
+     "code": "def shout(fn):\n    def wrapper(*args, **kwargs):\n        result = fn(*args, **kwargs)\n        return result.upper()\n    return wrapper\n\n@shout\ndef hello(name):\n    return 'hi, ' + name\n\nprint(hello('amy'))   # HI, AMY"
+    },
+    {
+     "h": "實用：記錄與計數",
+     "p": "常見用途有：記錄函式被呼叫的過程（log）、檢查權限、計算呼叫次數、重試。下例記錄參數與結果。小技巧：用 `functools.wraps(fn)` 可以保留原函式的名稱與說明。",
+     "code": "from functools import wraps\n\ndef log(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        print('呼叫', fn.__name__, args)\n        r = fn(*args, **kwargs)\n        print('結果', r)\n        return r\n    return wrapper\n\n@log\ndef add(a, b):\n    return a + b\n\nadd(2, 3)"
+    },
+    {
+     "h": "lru_cache：內建的快取",
+     "p": "`functools.lru_cache` 會把函式「參數 → 結果」記下來，同樣的參數再呼叫就直接回傳。遞迴的費氏數列從指數時間變成線性時間，只要加一行 `@lru_cache(maxsize=None)`。計時的裝飾器通常用 time 模組，但時間每次都不同，所以本課題目不考。",
+     "code": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\nprint(fib(80))\nprint(fib.cache_info().hits > 0)"
+    }
+   ],
+   "demo": [
+    {
+     "title": "含稅價格裝飾器",
+     "code": "def with_tax(fn):\n    def wrapper(*args, **kwargs):\n        return round(fn(*args, **kwargs) * 1.05, 2)\n    return wrapper\n\n@with_tax\ndef price(unit, qty=1):\n    return unit * qty\n\nprint(price(100))\nprint(price(30, qty=3))"
+    },
+    {
+     "title": "計算呼叫次數",
+     "code": "def counted(fn):\n    def wrapper(*args, **kwargs):\n        wrapper.calls += 1\n        return fn(*args, **kwargs)\n    wrapper.calls = 0\n    return wrapper\n\n@counted\ndef ping():\n    return 'pong'\n\nping(); ping(); ping()\nprint('呼叫了', ping.calls, '次')",
+     "note": "函式也是物件，可以替它加上屬性 calls。"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "含 {{rate}}% 稅的價格裝飾器",
+     "mode": "func",
+     "func": "price",
+     "params": {
+      "rate": [
+       5,
+       10,
+       20,
+       8
+      ]
+     },
+     "prompt": "請完成裝飾器 `add_tax`：它包裝的函式回傳價格後，要乘上 (100 + {{rate}}) / 100，並用 round(結果, 2) 四捨五入到小數 2 位。再用 @add_tax 裝飾下面的 price 函式，並保留 price 的寫法（參數不變）。wrapper 請用 *args, **kwargs 接收參數。",
+     "starter": "def add_tax(fn):\n    return fn\n\ndef price(unit, qty=1):\n    return unit * qty\n",
+     "solution": "def add_tax(fn):\n    def wrapper(*args, **kwargs):\n        return round(fn(*args, **kwargs) * (100 + {{rate}}) / 100, 2)\n    return wrapper\n\n@add_tax\ndef price(unit, qty=1):\n    return unit * qty",
+     "cases": [
+      "price(100)",
+      "price(250, 2)",
+      "price(30, qty=3)",
+      "price(0)"
+     ],
+     "must_use": [
+      "FunctionDef"
+     ],
+     "hints": [
+      "裝飾器是接收函式、回傳新函式的函式。",
+      "內層 wrapper(*args, **kwargs) 先呼叫 fn(*args, **kwargs) 拿到原價。",
+      "wrapper 回傳加稅後的結果；別忘了 add_tax 要 return wrapper，並在 price 上方加 @add_tax。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "記錄 {{name}}() 的呼叫",
+     "mode": "stdout",
+     "params": {
+      "name": [
+       "add",
+       "total"
+      ],
+      "op": [
+       "+",
+       "*"
+      ]
+     },
+     "prompt": "請寫一個裝飾器 `log_call`，被它裝飾的函式呼叫時要先印出一行：呼叫 函式名稱(參數1, 參數2)，執行完再印出一行：結果：回傳值。函式名稱請用 fn.__name__ 取得（不要寫死）。\n接著用它裝飾函式 {{name}}(a, b)，它回傳 a {{op}} b。\n程式讀入一行兩個整數 a b，呼叫 {{name}}(a, b)（呼叫時不要自己 print）。\n\n範例（name=add、op=+）：\n輸入：3 4\n輸出：\n呼叫 add(3, 4)\n結果：7",
+     "sample_in": "3 4",
+     "starter": "def {{name}}(a, b):\n    return a {{op}} b\n\na, b = map(int, input().split())\n{{name}}(a, b)\n",
+     "solution": "def log_call(fn):\n    def wrapper(*args):\n        print('呼叫 ' + fn.__name__ + '(' + ', '.join(str(x) for x in args) + ')')\n        r = fn(*args)\n        print('結果：' + str(r))\n        return r\n    return wrapper\n\n@log_call\ndef {{name}}(a, b):\n    return a {{op}} b\n\na, b = map(int, input().split())\n{{name}}(a, b)",
+     "cases": [
+      "3 4",
+      "10 0",
+      "-2 5",
+      "7 7"
+     ],
+     "must_use": [
+      "FunctionDef"
+     ],
+     "hints": [
+      "先寫 log_call(fn)，裡面定義 wrapper(*args)。",
+      "wrapper 裡先印呼叫資訊，再執行 r = fn(*args)，印結果後 return r。",
+      "參數串成 '3, 4' 的樣子可以用 ', '.join(str(x) for x in args)。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "用 lru_cache 加速（f(0)={{a}}、f(1)={{b}}）",
+     "mode": "func",
+     "func": "fib",
+     "params": {
+      "a": [
+       0,
+       1,
+       2
+      ],
+      "b": [
+       1,
+       3
+      ]
+     },
+     "prompt": "請定義函式 `fib(n)`：fib(0) = {{a}}、fib(1) = {{b}}，之後 fib(n) = fib(n-1) + fib(n-2)。請用遞迴寫，並用 functools.lru_cache 當裝飾器，否則 n 大時會慢到跑不完。測試會用到 n = 70。",
+     "starter": "def fib(n):\n    return 0\n",
+     "solution": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    if n == 0:\n        return {{a}}\n    if n == 1:\n        return {{b}}\n    return fib(n - 1) + fib(n - 2)",
+     "cases": [
+      "fib(0)",
+      "fib(1)",
+      "fib(10)",
+      "fib(70)"
+     ],
+     "must_use": [
+      "import:functools"
+     ],
+     "hints": [
+      "from functools import lru_cache。",
+      "在 def fib 上方加 @lru_cache(maxsize=None)。",
+      "遞迴有兩個結束條件 n == 0 和 n == 1，其餘回傳前兩項的和。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "替 hello() 計算呼叫次數（呼叫 {{n}} 次）",
+     "mode": "func",
+     "func": "calls_after",
+     "params": {
+      "n": [
+       0,
+       1,
+       3,
+       5
+      ]
+     },
+     "prompt": "請寫裝飾器 `counted`：每呼叫一次被裝飾的函式，wrapper 就把屬性 wrapper.calls 加 1（wrapper.calls 一開始是 0）。用它裝飾 hello()（回傳 'hi'）。再定義 `calls_after(n)`：呼叫 hello() 共 n 次，回傳 hello.calls。",
+     "starter": "def counted(fn):\n    return fn\n\ndef hello():\n    return 'hi'\n\ndef calls_after(n):\n    return 0\n",
+     "solution": "def counted(fn):\n    def wrapper(*args, **kwargs):\n        wrapper.calls += 1\n        return fn(*args, **kwargs)\n    wrapper.calls = 0\n    return wrapper\n\n@counted\ndef hello():\n    return 'hi'\n\ndef calls_after(n):\n    for _ in range(n):\n        hello()\n    return hello.calls",
+     "cases": [
+      "calls_after({{n}})",
+      "calls_after({{n}} + 2)",
+      "calls_after(4)",
+      "calls_after(1)"
+     ],
+     "must_use": [
+      "FunctionDef"
+     ],
+     "hints": [
+      "函式也是物件，可以設定屬性：wrapper.calls = 0。",
+      "在 wrapper 裡把 wrapper.calls 加 1，再呼叫原函式。",
+      "裝飾後的 hello 就是 wrapper，所以 hello.calls 能讀到次數。"
+     ]
+    }
+   ]
+  }
+ ]
+}

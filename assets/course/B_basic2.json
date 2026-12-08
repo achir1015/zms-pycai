@@ -1,0 +1,1805 @@
+{
+ "part": "B",
+ "lessons": [
+  {
+   "id": "B01",
+   "title": "元組 tuple",
+   "minutes": 25,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 8 章；Python-100-Days Day 08",
+   "goals": [
+    "知道 tuple 和 list 最大的差別：建立後不能修改",
+    "會用拆包（unpacking）一次把值分給好幾個變數",
+    "會寫「回傳多個值」的函式"
+   ],
+   "explain": [
+    {
+     "h": "tuple 是「寫好就不能改」的清單",
+     "p": "tuple（元組）用小括號建立，裡面的東西用逗號隔開，取值的方式和 list 一樣（索引、切片、len）。差別是：tuple 建好之後不能新增、刪除或改值，想改就會出現 `TypeError`。\n適合放「不應該被改掉」的資料，例如座標、一個月的天數、某筆交易的（日期, 金額）。",
+     "code": "point = (3, 5)\nprint(point[0], point[1], len(point))\n# point[0] = 9   # 會出錯：tuple 不能修改\ndays = (31, 28, 31, 30)\nprint(days[1:3])"
+    },
+    {
+     "h": "只有一個元素要加逗號",
+     "p": "真正讓它變成 tuple 的是「逗號」而不是括號。只有一個元素時一定要在後面加逗號，否則 Python 只會把它當成普通的括號。",
+     "code": "a = (5)     # 這是整數 5\nb = (5,)    # 這才是 tuple\nc = 1, 2, 3 # 沒有括號也可以\nprint(type(a), type(b), type(c))"
+    },
+    {
+     "h": "拆包：一次分給好幾個變數",
+     "p": "把 tuple 裡的值，依序放進左邊的變數，叫做拆包。左邊變數的數量要和元素個數一樣；多的部分可以用 `*變數` 全部收起來。拆包也能一行交換兩個變數的值。",
+     "code": "name, dept, salary = ('小明', '業務部', 38000)\nprint(name, dept, salary)\nfirst, *rest = (1, 2, 3, 4)\nprint(first, rest)\nx, y = 10, 20\nx, y = y, x\nprint(x, y)"
+    },
+    {
+     "h": "函式回傳多個值",
+     "p": "函式其實只能回傳「一個東西」，但這個東西可以是 tuple。寫 `return a, b` 就是回傳 `(a, b)`，呼叫的地方用拆包接收，非常好讀。",
+     "code": "def min_max(nums):\n    return min(nums), max(nums)\n\nlow, high = min_max([72, 85, 60, 98])\nprint('最低', low, '最高', high)"
+    },
+    {
+     "h": "tuple 常見用法與轉換",
+     "p": "`tuple(list)` 可以把 list 轉成 tuple，`list(tuple)` 則轉回來。tuple 可以當作字典的鍵（list 不行），也可以用 `.count()`、`.index()` 查資料。迴圈走訪 tuple 的方式和 list 完全一樣。",
+     "code": "t = (1, 2, 2, 3)\nprint(t.count(2), t.index(3))\nitems = [('筆', 10), ('尺', 15)]\nfor name, price in items:\n    print(name, price)"
+    }
+   ],
+   "demo": [
+    {
+     "title": "員工資料拆包",
+     "code": "employees = [('A001', '小明', 38000), ('A002', '小華', 42000)]\nfor emp_id, name, salary in employees:\n    print(emp_id, name, salary)\n",
+     "note": "迴圈變數可以直接拆包。"
+    },
+    {
+     "title": "回傳商品的總額與平均",
+     "code": "def summary(prices):\n    total = sum(prices)\n    return total, total / len(prices)\n\nt, avg = summary([30, 45, 60])\nprint('總額', t)\nprint('平均', avg)\n"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "{{item}}的最小值與最大值",
+     "mode": "func",
+     "func": "low_high",
+     "params": {
+      "item": [
+       "成績",
+       "價格",
+       "體重",
+       "溫度"
+      ],
+      "k": [
+       1,
+       2
+      ]
+     },
+     "prompt": "請寫函式 `low_high(nums)`，回傳 tuple `(最小值, 最大值)`。nums 是一個數字 list（至少一個元素）。\n例如 low_high([5, 2, 9]) 回傳 (2, 9)。這題的資料是{{item}}。",
+     "starter": "def low_high(nums):\n    pass\n",
+     "solution": "def low_high(nums):\n    return min(nums), max(nums)\n",
+     "cases": [
+      "low_high([5, 2, 9])",
+      "low_high([{{k}}])",
+      "low_high([-3, 0, 3, 8, -10])",
+      "low_high([4, 4, 4])"
+     ],
+     "hints": [
+      "內建函式 min() 和 max() 可以直接找最小、最大。",
+      "回傳兩個值，寫 return a, b 就會變成 tuple。"
+     ],
+     "must_use": [
+      "FunctionDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "拆包交換 {{a}} 與 {{b}}",
+     "mode": "stdout",
+     "params": {
+      "a": [
+       "小明",
+       "A區",
+       "10"
+      ],
+      "b": [
+       "小華",
+       "B區",
+       "20",
+       "30"
+      ]
+     },
+     "prompt": "有兩個變數 x = '{{a}}'、y = '{{b}}'。請用拆包「一行」交換兩個變數的值，然後印出兩行：\nx= 交換後的 x\ny= 交換後的 y\n（等號後面直接接值，沒有空白）\n例如 x='甲'、y='乙' 交換後印出 x=乙、y=甲。",
+     "starter": "x = '{{a}}'\ny = '{{b}}'\n# 在這裡交換\nprint('x=' + x)\nprint('y=' + y)\n",
+     "solution": "x = '{{a}}'\ny = '{{b}}'\nx, y = y, x\nprint('x=' + x)\nprint('y=' + y)\n",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "Python 可以寫 a, b = b, a 一次完成交換。",
+      "不需要第三個暫存變數。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "會員資料（共 {{n}} 筆）拆包",
+     "mode": "stdout",
+     "params": {
+      "n": [
+       2,
+       3
+      ],
+      "mark": [
+       "★",
+       "◆"
+      ]
+     },
+     "prompt": "第一行輸入筆數 n，接下來 n 行，每行是「姓名,點數」。請把每一筆用逗號 split 後存成 tuple（姓名, 整數點數），印出每位會員「姓名 {{mark}} 點數」，最後一行印「總點數：合計」。\n例如輸入：\n2\n小明,30\n小華,50\n輸出（以 ★ 為例）：\n小明 ★ 30\n小華 ★ 50\n總點數：80",
+     "starter": "n = int(input())\ntotal = 0\nfor _ in range(n):\n    line = input()\n    # 在這裡處理\nprint('總點數：', total)\n",
+     "solution": "n = int(input())\ntotal = 0\nfor _ in range(n):\n    name, pts = input().split(',')\n    pts = int(pts)\n    total += pts\n    print(name, '{{mark}}', pts)\nprint('總點數：' + str(total))\n",
+     "cases": [
+      "2\n小明,30\n小華,50",
+      "1\n阿美,0",
+      "3\n甲,10\n乙,20\n丙,30",
+      "2\n王,100\n李,1"
+     ],
+     "hints": [
+      "字串的 split(',') 會回傳 list，可以直接拆包成兩個變數。",
+      "點數要用 int() 轉成整數才能相加。",
+      "print 用逗號會自動加空白；最後一行冒號後面不要有空白，可以用 + 接 str(total)。"
+     ],
+     "sample_in": "2\n小明,30\n小華,50"
+    }
+   ]
+  },
+  {
+   "id": "B02",
+   "title": "字典 dict",
+   "minutes": 30,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 9 章；Python-100-Days Day 09",
+   "goals": [
+    "會建立字典，並新增、修改、刪除鍵值",
+    "會用 keys()、values()、items() 走訪字典",
+    "會用 get() 安全取值，並用字典做計數統計"
+   ],
+   "explain": [
+    {
+     "h": "字典：用名字找東西",
+     "p": "list 用「第幾個」找資料，字典（dict）用「名字（鍵 key）」找資料，像通訊錄用姓名查電話。字典用大括號，每一組是 `鍵: 值`。鍵不能重複，而且要是不可變的型態（字串、數字、tuple）。",
+     "code": "stock = {'蘋果': 50, '香蕉': 30, '橘子': 0}\nprint(stock['蘋果'])\nprint(len(stock))\nprint('香蕉' in stock)"
+    },
+    {
+     "h": "新增、修改、刪除",
+     "p": "對不存在的鍵指定值就是新增，對已存在的鍵指定值就是修改。刪除用 `del 字典[鍵]` 或 `pop(鍵)`（pop 會順便把值傳回來）。讀取不存在的鍵會出現 `KeyError`。",
+     "code": "stock = {'蘋果': 50}\nstock['芒果'] = 12      # 新增\nstock['蘋果'] += 10     # 修改\nremoved = stock.pop('芒果')\nprint(stock, removed)"
+    },
+    {
+     "h": "get()：找不到也不會當機",
+     "p": "`字典.get(鍵, 預設值)` 找得到就回傳值，找不到就回傳預設值（沒指定預設值就是 `None`）。處理使用者輸入、不確定有沒有資料的時候特別好用。",
+     "code": "price = {'茶': 25, '咖啡': 55}\nprint(price.get('茶', 0))\nprint(price.get('牛奶', 0))\nprint(price.get('牛奶'))"
+    },
+    {
+     "h": "keys()、values()、items() 與走訪",
+     "p": "`keys()` 取得所有鍵、`values()` 取得所有值、`items()` 取得（鍵, 值）。直接 `for k in d` 走訪的是鍵。`items()` 搭配拆包最常用。字典會記住放入的順序。",
+     "code": "score = {'小明': 80, '小華': 92}\nfor name in score:\n    print(name)\nfor name, s in score.items():\n    print(name, s)\nprint(sum(score.values()))"
+    },
+    {
+     "h": "用字典做計數",
+     "p": "統計「每個東西出現幾次」是字典最經典的用法：沒看過就從 0 開始，看過就加 1。配合 `get(key, 0)` 只要一行。",
+     "code": "words = ['茶', '咖啡', '茶', '茶', '咖啡']\ncount = {}\nfor w in words:\n    count[w] = count.get(w, 0) + 1\nprint(count)"
+    }
+   ],
+   "demo": [
+    {
+     "title": "商品庫存管理",
+     "code": "stock = {'滑鼠': 20, '鍵盤': 8}\nstock['螢幕'] = 5\nstock['鍵盤'] -= 3\nfor name, qty in stock.items():\n    print(name, qty)\nprint('總件數', sum(stock.values()))\n"
+    },
+    {
+     "title": "統計每個字出現幾次",
+     "code": "text = 'banana'\ncount = {}\nfor ch in text:\n    count[ch] = count.get(ch, 0) + 1\nprint(count)\n",
+     "note": "結果是 {'b': 1, 'a': 3, 'n': 2}。"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "查詢{{what}}",
+     "mode": "stdout",
+     "params": {
+      "what": [
+       "價格",
+       "庫存",
+       "電話",
+       "分數"
+      ],
+      "key": [
+       "蘋果",
+       "西瓜"
+      ]
+     },
+     "prompt": "已有字典 data = {'蘋果': 30, '香蕉': 45, '橘子': 25}（代表{{what}}）。請用 get() 查詢 '{{key}}'，找不到就當作 -1。印出：\n結果：值",
+     "starter": "data = {'蘋果': 30, '香蕉': 45, '橘子': 25}\nresult = 0\nprint('結果：' + str(result))\n",
+     "solution": "data = {'蘋果': 30, '香蕉': 45, '橘子': 25}\nresult = data.get('{{key}}', -1)\nprint('結果：' + str(result))\n",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "get() 的第二個參數就是找不到時要回傳的值。",
+      "直接用 data['西瓜'] 會 KeyError。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "字數統計（{{mode}}）",
+     "mode": "func",
+     "func": "count_items",
+     "params": {
+      "mode": [
+       "字元",
+       "單字"
+      ],
+      "z": [
+       0,
+       1
+      ]
+     },
+     "prompt": "請寫函式 `count_items(text)`：把 text 依「{{mode}}」計數，回傳字典。\n- 若是「字元」，統計每個字元（不含空白）；\n- 若是「單字」，統計用空白分開後每個單字。\n這一題統一規定：模式為「單字」時請以空白 split；為「字元」時請走訪每個非空白字元。\n（本次模式：{{mode}}）",
+     "starter": "def count_items(text):\n    result = {}\n    return result\n",
+     "solution": "def count_items(text):\n    result = {}\n    items = text.split() if '{{mode}}' == '單字' else [c for c in text if c != ' ']\n    for it in items:\n        result[it] = result.get(it, 0) + 1\n    return result\n",
+     "cases": [
+      "count_items('a b a c a')",
+      "count_items('hello world')",
+      "count_items('')",
+      "count_items('x x x x')"
+     ],
+     "hints": [
+      "先決定要走訪的東西：單字用 text.split()，字元用 for c in text。",
+      "每個項目：result[it] = result.get(it, 0) + 1。",
+      "字元模式記得略過空白。"
+     ],
+     "must_use": [
+      "FunctionDef",
+      "For"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "總營業額與最高品項（{{shop}}）",
+     "mode": "stdout",
+     "params": {
+      "shop": [
+       "早餐店",
+       "咖啡館",
+       "文具行",
+       "雜貨店"
+      ]
+     },
+     "prompt": "第一行輸入筆數 n，接下來 n 行，每行「品名 金額」（空白分隔，同品名可能出現多次）。用字典累計每個品名的金額，印出兩行：\n總額：全部金額加總\n最高：金額最高的品名（金額相同時取先出現的）\n例如輸入：\n3\n茶 30\n蛋餅 45\n茶 40\n輸出：\n總額：115\n最高：茶",
+     "starter": "n = int(input())\nsales = {}\nfor _ in range(n):\n    name, money = input().split()\n    # 累計到 sales\nprint('總額：')\nprint('最高：')\n",
+     "solution": "n = int(input())\nsales = {}\nfor _ in range(n):\n    name, money = input().split()\n    sales[name] = sales.get(name, 0) + int(money)\nprint('總額：' + str(sum(sales.values())))\nbest = max(sales, key=sales.get)\nprint('最高：' + best)\n",
+     "cases": [
+      "3\n茶 30\n蛋餅 45\n茶 40",
+      "1\n咖啡 55",
+      "4\n甲 10\n乙 10\n丙 5\n甲 0",
+      "2\na 1\nb 2"
+     ],
+     "hints": [
+      "用 sales[name] = sales.get(name, 0) + int(money) 累計。",
+      "sum(sales.values()) 可以加總所有金額。",
+      "max(sales, key=sales.get) 會回傳值最大的鍵。"
+     ],
+     "sample_in": "3\n茶 30\n蛋餅 45\n茶 40"
+    }
+   ]
+  },
+  {
+   "id": "B03",
+   "title": "集合 set",
+   "minutes": 25,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 10 章；Python-100-Days Day 09",
+   "goals": [
+    "知道集合不會重複、沒有順序",
+    "會用交集、聯集、差集比較兩群資料",
+    "會用 in 做快速的成員檢查，並用 set 去除重複"
+   ],
+   "explain": [
+    {
+     "h": "集合：不重複的一袋東西",
+     "p": "集合（set）也用大括號，但裡面只有值、沒有「鍵: 值」。重複的值會自動只留一個，而且沒有順序，所以不能用索引取值。要建立空集合要寫 `set()`，因為 `{}` 是空字典。",
+     "code": "tags = {'新品', '熱銷', '新品'}\nprint(tags)\nprint(len(tags))\nempty = set()\nprint(type(empty), type({}))"
+    },
+    {
+     "h": "新增與刪除",
+     "p": "`add(x)` 加入一個元素；`remove(x)` 刪除（不存在會 KeyError）；`discard(x)` 刪除（不存在也沒關係）。用 `in` 檢查成員速度很快，比在 list 裡找快得多。",
+     "code": "vip = {'小明', '小華'}\nvip.add('阿美')\nvip.discard('路人')\nprint('小明' in vip, len(vip))"
+    },
+    {
+     "h": "交集、聯集、差集",
+     "p": "`&` 交集（兩邊都有）、`|` 聯集（全部合起來）、`-` 差集（A 有 B 沒有）、`^` 對稱差（只有其中一邊有）。很適合比對「兩個班都報名的人」「只有 A 店有賣的商品」。",
+     "code": "a = {'茶', '咖啡', '牛奶'}\nb = {'咖啡', '果汁'}\nprint(a & b)\nprint(a | b)\nprint(a - b)\nprint(a ^ b)"
+    },
+    {
+     "h": "去除重複",
+     "p": "把 list 丟進 `set()` 就能去掉重複。如果還要保持原本順序，可以用 `sorted()` 排序，或自己走訪時用集合記住「看過了沒」。",
+     "code": "ids = [3, 1, 3, 2, 1]\nprint(set(ids))\nprint(sorted(set(ids)))\nprint(len(ids) - len(set(ids)))"
+    },
+    {
+     "h": "集合的限制",
+     "p": "集合裡的元素必須是不可變的（數字、字串、tuple），所以 list 不能放進集合。想把「一組座標」放進集合，要用 tuple。另外，集合印出來的順序不一定，要輸出固定順序請先 `sorted()`。",
+     "code": "points = {(0, 0), (1, 2), (0, 0)}\nprint(len(points))\nprint(sorted({5, 2, 9}))"
+    }
+   ],
+   "demo": [
+    {
+     "title": "兩個社團的名單比對",
+     "code": "chess = {'小明', '小華', '阿美'}\nmusic = {'阿美', '大雄', '小明'}\nprint('兩個都參加：', sorted(chess & music))\nprint('全部成員：', sorted(chess | music))\nprint('只有棋藝社：', sorted(chess - music))\n"
+    },
+    {
+     "title": "統計不重複的客戶數",
+     "code": "orders = ['C01', 'C02', 'C01', 'C03', 'C02', 'C01']\ncustomers = set(orders)\nprint('訂單數', len(orders))\nprint('客戶數', len(customers))\n"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "不重複的{{what}}數量",
+     "mode": "stdout",
+     "params": {
+      "what": [
+       "會員",
+       "商品",
+       "學生",
+       "城市"
+      ],
+      "n": [
+       1,
+       2
+      ]
+     },
+     "prompt": "第一行輸入一串用空白分隔的{{what}}代號。請印出「不重複的數量」和「重複的筆數」兩行：\n不重複：數量\n重複：筆數\n例如輸入 a b a c a 輸出：\n不重複：3\n重複：2\n（重複的筆數＝全部筆數 − 不重複數量；本題共 {{n}} 行輸入，只有第一行有資料）",
+     "starter": "items = input().split()\nprint('不重複：')\nprint('重複：')\n",
+     "solution": "items = input().split()\nu = len(set(items))\nprint('不重複：' + str(u))\nprint('重複：' + str(len(items) - u))\n",
+     "cases": [
+      "a b a c a",
+      "x",
+      "1 2 3 4",
+      "k k k k k",
+      "甲 乙 甲"
+     ],
+     "hints": [
+      "split() 會把一行字拆成 list。",
+      "len(set(items)) 就是不重複的數量。"
+     ],
+     "sample_in": "a b a c a"
+    },
+    {
+     "id": "t2",
+     "title": "兩個名單的{{rel}}",
+     "mode": "func",
+     "func": "compare",
+     "params": {
+      "rel": [
+       "交集",
+       "聯集",
+       "A 減 B 的差集",
+       "對稱差"
+      ]
+     },
+     "prompt": "請寫函式 `compare(a, b)`：a、b 是兩個 list，請回傳它們「{{rel}}」排序後的 list（由小到大，無重複）。\n例如 a=[1,2,3]、b=[2,3,4]：交集 [2,3]、聯集 [1,2,3,4]、A 減 B [1]、對稱差 [1,4]。",
+     "starter": "def compare(a, b):\n    return []\n",
+     "solution": "def compare(a, b):\n    sa, sb = set(a), set(b)\n    ops = {'交集': sa & sb, '聯集': sa | sb, 'A 減 B 的差集': sa - sb, '對稱差': sa ^ sb}\n    return sorted(ops['{{rel}}'])\n",
+     "cases": [
+      "compare([1, 2, 3], [2, 3, 4])",
+      "compare([], [5, 5])",
+      "compare([7, 7, 8], [8, 7])",
+      "compare([1, 2], [3, 4])"
+     ],
+     "hints": [
+      "先把兩個 list 用 set() 轉成集合。",
+      "四種運算符號：& | - ^。",
+      "集合沒有順序，最後要 sorted()。"
+     ],
+     "must_use": [
+      "FunctionDef"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "報名資格檢查",
+     "mode": "stdout",
+     "params": {
+      "need": [
+       "B",
+       "C",
+       "D"
+      ],
+      "k": [
+       1,
+       2
+      ]
+     },
+     "prompt": "第一行輸入已通過考試的人（空白分隔），第二行輸入已繳費的人（空白分隔）。既通過考試又繳費的人才算「報名成功」。請用集合找出名單，依姓名排序後用空白連接印出；若沒有人，印「無」。\n本次附註標記：{{need}}{{k}}（僅供識別，不影響答案）。\n例如輸入：\nA B C\nB C D\n輸出：B C",
+     "starter": "passed = set(input().split())\npaid = set(input().split())\nok = []\nprint(' '.join(ok))\n",
+     "solution": "passed = set(input().split())\npaid = set(input().split())\nok = sorted(passed & paid)\nprint(' '.join(ok) if ok else '無')\n",
+     "cases": [
+      "A B C\nB C D",
+      "A\nB",
+      "X Y Z\nZ Y X",
+      "甲 乙\n乙"
+     ],
+     "hints": [
+      "兩個集合的交集就是兩邊都有的人。",
+      "sorted() 回傳 list，可以用 ' '.join() 接起來。",
+      "用 if ok else 處理空名單。"
+     ],
+     "sample_in": "A B C\nB C D"
+    }
+   ]
+  },
+  {
+   "id": "B04",
+   "title": "函式設計 def",
+   "minutes": 30,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 11 章；Python-100-Days Day 06",
+   "goals": [
+    "會用 def 定義函式並呼叫",
+    "分清楚參數、回傳值，知道 return 與 print 的差別",
+    "了解區域變數與全域變數的範圍"
+   ],
+   "explain": [
+    {
+     "h": "為什麼要寫函式",
+     "p": "同一段計算要用很多次時，把它包成函式，取一個好名字，之後只要「呼叫」就好。改規則也只要改一個地方。商用軟體幾乎全由一個個小函式組成。",
+     "code": "def tax(price):\n    return price * 0.05\n\nprint(tax(100))\nprint(tax(2000))"
+    },
+    {
+     "h": "def 的語法",
+     "p": "`def 函式名稱(參數):` 後面換行縮排四個空白，就是函式的內容。函式名稱慣用小寫加底線，例如 `calc_total`。定義時不會執行，要呼叫才會執行。",
+     "code": "def greet(name):\n    print('你好，' + name)\n\ngreet('小明')\ngreet('小華')"
+    },
+    {
+     "h": "return：把結果交出去",
+     "p": "`return` 會結束函式，並把後面的值傳回呼叫的地方。沒有 return 的函式會回傳 `None`。注意：`print` 只是印在畫面上，不能拿來繼續計算；要拿去算就要 return。",
+     "code": "def add(a, b):\n    return a + b\n\ntotal = add(3, 4) * 2\nprint(total)\n\ndef no_return(x):\n    x + 1\n\nprint(no_return(5))   # None"
+    },
+    {
+     "h": "區域變數",
+     "p": "在函式裡面建立的變數（包含參數）只在函式內有效，函式結束就消失，叫做區域變數。函式外面的變數叫全域變數，函式可以讀取它，但直接改會建立一個新的區域變數。一般建議：把需要的東西用參數傳進去、用 return 傳出來，不要依賴全域變數。",
+     "code": "rate = 0.8          # 全域變數\ndef sale(price):\n    result = price * rate   # result 是區域變數\n    return result\nprint(sale(100))\n# print(result)  # 會出錯：外面看不到 result"
+    },
+    {
+     "h": "寫好函式的小習慣",
+     "p": "一個函式只做一件事；名字要說明它在做什麼；用 `\"\"\"說明\"\"\"` 在開頭寫簡短的文件字串；呼叫前先測幾組資料（包含 0、空的資料這種邊界）。函式也可以呼叫其他函式，把大問題拆成小問題。",
+     "code": "def is_even(n):\n    \"\"\"判斷是不是偶數\"\"\"\n    return n % 2 == 0\n\ndef count_even(nums):\n    return sum(1 for n in nums if is_even(n))\nprint(count_even([1, 2, 3, 4]))"
+    }
+   ],
+   "demo": [
+    {
+     "title": "計算含稅與折扣的價格",
+     "code": "def final_price(price, discount):\n    after = price * discount\n    return round(after * 1.05)\n\nprint(final_price(200, 0.9))\nprint(final_price(1000, 0.85))\n"
+    },
+    {
+     "title": "成績等級",
+     "code": "def grade(score):\n    if score >= 90:\n        return 'A'\n    if score >= 80:\n        return 'B'\n    if score >= 60:\n        return 'C'\n    return 'D'\n\nfor s in [95, 82, 60, 30]:\n    print(s, grade(s))\n"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "計算{{thing}}",
+     "mode": "func",
+     "func": "area",
+     "params": {
+      "thing": [
+       "矩形面積",
+       "矩形面積（單位平方公分）",
+       "地板面積",
+       "桌面面積"
+      ],
+      "k": [
+       1,
+       2
+      ]
+     },
+     "prompt": "請寫函式 `area(w, h)`，回傳寬 w 乘以高 h 的面積（{{thing}}）。要用 return 傳回，不要只 print。",
+     "starter": "def area(w, h):\n    pass\n",
+     "solution": "def area(w, h):\n    return w * h\n",
+     "cases": [
+      "area(3, 4)",
+      "area(0, 5)",
+      "area(2.5, 4)",
+      "area(10, 10)"
+     ],
+     "hints": [
+      "函式用 def 開頭，括號裡放兩個參數。",
+      "把結果用 return 傳回去。"
+     ],
+     "must_use": [
+      "FunctionDef",
+      "Return"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "{{lim}} 分以上及格判斷",
+     "mode": "func",
+     "func": "result",
+     "params": {
+      "lim": [
+       60,
+       70,
+       80,
+       50
+      ]
+     },
+     "prompt": "請寫函式 `result(score)`：分數 >= {{lim}} 回傳 '及格'，否則回傳 '不及格'。",
+     "starter": "def result(score):\n    pass\n",
+     "solution": "def result(score):\n    if score >= {{lim}}:\n        return '及格'\n    return '不及格'\n",
+     "cases": [
+      "result({{lim}})",
+      "result({{lim}} - 1)",
+      "result(100)",
+      "result(0)"
+     ],
+     "hints": [
+      "用 if 比較 score 和 {{lim}}。",
+      "注意剛好等於及格分數的邊界。"
+     ],
+     "must_use": [
+      "FunctionDef",
+      "If"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "計程車資（起跳 {{base}} 元）",
+     "mode": "stdout",
+     "params": {
+      "base": [
+       85,
+       100
+      ],
+      "per": [
+       5,
+       10
+      ]
+     },
+     "prompt": "先寫函式 fare(km)：不超過 1 公里收起跳價 {{base}} 元；超過的部分每公里加 {{per}} 元（不足 1 公里以 1 公里算，可用 -(-x // 1) 或 math.ceil）。\n主程式輸入一個公里數（可能有小數），印出車資（整數）。\n例如 base=85、per=5，輸入 2.5：超過 1.5 公里 → 進位 2 → 85+10 = 95。",
+     "starter": "def fare(km):\n    pass\n\nkm = float(input())\nprint(fare(km))\n",
+     "solution": "import math\ndef fare(km):\n    if km <= 1:\n        return {{base}}\n    return {{base}} + math.ceil(km - 1) * {{per}}\n\nkm = float(input())\nprint(fare(km))\n",
+     "cases": [
+      "0.5",
+      "1",
+      "2.5",
+      "10",
+      "3.01"
+     ],
+     "hints": [
+      "先處理 km <= 1 的情況。",
+      "超出的公里數 = km - 1，要無條件進位 math.ceil。",
+      "車資 = 起跳價 + 進位後公里數 × 每公里價。"
+     ],
+     "must_use": [
+      "FunctionDef"
+     ],
+     "sample_in": "2.5"
+    }
+   ]
+  },
+  {
+   "id": "B05",
+   "title": "函式進階",
+   "minutes": 35,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 11 章；Python-100-Days Day 06",
+   "goals": [
+    "會使用預設參數與關鍵字參數",
+    "會用 *args、**kwargs 接收不固定數量的參數",
+    "會寫 lambda，並搭配 map、filter、sorted"
+   ],
+   "explain": [
+    {
+     "h": "預設參數",
+     "p": "參數可以先給預設值，呼叫時沒傳就用預設值。有預設值的參數必須放在沒有預設值的參數後面。",
+     "code": "def price_with_tax(price, rate=0.05):\n    return round(price * (1 + rate))\n\nprint(price_with_tax(100))\nprint(price_with_tax(100, 0.1))"
+    },
+    {
+     "h": "關鍵字參數",
+     "p": "呼叫時寫 `參數名=值`，順序就可以不照定義的排。參數多的時候用名字呼叫，程式比較容易看懂。",
+     "code": "def member(name, level='一般', points=0):\n    return name + '/' + level + '/' + str(points)\n\nprint(member('小明', points=50))\nprint(member(level='VIP', name='小華'))"
+    },
+    {
+     "h": "*args 與 **kwargs",
+     "p": "`*args` 把多出來的「位置參數」收成一個 tuple；`**kwargs` 把多出來的「關鍵字參數」收成一個字典。適合不知道會有幾個資料的時候。",
+     "code": "def total(*nums):\n    return sum(nums)\n\ndef show(**info):\n    for k, v in info.items():\n        print(k, v)\n\nprint(total(1, 2, 3, 4))\nshow(name='小明', dept='業務')"
+    },
+    {
+     "h": "lambda：一行的小函式",
+     "p": "`lambda 參數: 運算式` 建立沒有名字的小函式，只能放一個運算式，結果自動就是回傳值。常搭配 `sorted(key=...)` 使用。",
+     "code": "double = lambda x: x * 2\nprint(double(5))\nitems = [('筆', 20), ('本子', 15), ('尺', 8)]\nprint(sorted(items, key=lambda t: t[1]))"
+    },
+    {
+     "h": "map 與 filter",
+     "p": "`map(函式, 資料)` 把每個元素都套用函式；`filter(函式, 資料)` 只留下函式回傳真的元素。兩者回傳的都是迭代器，要用 `list()` 轉成清單才看得到內容。",
+     "code": "prices = [100, 250, 80]\nprint(list(map(lambda p: p * 2, prices)))\nprint(list(filter(lambda p: p >= 100, prices)))"
+    }
+   ],
+   "demo": [
+    {
+     "title": "折扣計算函式",
+     "code": "def discount(price, rate=0.9, *, round_it=True):\n    r = price * rate\n    return round(r) if round_it else r\n\nprint(discount(199))\nprint(discount(199, 0.8))\nprint(discount(199, round_it=False))\n"
+    },
+    {
+     "title": "不固定數量的加總與平均",
+     "code": "def stats(*scores):\n    return sum(scores), sum(scores) / len(scores)\n\nprint(stats(80, 90))\nprint(stats(60, 70, 80, 90))\n"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "加 {{rate}} 的運費",
+     "mode": "func",
+     "func": "bill",
+     "params": {
+      "rate": [
+       0.05,
+       0.1,
+       0.2
+      ],
+      "fee": [
+       0,
+       30
+      ]
+     },
+     "prompt": "請寫函式 `bill(price, rate={{rate}}, fee={{fee}})`：回傳 round(price * (1 + rate) + fee)。（預設值就是題目這兩個數字，呼叫時可以覆蓋。）",
+     "starter": "def bill(price, rate={{rate}}, fee={{fee}}):\n    pass\n",
+     "solution": "def bill(price, rate={{rate}}, fee={{fee}}):\n    return round(price * (1 + rate) + fee)\n",
+     "cases": [
+      "bill(100)",
+      "bill(100, 0)",
+      "bill(200, fee=50)",
+      "bill(99, rate=0.5, fee=1)"
+     ],
+     "hints": [
+      "預設值直接寫在參數後面：rate={{rate}}。",
+      "公式是 price * (1 + rate) + fee，最後用 round() 包起來。"
+     ],
+     "must_use": [
+      "FunctionDef"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "不固定個數的{{op}}",
+     "mode": "func",
+     "func": "calc",
+     "params": {
+      "op": [
+       "最大值",
+       "最小值",
+       "總和",
+       "個數"
+      ]
+     },
+     "prompt": "請寫函式 `calc(*nums)`，接收任意多個數字，回傳它們的{{op}}。（呼叫時至少會傳入一個數字。）",
+     "starter": "def calc(*nums):\n    pass\n",
+     "solution": "def calc(*nums):\n    ops = {'最大值': max(nums), '最小值': min(nums), '總和': sum(nums), '個數': len(nums)}\n    return ops['{{op}}']\n",
+     "cases": [
+      "calc(5)",
+      "calc(3, 9, 1)",
+      "calc(-2, -8, 0, 4)",
+      "calc(10, 10)"
+     ],
+     "hints": [
+      "*nums 會把所有位置參數收成 tuple。",
+      "內建函式 max、min、sum、len 都可以直接用在 tuple。"
+     ],
+     "must_use": [
+      "FunctionDef"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "用 lambda 做 {{act}}",
+     "mode": "func",
+     "func": "apply_all",
+     "params": {
+      "act": [
+       "平方",
+       "加 10",
+       "乘 3",
+       "減 1"
+      ],
+      "m": [
+       1,
+       2
+      ]
+     },
+     "prompt": "請寫函式 `apply_all(nums)`，用 map 加上 lambda，把 nums 的每個數字做「{{act}}」後，回傳結果 list。\n例如 act 是平方時，apply_all([1,2,3]) 回傳 [1,4,9]。",
+     "starter": "def apply_all(nums):\n    return nums\n",
+     "solution": "def apply_all(nums):\n    fns = {'平方': lambda x: x ** 2, '加 10': lambda x: x + 10, '乘 3': lambda x: x * 3, '減 1': lambda x: x - 1}\n    return list(map(fns['{{act}}'], nums))\n",
+     "cases": [
+      "apply_all([1, 2, 3])",
+      "apply_all([])",
+      "apply_all([0, -4, 10])",
+      "apply_all([7])"
+     ],
+     "hints": [
+      "map(lambda x: ..., nums) 會套用到每個元素。",
+      "map 回傳的不是 list，要用 list() 轉換。"
+     ],
+     "must_use": [
+      "Lambda"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B06",
+   "title": "遞迴函式",
+   "minutes": 30,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 11 章；Python-100-Days Day 06",
+   "goals": [
+    "了解遞迴就是「函式呼叫自己」，一定要有停止條件",
+    "會用遞迴寫階乘、加總、費氏數列",
+    "會用遞迴寫最大公因數（輾轉相除法）"
+   ],
+   "explain": [
+    {
+     "h": "什麼是遞迴",
+     "p": "遞迴就是函式在執行時又呼叫自己，把大問題拆成「同樣但更小」的問題。像俄羅斯娃娃，一層一層打開，直到最小的那個娃娃（停止條件）為止。",
+     "code": "def countdown(n):\n    if n == 0:\n        print('發射！')\n        return\n    print(n)\n    countdown(n - 1)\n\ncountdown(3)"
+    },
+    {
+     "h": "兩個必備要素",
+     "p": "1. 停止條件（base case）：最簡單、可以直接回答的情況，沒有它會無限呼叫，最後出現 `RecursionError`。\n2. 遞迴步驟：把問題縮小一點，再呼叫自己。每一次呼叫都要「更接近」停止條件。"
+    },
+    {
+     "h": "階乘與加總",
+     "p": "n 的階乘 n! = n × (n-1)!，而 0! = 1。從 1 加到 n 則是 n + (1 到 n-1 的加總)，停止條件是 n = 0 時為 0。",
+     "code": "def fact(n):\n    if n == 0:\n        return 1\n    return n * fact(n - 1)\n\ndef sum_to(n):\n    if n == 0:\n        return 0\n    return n + sum_to(n - 1)\n\nprint(fact(5), sum_to(100))"
+    },
+    {
+     "h": "費氏數列",
+     "p": "費氏數列：0, 1, 1, 2, 3, 5, 8…，每一項是前兩項相加。停止條件有兩個：第 0 項是 0，第 1 項是 1。純遞迴版 n 太大會很慢（重複算很多次），這時可以用字典記住算過的結果。",
+     "code": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint([fib(i) for i in range(8)])"
+    },
+    {
+     "h": "最大公因數",
+     "p": "輾轉相除法：gcd(a, b) 等於 gcd(b, a % b)，當 b 為 0 時答案就是 a。這是兩千多年前就有的遞迴演算法。",
+     "code": "def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\nprint(gcd(48, 18))   # 6"
+    }
+   ],
+   "demo": [
+    {
+     "title": "階乘展開",
+     "code": "def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\n\nfor i in range(1, 7):\n    print(i, '! =', fact(i))\n"
+    },
+    {
+     "title": "用遞迴反轉字串",
+     "code": "def rev(s):\n    if len(s) <= 1:\n        return s\n    return rev(s[1:]) + s[0]\n\nprint(rev('python'))\n"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "遞迴計算 {{n}} 的{{kind}}",
+     "mode": "func",
+     "func": "calc",
+     "params": {
+      "kind": [
+       "階乘",
+       "加總 1 到 n"
+      ],
+      "n": [
+       3,
+       5
+      ]
+     },
+     "prompt": "請寫「遞迴」函式 `calc(n)`：本次要計算{{kind}}。\n- 階乘：calc(5) = 120，calc(0) = 1\n- 加總 1 到 n：calc(4) = 10，calc(0) = 0\n（本次：{{kind}}。n 都是 0 以上整數。）",
+     "starter": "def calc(n):\n    pass\n",
+     "solution": "def calc(n):\n    if n == 0:\n        return 1 if '{{kind}}' == '階乘' else 0\n    if '{{kind}}' == '階乘':\n        return n * calc(n - 1)\n    return n + calc(n - 1)\n",
+     "cases": [
+      "calc(0)",
+      "calc(1)",
+      "calc(5)",
+      "calc(10)"
+     ],
+     "hints": [
+      "先寫停止條件：n 是 0 的時候答案是什麼？",
+      "遞迴步驟要用 calc(n - 1) 的結果來算。",
+      "階乘是 n * calc(n-1)，加總是 n + calc(n-1)。"
+     ],
+     "must_use": [
+      "FunctionDef"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "費氏數列第 n 項（起始 {{a}}, {{b}}）",
+     "mode": "func",
+     "func": "fib",
+     "params": {
+      "a": [
+       0,
+       2
+      ],
+      "b": [
+       1,
+       3
+      ]
+     },
+     "prompt": "請寫遞迴函式 `fib(n)`：數列第 0 項是 {{a}}，第 1 項是 {{b}}，之後每一項等於前兩項相加。回傳第 n 項。\n例如起始 0, 1 時：fib(6) = 8。",
+     "starter": "def fib(n):\n    pass\n",
+     "solution": "def fib(n):\n    if n == 0:\n        return {{a}}\n    if n == 1:\n        return {{b}}\n    return fib(n - 1) + fib(n - 2)\n",
+     "cases": [
+      "fib(0)",
+      "fib(1)",
+      "fib(2)",
+      "fib(6)",
+      "fib(12)"
+     ],
+     "hints": [
+      "有兩個停止條件：n 是 0 和 n 是 1。",
+      "其他情況回傳 fib(n-1) + fib(n-2)。"
+     ],
+     "must_use": [
+      "FunctionDef"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "最大公因數與最小公倍數（{{what}}）",
+     "mode": "stdout",
+     "params": {
+      "what": [
+       "只印 gcd",
+       "gcd 與 lcm"
+      ],
+      "z": [
+       1,
+       2
+      ]
+     },
+     "prompt": "輸入兩個正整數 a、b（用空白分隔），請寫遞迴函式 gcd(a, b) 求最大公因數。\n本次要求：{{what}}。\n- 只印 gcd：印出 gcd 的值一個數字。\n- gcd 與 lcm：先印 gcd，同一行空一格再印最小公倍數（lcm = a * b // gcd）。\n例如 12 18：只印 gcd → 6；gcd 與 lcm → 6 36",
+     "starter": "def gcd(a, b):\n    pass\n\na, b = map(int, input().split())\nprint(gcd(a, b))\n",
+     "solution": "def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\na, b = map(int, input().split())\ng = gcd(a, b)\nif '{{what}}' == '只印 gcd':\n    print(g)\nelse:\n    print(g, a * b // g)\n",
+     "cases": [
+      "12 18",
+      "7 13",
+      "100 25",
+      "9 9",
+      "1 1000"
+     ],
+     "hints": [
+      "停止條件：b 等於 0 時回傳 a。",
+      "遞迴步驟：gcd(b, a % b)。",
+      "最小公倍數 = a * b // 最大公因數。"
+     ],
+     "must_use": [
+      "FunctionDef"
+     ],
+     "sample_in": "12 18"
+    }
+   ]
+  },
+  {
+   "id": "B07",
+   "title": "類別與物件",
+   "minutes": 35,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 12 章；Python-100-Days Day 08",
+   "goals": [
+    "了解類別（class）是設計圖、物件是做出來的實體",
+    "會寫 __init__ 建立屬性，並寫方法操作屬性",
+    "會用 __str__ 讓物件印出好讀的文字"
+   ],
+   "explain": [
+    {
+     "h": "類別是設計圖，物件是成品",
+     "p": "想像「會員」這個類別：它規定每個會員有姓名、點數，並能「加點」。用這張設計圖可以做出很多個別的會員物件，每個物件有自己的資料。把資料和操作資料的函式放在一起，就是物件導向。",
+     "code": "class Member:\n    pass\n\nm1 = Member()\nm2 = Member()\nprint(type(m1), m1 is m2)"
+    },
+    {
+     "h": "__init__ 與屬性",
+     "p": "`__init__` 是建立物件時自動執行的方法，用來設定初始資料。第一個參數固定叫 `self`，代表「這個物件自己」。用 `self.名稱 = 值` 建立屬性。",
+     "code": "class Member:\n    def __init__(self, name, points=0):\n        self.name = name\n        self.points = points\n\nm = Member('小明', 10)\nprint(m.name, m.points)"
+    },
+    {
+     "h": "方法：物件會做的事",
+     "p": "寫在類別裡、第一個參數是 `self` 的函式叫方法。方法可以讀取、修改屬性，也可以回傳結果。呼叫時寫 `物件.方法()`，self 會自動帶入。",
+     "code": "class Account:\n    def __init__(self, balance):\n        self.balance = balance\n    def deposit(self, n):\n        self.balance += n\n        return self.balance\n\na = Account(100)\nprint(a.deposit(50))\nprint(a.balance)"
+    },
+    {
+     "h": "__str__：讓 print 更好讀",
+     "p": "直接 print 一個物件只會看到一串記憶體位置。定義 `__str__` 回傳字串，print 和 str() 就會用它。還有 `__repr__` 給開發者除錯用，初學先會 `__str__` 就夠了。",
+     "code": "class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n    def __str__(self):\n        return self.name + '：' + str(self.price) + ' 元'\n\nprint(Product('滑鼠', 350))"
+    },
+    {
+     "h": "每個物件各自獨立",
+     "p": "同一個類別做出來的物件，資料互不影響。修改 a 的屬性，b 不會跟著變。設計類別時要想清楚：哪些是「每個物件自己的資料」（寫成 self.xxx），哪些是做事情的方法。",
+     "code": "a = Account(100)\nb = Account(500)\na.deposit(1)\nprint(a.balance, b.balance)"
+    }
+   ],
+   "demo": [
+    {
+     "title": "員工類別",
+     "code": "class Employee:\n    def __init__(self, name, salary):\n        self.name = name\n        self.salary = salary\n    def raise_salary(self, pct):\n        self.salary = round(self.salary * (1 + pct / 100))\n    def __str__(self):\n        return self.name + ' 月薪 ' + str(self.salary)\n\ne = Employee('小明', 40000)\ne.raise_salary(5)\nprint(e)\n"
+    },
+    {
+     "title": "簡單購物車",
+     "code": "class Cart:\n    def __init__(self):\n        self.items = []\n    def add(self, name, price):\n        self.items.append((name, price))\n    def total(self):\n        return sum(p for _, p in self.items)\n\nc = Cart()\nc.add('茶', 25)\nc.add('蛋餅', 35)\nprint(c.total())\n"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "帳戶 {{op}}",
+     "mode": "func",
+     "func": "test",
+     "params": {
+      "op": [
+       "存款",
+       "提款"
+      ],
+      "init": [
+       100,
+       500
+      ]
+     },
+     "prompt": "請寫類別 `Account`：`__init__(self, balance)` 設定餘額；方法 `deposit(self, n)` 存入 n 元並回傳新餘額；方法 `withdraw(self, n)` 提出 n 元並回傳新餘額（若餘額不足，不提款並回傳 -1）。\n本題用「{{op}}」測試，起始餘額 {{init}}。",
+     "starter": "class Account:\n    pass\n\ndef test(n):\n    a = Account({{init}})\n    return a.deposit(n) if '{{op}}' == '存款' else a.withdraw(n)\n",
+     "solution": "class Account:\n    def __init__(self, balance):\n        self.balance = balance\n    def deposit(self, n):\n        self.balance += n\n        return self.balance\n    def withdraw(self, n):\n        if n > self.balance:\n            return -1\n        self.balance -= n\n        return self.balance\n\ndef test(n):\n    a = Account({{init}})\n    return a.deposit(n) if '{{op}}' == '存款' else a.withdraw(n)\n",
+     "cases": [
+      "test(50)",
+      "test(0)",
+      "test(100)",
+      "test(1000)"
+     ],
+     "hints": [
+      "先寫 __init__，把 balance 存成 self.balance。",
+      "方法裡用 self.balance 讀寫餘額。",
+      "提款前先比較 n 與 self.balance。"
+     ],
+     "must_use": [
+      "ClassDef"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "商品類別的 __str__（{{unit}}）",
+     "mode": "stdout",
+     "params": {
+      "unit": [
+       "元",
+       "塊",
+       "NT$"
+      ],
+      "k": [
+       1,
+       2
+      ]
+     },
+     "prompt": "請定義類別 `Product`：`__init__(self, name, price)`，並定義 `__str__` 回傳「名稱 單價 單位」，例如單位是「元」時：滑鼠 350 元。\n本次單位是 {{unit}}（NT$ 時為 'NT$' 放在數字後面，格式同樣是「名稱 單價 單位」，用一個空白分隔）。\n主程式輸入 n，之後 n 行每行「名稱 單價」，請建立物件並用 print 印出。",
+     "starter": "class Product:\n    pass\n\nn = int(input())\nfor _ in range(n):\n    name, price = input().split()\n    p = Product(name, int(price))\n    print(p)\n",
+     "solution": "class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n    def __str__(self):\n        return self.name + ' ' + str(self.price) + ' {{unit}}'\n\nn = int(input())\nfor _ in range(n):\n    name, price = input().split()\n    p = Product(name, int(price))\n    print(p)\n",
+     "cases": [
+      "1\n滑鼠 350",
+      "2\n茶 25\n蛋餅 35",
+      "1\n鍵盤 1200",
+      "3\na 1\nb 2\nc 3"
+     ],
+     "hints": [
+      "在類別裡加上 def __str__(self):，並用 return 回傳字串。",
+      "數字要用 str() 轉成字串才能用 + 接起來。"
+     ],
+     "must_use": [
+      "ClassDef"
+     ],
+     "sample_in": "2\n茶 25\n蛋餅 35"
+    },
+    {
+     "id": "t3",
+     "title": "計數器類別（每次加 {{step}}）",
+     "mode": "func",
+     "func": "run",
+     "params": {
+      "step": [
+       1,
+       2,
+       5
+      ],
+      "start": [
+       0,
+       10
+      ]
+     },
+     "prompt": "請寫類別 `Counter`：`__init__(self)` 把 self.value 設成 {{start}}；方法 `click(self)` 把 value 加 {{step}}；方法 `get(self)` 回傳 value。\n下面的 `run(times)` 會建立計數器、按 times 次，並回傳 get() 的結果。",
+     "starter": "class Counter:\n    pass\n\ndef run(times):\n    c = Counter()\n    for _ in range(times):\n        c.click()\n    return c.get()\n",
+     "solution": "class Counter:\n    def __init__(self):\n        self.value = {{start}}\n    def click(self):\n        self.value += {{step}}\n    def get(self):\n        return self.value\n\ndef run(times):\n    c = Counter()\n    for _ in range(times):\n        c.click()\n    return c.get()\n",
+     "cases": [
+      "run(0)",
+      "run(1)",
+      "run(5)",
+      "run(100)"
+     ],
+     "hints": [
+      "在 __init__ 裡建立 self.value。",
+      "click 要修改 self.value，不需要 return。"
+     ],
+     "must_use": [
+      "ClassDef"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B08",
+   "title": "繼承與多型",
+   "minutes": 35,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 12 章；Python-100-Days Day 09",
+   "goals": [
+    "會用繼承讓子類別擁有父類別的功能",
+    "會用 super() 呼叫父類別，並覆寫（override）方法",
+    "了解多型，並會用 isinstance 判斷物件種類"
+   ],
+   "explain": [
+    {
+     "h": "繼承：站在前人的肩膀上",
+     "p": "員工、業務員、經理都有姓名和薪水，不用寫三次。先寫一個通用的父類別，再讓子類別用 `class 子(父):` 繼承，子類別自動擁有父類別所有的屬性與方法，還可以再加新功能。",
+     "code": "class Employee:\n    def __init__(self, name, salary):\n        self.name = name\n        self.salary = salary\n    def info(self):\n        return self.name + ' ' + str(self.salary)\n\nclass Manager(Employee):\n    pass\n\nprint(Manager('小明', 80000).info())"
+    },
+    {
+     "h": "super()：呼叫父類別",
+     "p": "子類別想加新屬性時，寫自己的 `__init__`，並用 `super().__init__(...)` 先讓父類別把共通的部分做好，不用重寫一遍。",
+     "code": "class Manager(Employee):\n    def __init__(self, name, salary, bonus):\n        super().__init__(name, salary)\n        self.bonus = bonus\n    def total(self):\n        return self.salary + self.bonus\n\nm = Manager('小華', 80000, 20000)\nprint(m.total())"
+    },
+    {
+     "h": "覆寫方法",
+     "p": "子類別定義一個和父類別同名的方法，就會覆蓋掉父類別的版本。需要保留原本行為時，可以在裡面用 `super().方法()` 再加料。",
+     "code": "class Animal:\n    def speak(self):\n        return '...'\nclass Dog(Animal):\n    def speak(self):\n        return '汪汪'\nclass Cat(Animal):\n    def speak(self):\n        return '喵喵'\nprint(Animal().speak(), Dog().speak(), Cat().speak())"
+    },
+    {
+     "h": "多型：同樣的呼叫，不同的結果",
+     "p": "不管拿到的是狗還是貓，只要呼叫 `.speak()`，每個物件就用自己的方式回應。程式只需要寫一個迴圈，之後新增物種也不用改迴圈。這就是多型。",
+     "code": "for a in [Dog(), Cat(), Animal()]:\n    print(a.speak())"
+    },
+    {
+     "h": "isinstance 判斷種類",
+     "p": "`isinstance(物件, 類別)` 檢查物件是不是該類別（或其子類別）的實體。注意子類別的物件對父類別也成立。`issubclass(子, 父)` 則是比較類別本身。",
+     "code": "d = Dog()\nprint(isinstance(d, Dog), isinstance(d, Animal), isinstance(d, Cat))\nprint(issubclass(Dog, Animal))"
+    }
+   ],
+   "demo": [
+    {
+     "title": "不同員工的薪資計算",
+     "code": "class Staff:\n    def __init__(self, name, base):\n        self.name = name\n        self.base = base\n    def pay(self):\n        return self.base\n\nclass Sales(Staff):\n    def __init__(self, name, base, sales):\n        super().__init__(name, base)\n        self.sales = sales\n    def pay(self):\n        return self.base + round(self.sales * 0.05)\n\nfor s in [Staff('小明', 30000), Sales('小華', 28000, 200000)]:\n    print(s.name, s.pay())\n"
+    },
+    {
+     "title": "isinstance 的應用",
+     "code": "class Shape: pass\nclass Circle(Shape): pass\nclass Square(Shape): pass\nitems = [Circle(), Square(), Circle(), 5]\nprint(sum(1 for x in items if isinstance(x, Circle)))\nprint(sum(1 for x in items if isinstance(x, Shape)))\n"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "形狀面積（{{shape}}）",
+     "mode": "func",
+     "func": "calc",
+     "params": {
+      "shape": [
+       "圓形",
+       "正方形",
+       "長方形",
+       "三角形"
+      ],
+      "k": [
+       1,
+       2
+      ]
+     },
+     "prompt": "請寫父類別 `Shape` 與子類別（本次：{{shape}}，類別名稱 `Item`）。父類別有方法 `area(self)` 回傳 0。子類別 `Item(Shape)` 的 `__init__(self, a, b)` 接收兩個數字，並覆寫 `area`：\n- 圓形：回傳 round(3.14 * a * a, 2)（b 忽略）\n- 正方形：回傳 a * a（b 忽略）\n- 長方形：回傳 a * b\n- 三角形：回傳 a * b / 2（底 a、高 b）\n下面 `calc(a, b)` 會建立 Item 並回傳 area()。",
+     "starter": "class Shape:\n    def area(self):\n        return 0\n\nclass Item(Shape):\n    pass\n\ndef calc(a, b):\n    return Item(a, b).area()\n",
+     "solution": "class Shape:\n    def area(self):\n        return 0\n\nclass Item(Shape):\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n    def area(self):\n        k = '{{shape}}'\n        if k == '圓形':\n            return round(3.14 * self.a * self.a, 2)\n        if k == '正方形':\n            return self.a * self.a\n        if k == '長方形':\n            return self.a * self.b\n        return self.a * self.b / 2\n\ndef calc(a, b):\n    return Item(a, b).area()\n",
+     "cases": [
+      "calc(3, 4)",
+      "calc(1, 1)",
+      "calc(10, 5)",
+      "calc(2.5, 2)"
+     ],
+     "hints": [
+      "子類別 class Item(Shape): 就繼承了 Shape。",
+      "在 Item 裡定義同名的 area 就會覆寫。",
+      "用 self.a、self.b 存起兩個數字。"
+     ],
+     "must_use": [
+      "ClassDef"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "薪資：經理加 {{bonus}} 獎金",
+     "mode": "func",
+     "func": "pays",
+     "params": {
+      "bonus": [
+       5000,
+       10000,
+       20000
+      ],
+      "who": [
+       "經理",
+       "主任"
+      ]
+     },
+     "prompt": "已有父類別 Staff（有 name、base 屬性，方法 pay() 回傳 base）。請寫子類別 `Boss(Staff)`：`__init__(self, name, base)` 用 super().__init__ 設定；覆寫 pay()，回傳父類別的 pay() 加 {{bonus}}。（職稱：{{who}}，僅供識別）\n`pays(base)` 會回傳 Boss('x', base).pay()。",
+     "starter": "class Staff:\n    def __init__(self, name, base):\n        self.name = name\n        self.base = base\n    def pay(self):\n        return self.base\n\nclass Boss(Staff):\n    pass\n\ndef pays(base):\n    return Boss('x', base).pay()\n",
+     "solution": "class Staff:\n    def __init__(self, name, base):\n        self.name = name\n        self.base = base\n    def pay(self):\n        return self.base\n\nclass Boss(Staff):\n    def __init__(self, name, base):\n        super().__init__(name, base)\n    def pay(self):\n        return super().pay() + {{bonus}}\n\ndef pays(base):\n    return Boss('x', base).pay()\n",
+     "cases": [
+      "pays(30000)",
+      "pays(0)",
+      "pays(65000)",
+      "pays(1)"
+     ],
+     "hints": [
+      "覆寫 pay：在 Boss 裡再寫一次 def pay(self)。",
+      "用 super().pay() 取得父類別的結果。"
+     ],
+     "must_use": [
+      "ClassDef"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "計算 {{target}} 的個數",
+     "mode": "func",
+     "func": "count",
+     "params": {
+      "target": [
+       "Dog",
+       "Cat",
+       "Animal"
+      ],
+      "k": [
+       1,
+       2
+      ]
+     },
+     "prompt": "已有類別 Animal、Dog(Animal)、Cat(Animal)。請寫函式 `count(items)`：items 是一串物件的 list，回傳其中「是 {{target}}（含其子類別）」的個數，用 isinstance 判斷。",
+     "starter": "class Animal: pass\nclass Dog(Animal): pass\nclass Cat(Animal): pass\n\ndef count(items):\n    return 0\n",
+     "solution": "class Animal: pass\nclass Dog(Animal): pass\nclass Cat(Animal): pass\n\ndef count(items):\n    n = 0\n    for x in items:\n        if isinstance(x, {{target}}):\n            n += 1\n    return n\n",
+     "cases": [
+      "count([Dog(), Cat(), Dog()])",
+      "count([])",
+      "count([Animal(), Cat()])",
+      "count([1, 'a', Dog()])"
+     ],
+     "hints": [
+      "isinstance(x, 類別) 會回傳 True 或 False。",
+      "子類別的物件對父類別也算 True。"
+     ],
+     "must_use": [
+      "call:isinstance"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B09",
+   "title": "模組與標準函式庫",
+   "minutes": 35,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 13 章；Python-100-Days Day 10",
+   "goals": [
+    "會用 import 與 from…import 載入模組",
+    "會用 math、random、datetime、statistics 解決常見問題",
+    "知道 random 要固定 seed 才能得到可重現的結果"
+   ],
+   "explain": [
+    {
+     "h": "模組：別人寫好的工具箱",
+     "p": "Python 內建了上百個模組，不用另外安裝，這叫標準函式庫。用 `import 模組名` 載入，之後用「模組名.功能」使用；也可以 `from 模組 import 功能` 直接取用，或用 `as` 取別名。",
+     "code": "import math\nfrom math import sqrt\nimport statistics as st\nprint(math.pi)\nprint(sqrt(81))\nprint(st.mean([1, 2, 3]))"
+    },
+    {
+     "h": "math：數學工具",
+     "p": "`math.sqrt` 開根號、`math.ceil` 無條件進位、`math.floor` 無條件捨去、`math.gcd` 最大公因數、`math.pi` 圓周率。算運費（不足一公斤以一公斤計）就要用 ceil。",
+     "code": "import math\nprint(math.ceil(2.1), math.floor(2.9))\nprint(math.gcd(12, 18))\nprint(round(math.pi * 5 ** 2, 2))"
+    },
+    {
+     "h": "random：隨機與固定種子",
+     "p": "`random.randint(a, b)` 隨機整數、`random.choice(list)` 隨機挑一個、`random.shuffle(list)` 洗牌、`random.sample(list, k)` 不重複抽 k 個。每次執行結果都不同。如果想讓結果可以重現（教學、測試），先呼叫 `random.seed(數字)` 固定種子。",
+     "code": "import random\nrandom.seed(7)\nprint(random.randint(1, 100))\nrandom.seed(7)\nprint(random.randint(1, 100))   # 和上一行一樣"
+    },
+    {
+     "h": "datetime：日期與時間",
+     "p": "`datetime.date(年, 月, 日)` 建立日期；兩個日期相減得到 `timedelta`，用 `.days` 取天數；加上 `timedelta(days=n)` 可以往後推幾天；`strftime` 轉成想要的文字格式；`weekday()` 回傳 0（週一）到 6（週日）。教學時請用固定日期，`date.today()` 每天結果都不一樣。",
+     "code": "from datetime import date, timedelta\nd = date(2026, 12, 8)\nprint(d + timedelta(days=30))\nprint((date(2027, 1, 1) - d).days)\nprint(d.strftime('%Y/%m/%d'), d.weekday())"
+    },
+    {
+     "h": "statistics：基本統計",
+     "p": "`statistics.mean` 平均、`median` 中位數、`mode` 眾數、`pstdev` 母體標準差、`stdev` 樣本標準差。做成績分析、銷售報表時，一行就搞定。",
+     "code": "import statistics\ns = [70, 80, 80, 90, 100]\nprint(statistics.mean(s), statistics.median(s), statistics.mode(s))"
+    }
+   ],
+   "demo": [
+    {
+     "title": "固定種子的抽獎",
+     "code": "import random\nrandom.seed(2026)\nmembers = ['小明', '小華', '阿美', '大雄', '靜香']\nprint(random.sample(members, 2))\nprint(random.choice(members))\n",
+     "note": "種子固定，每次都抽到同樣的人。"
+    },
+    {
+     "title": "日期計算",
+     "code": "from datetime import date, timedelta\nstart = date(2026, 1, 31)\nprint(start.strftime('%Y年%m月%d日'))\nprint('一百天後：', start + timedelta(days=100))\nprint('距離年底：', (date(2026, 12, 31) - start).days, '天')\n"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "固定種子 {{seed}} 的抽號碼",
+     "mode": "func",
+     "func": "draw",
+     "params": {
+      "seed": [
+       1,
+       7,
+       42,
+       2026
+      ],
+      "hi": [
+       10,
+       100
+      ]
+     },
+     "prompt": "請寫函式 `draw()`：先 `random.seed({{seed}})`，再回傳 `random.randint(1, {{hi}})` 的結果（只抽一次）。因為種子固定，每次結果相同。",
+     "starter": "import random\n\ndef draw():\n    return -1\n",
+     "solution": "import random\n\ndef draw():\n    random.seed({{seed}})\n    return random.randint(1, {{hi}})\n",
+     "cases": [
+      "draw()",
+      "draw()",
+      "draw()",
+      "draw()"
+     ],
+     "hints": [
+      "要先 import random。",
+      "random.seed(數字) 要放在 randint 之前，且放在函式裡面。"
+     ],
+     "must_use": [
+      "import:random"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "{{n}} 天之後是幾月幾日",
+     "mode": "stdout",
+     "params": {
+      "n": [
+       7,
+       30,
+       100,
+       365
+      ]
+     },
+     "prompt": "輸入一個日期 YYYY-MM-DD（例如 2026-12-08），請印出它 {{n}} 天之後的日期，格式也是 YYYY-MM-DD。\n（用 datetime.date 與 timedelta。）",
+     "starter": "from datetime import date, timedelta\ny, m, d = map(int, input().split('-'))\nprint(date(y, m, d))\n",
+     "solution": "from datetime import date, timedelta\ny, m, d = map(int, input().split('-'))\nprint(date(y, m, d) + timedelta(days={{n}}))\n",
+     "cases": [
+      "2026-12-08",
+      "2026-02-20",
+      "2028-02-28",
+      "2026-12-31",
+      "2027-01-01"
+     ],
+     "hints": [
+      "split('-') 把字串拆成年月日，再用 int 轉整數。",
+      "date(y, m, d) + timedelta(days=n) 就是 n 天後。",
+      "直接 print 日期物件就是 YYYY-MM-DD 格式。"
+     ],
+     "must_use": [
+      "import:datetime"
+     ],
+     "sample_in": "2026-12-08"
+    },
+    {
+     "id": "t3",
+     "title": "成績的{{stat}}",
+     "mode": "stdout",
+     "params": {
+      "stat": [
+       "平均",
+       "中位數",
+       "眾數",
+       "母體標準差"
+      ],
+      "digits": [
+       1,
+       2
+      ]
+     },
+     "prompt": "第一行輸入一串成績（空白分隔的整數）。請用 statistics 模組算出{{stat}}，用 round(值, {{digits}}) 四捨五入後印出。\n（平均 mean、中位數 median、眾數 mode、母體標準差 pstdev）",
+     "starter": "import statistics\nscores = list(map(int, input().split()))\nprint(0)\n",
+     "solution": "import statistics\nscores = list(map(int, input().split()))\nfn = {'平均': statistics.mean, '中位數': statistics.median, '眾數': statistics.mode, '母體標準差': statistics.pstdev}['{{stat}}']\nprint(round(fn(scores), {{digits}}))\n",
+     "cases": [
+      "70 80 80 90 100",
+      "60 65 70",
+      "100",
+      "50 50 60 60 70",
+      "88 92 75 60"
+     ],
+     "hints": [
+      "statistics 裡有 mean、median、mode、pstdev。",
+      "round(數字, 位數) 控制小數位數。"
+     ],
+     "must_use": [
+      "import:statistics"
+     ],
+     "sample_in": "70 80 80 90 100"
+    },
+    {
+     "id": "t4",
+     "title": "運費：每 {{kg}} 公斤算一級",
+     "mode": "func",
+     "func": "freight",
+     "params": {
+      "kg": [
+       1,
+       2,
+       5
+      ],
+      "unit": [
+       10,
+       30
+      ]
+     },
+     "prompt": "請寫函式 `freight(w)`：貨物重 w 公斤，每 {{kg}} 公斤（不足也算一級）收 {{unit}} 元。回傳運費。用 math.ceil。\n例如 kg=2、unit=10，w=5 → 3 級 → 30。",
+     "starter": "import math\n\ndef freight(w):\n    return 0\n",
+     "solution": "import math\n\ndef freight(w):\n    return math.ceil(w / {{kg}}) * {{unit}}\n",
+     "cases": [
+      "freight(1)",
+      "freight(5)",
+      "freight(2.5)",
+      "freight(10)"
+     ],
+     "hints": [
+      "w / kg 再 math.ceil 就是級數。",
+      "級數乘上每級的價格。"
+     ],
+     "must_use": [
+      "import:math"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B10",
+   "title": "檔案讀寫",
+   "minutes": 35,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 14 章；Python-100-Days Day 11",
+   "goals": [
+    "會用 open() 搭配 with 讀寫文字檔",
+    "分清楚 r、w、a 三種模式，會指定 encoding='utf-8'",
+    "會用 read、readline、readlines、逐行走訪讀取內容"
+   ],
+   "explain": [
+    {
+     "h": "open 與 with",
+     "p": "`open(檔名, 模式, encoding='utf-8')` 開啟檔案。模式：`'r'` 讀（預設）、`'w'` 寫（會清空舊內容！）、`'a'` 在尾端附加。最佳做法是用 `with open(...) as f:`，離開縮排區塊時會自動關檔，即使中途出錯也一樣。",
+     "code": "with open('hello.txt', 'w', encoding='utf-8') as f:\n    f.write('哈囉\\n')\n    f.write('第二行\\n')"
+    },
+    {
+     "h": "為什麼要 encoding='utf-8'",
+     "p": "中文字要靠編碼存成位元組。Windows 預設不一定是 UTF-8，讀寫時如果沒有指定，可能出現亂碼或錯誤。養成習慣：開文字檔一律加 `encoding='utf-8'`。"
+    },
+    {
+     "h": "讀取：read、readline、走訪",
+     "p": "`f.read()` 一次讀全部成一個字串；`f.readline()` 一次讀一行；`f.readlines()` 全部行放進 list。最常用的是直接 `for line in f:` 逐行處理，檔案再大也不佔記憶體。每一行結尾有換行符號 `\\n`，可用 `.strip()` 去掉。",
+     "code": "with open('hello.txt', encoding='utf-8') as f:\n    for line in f:\n        print(line.strip())"
+    },
+    {
+     "h": "寫入的細節",
+     "p": "`write()` 不會自動換行，要自己加 `\\n`；`writelines()` 可以一次寫一個 list，但同樣不會幫你加換行。用 `'w'` 開檔會清空舊資料，要保留舊資料請用 `'a'`。也可以用 `print(..., file=f)` 寫入，它會自動換行。",
+     "code": "rows = ['茶,25', '咖啡,55']\nwith open('menu.txt', 'w', encoding='utf-8') as f:\n    for r in rows:\n        print(r, file=f)"
+    },
+    {
+     "h": "在程式裡自己準備檔案",
+     "p": "練習時不想依賴電腦上的檔案，可以先寫檔，再讀回來。要找暫存資料夾可用 `tempfile` 模組（用完自動刪除），不會弄亂你的資料。實務上也要注意：檔案不存在時 `open` 會出現 `FileNotFoundError`，下一課的例外處理就能處理它。",
+     "code": "import tempfile, os\nwith tempfile.TemporaryDirectory() as d:\n    path = os.path.join(d, 'a.txt')\n    with open(path, 'w', encoding='utf-8') as f:\n        f.write('測試')\n    with open(path, encoding='utf-8') as f:\n        print(f.read())"
+    }
+   ],
+   "demo": [
+    {
+     "title": "寫入再讀出銷售紀錄",
+     "code": "import tempfile, os\nwith tempfile.TemporaryDirectory() as d:\n    path = os.path.join(d, 'sales.txt')\n    with open(path, 'w', encoding='utf-8') as f:\n        f.write('茶,25\\n')\n        f.write('蛋餅,35\\n')\n    total = 0\n    with open(path, encoding='utf-8') as f:\n        for line in f:\n            name, price = line.strip().split(',')\n            total += int(price)\n    print('合計', total)\n"
+    },
+    {
+     "title": "附加模式 a",
+     "code": "import tempfile, os\nwith tempfile.TemporaryDirectory() as d:\n    path = os.path.join(d, 'log.txt')\n    for text in ['第一次', '第二次']:\n        with open(path, 'a', encoding='utf-8') as f:\n            f.write(text + '\\n')\n    with open(path, encoding='utf-8') as f:\n        print(f.read())\n"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "寫入 {{n}} 行再讀回行數",
+     "mode": "stdout",
+     "params": {
+      "n": [
+       3,
+       5,
+       10
+      ],
+      "word": [
+       "行",
+       "筆"
+      ]
+     },
+     "prompt": "請用 with open 把「第1{{word}}」到「第{{n}}{{word}}」依序寫進暫存檔，每個一行（例如 n=3：第1{{word}}、第2{{word}}、第3{{word}}），再讀回來，印出「共 n 行」以及最後一行的內容，格式：\n共 {{n}} 行\n最後：第{{n}}{{word}}\n（程式已幫你準備好暫存資料夾與路徑 path。）",
+     "starter": "import tempfile, os\nwith tempfile.TemporaryDirectory() as d:\n    path = os.path.join(d, 'a.txt')\n    # 寫檔、再讀檔\n    print('共 0 行')\n",
+     "solution": "import tempfile, os\nwith tempfile.TemporaryDirectory() as d:\n    path = os.path.join(d, 'a.txt')\n    with open(path, 'w', encoding='utf-8') as f:\n        for i in range(1, {{n}} + 1):\n            f.write('第' + str(i) + '{{word}}\\n')\n    with open(path, encoding='utf-8') as f:\n        lines = f.read().splitlines()\n    print('共 ' + str(len(lines)) + ' 行')\n    print('最後：' + lines[-1])\n",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "先用 'w' 模式寫入，每次 write 結尾加 \\n。",
+      "再用預設的 'r' 模式讀回來，read().splitlines() 可得到每一行。"
+     ],
+     "must_use": [
+      "With"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "把輸入的資料存檔並算{{what}}",
+     "mode": "stdout",
+     "params": {
+      "what": [
+       "總和",
+       "最大值",
+       "平均（取整數部分）"
+      ],
+      "z": [
+       1,
+       2
+      ]
+     },
+     "prompt": "第一行輸入筆數 n，接下來 n 行各一個整數。請先把這 n 個整數一行一個寫進暫存檔，再從檔案讀回來，印出它們的{{what}}。\n（總和 sum；最大值 max；平均 sum // n）",
+     "starter": "import tempfile, os\nn = int(input())\nnums = [int(input()) for _ in range(n)]\nwith tempfile.TemporaryDirectory() as d:\n    path = os.path.join(d, 'n.txt')\n    # 寫入 nums，再讀回來\n    print(0)\n",
+     "solution": "import tempfile, os\nn = int(input())\nnums = [int(input()) for _ in range(n)]\nwith tempfile.TemporaryDirectory() as d:\n    path = os.path.join(d, 'n.txt')\n    with open(path, 'w', encoding='utf-8') as f:\n        for x in nums:\n            f.write(str(x) + '\\n')\n    with open(path, encoding='utf-8') as f:\n        got = [int(line) for line in f]\n    r = {'總和': sum(got), '最大值': max(got), '平均（取整數部分）': sum(got) // len(got)}['{{what}}']\n    print(r)\n",
+     "cases": [
+      "3\n10\n20\n30",
+      "1\n5",
+      "4\n-1\n-2\n8\n9",
+      "2\n100\n99"
+     ],
+     "hints": [
+      "寫檔時 write 只能寫字串，要用 str() 轉換。",
+      "讀回來之後再用 int() 轉成整數。"
+     ],
+     "must_use": [
+      "With"
+     ],
+     "sample_in": "3\n10\n20\n30"
+    },
+    {
+     "id": "t3",
+     "title": "附加模式：記錄 {{who}} 的登入",
+     "mode": "stdout",
+     "params": {
+      "who": [
+       "小明",
+       "小華",
+       "阿美"
+      ],
+      "times": [
+       2,
+       3
+      ]
+     },
+     "prompt": "請用 'a'（附加）模式在暫存檔裡寫入 {{times}} 次「{{who}} 登入」，每次一行（每次都重新 open 一次）。最後讀回整個檔案，印出總共幾行，格式：行數：數字。",
+     "starter": "import tempfile, os\nwith tempfile.TemporaryDirectory() as d:\n    path = os.path.join(d, 'log.txt')\n    # 重複 times 次附加寫入\n    print('行數：0')\n",
+     "solution": "import tempfile, os\nwith tempfile.TemporaryDirectory() as d:\n    path = os.path.join(d, 'log.txt')\n    for _ in range({{times}}):\n        with open(path, 'a', encoding='utf-8') as f:\n            f.write('{{who}} 登入\\n')\n    with open(path, encoding='utf-8') as f:\n        print('行數：' + str(len(f.readlines())))\n",
+     "cases": [
+      ""
+     ],
+     "hints": [
+      "附加模式的字串是 'a'。",
+      "每一次迴圈都用 with open(path, 'a', ...) 開檔。"
+     ],
+     "must_use": [
+      "With",
+      "For"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B11",
+   "title": "例外處理",
+   "minutes": 30,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 15 章；Python-100-Days Day 12",
+   "goals": [
+    "了解程式出錯時會丟出例外，用 try/except 接住",
+    "會用 else、finally 與多個 except",
+    "會用 raise 主動丟出例外，認識常見錯誤型態"
+   ],
+   "explain": [
+    {
+     "h": "例外是什麼",
+     "p": "程式執行時遇到無法處理的狀況（除以 0、把 'abc' 轉成整數、找不到檔案…）就會「丟出例外」並中止。如果不處理，整個程式就當機；用 `try/except` 接住它，就能顯示友善訊息、讓程式繼續跑。",
+     "code": "try:\n    n = int('abc')\nexcept ValueError:\n    print('請輸入數字')\nprint('程式繼續')"
+    },
+    {
+     "h": "常見錯誤型態",
+     "p": "`ValueError` 值不合（int('abc')）、`TypeError` 型態不合（'a' + 1）、`ZeroDivisionError` 除以 0、`KeyError` 字典沒有這個鍵、`IndexError` 索引超出範圍、`FileNotFoundError` 檔案不存在。看到錯誤訊息先認出型態，就知道往哪裡找。",
+     "code": "for f in [lambda: 1 / 0, lambda: [1][5], lambda: {}['a']]:\n    try:\n        f()\n    except Exception as e:\n        print(type(e).__name__)"
+    },
+    {
+     "h": "多個 except、else、finally",
+     "p": "可以寫多個 `except` 分別處理不同錯誤，用 `except (A, B)` 一次接多種，`except Exception as e` 可取得錯誤訊息。`else` 區塊在「沒有出錯」時執行；`finally` 不論有沒有出錯都會執行，適合收尾（關檔、釋放資源）。",
+     "code": "def div(a, b):\n    try:\n        r = a / b\n    except ZeroDivisionError:\n        print('不能除以 0')\n        return None\n    else:\n        print('計算成功')\n        return r\n    finally:\n        print('結束')\n\nprint(div(6, 3))\nprint(div(1, 0))"
+    },
+    {
+     "h": "raise：主動丟出例外",
+     "p": "資料不合理時，函式可以主動用 `raise 例外型態('訊息')` 丟出例外，呼叫的人再決定怎麼處理。這比悄悄回傳奇怪的值更安全。",
+     "code": "def check_age(age):\n    if age < 0:\n        raise ValueError('年齡不能是負數')\n    return age\n\ntry:\n    check_age(-5)\nexcept ValueError as e:\n    print('錯誤：', e)"
+    },
+    {
+     "h": "好的習慣",
+     "p": "只接你預期會發生、也知道怎麼處理的錯誤；不要寫光桿的 `except:` 把所有錯都吞掉，那會讓真正的 bug 找不到。使用者輸入、檔案、網路是最容易出錯的三個地方，最需要 try。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "安全的輸入整數",
+     "code": "def to_int(text, default=0):\n    try:\n        return int(text)\n    except ValueError:\n        return default\n\nprint(to_int('42'), to_int('abc'), to_int('', -1))\n"
+    },
+    {
+     "title": "多種錯誤分別處理",
+     "code": "data = {'茶': 25}\nfor key, div in [('茶', 5), ('咖啡', 5), ('茶', 0)]:\n    try:\n        print(data[key] / div)\n    except KeyError:\n        print('沒有這個品項')\n    except ZeroDivisionError:\n        print('份數不能是 0')\n"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "安全除法（錯誤回傳 {{err}}）",
+     "mode": "func",
+     "func": "safe_div",
+     "params": {
+      "err": [
+       "'錯誤'",
+       "-1",
+       "0",
+       "None"
+      ],
+      "k": [
+       1,
+       2
+      ]
+     },
+     "prompt": "請寫函式 `safe_div(a, b)`：回傳 a / b；如果 b 是 0，改回傳 {{err}}。必須使用 try/except 處理 ZeroDivisionError。",
+     "starter": "def safe_div(a, b):\n    return a / b\n",
+     "solution": "def safe_div(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return {{err}}\n",
+     "cases": [
+      "safe_div(10, 2)",
+      "safe_div(1, 0)",
+      "safe_div(0, 5)",
+      "safe_div(-9, 3)"
+     ],
+     "hints": [
+      "把可能出錯的 a / b 放進 try。",
+      "except ZeroDivisionError: 後面 return 題目指定的值。"
+     ],
+     "must_use": [
+      "Try"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "統計能轉成數字的項目",
+     "mode": "stdout",
+     "params": {
+      "label": [
+       "有效",
+       "成功"
+      ],
+      "bad": [
+       "無效",
+       "失敗"
+      ]
+     },
+     "prompt": "輸入一行用空白分隔的文字，每一段都試著用 int() 轉成整數。請用 try/except ValueError，印出兩行：\n{{label}}：能轉成整數的個數\n{{bad}}：不能轉的個數\n（冒號直接接數字）\n例如輸入 12 abc 7 x9 → 「{{label}}：2」「{{bad}}：2」",
+     "starter": "words = input().split()\nok = 0\nbad = 0\nprint('{{label}}：' + str(ok))\nprint('{{bad}}：' + str(bad))\n",
+     "solution": "words = input().split()\nok = 0\nbad = 0\nfor w in words:\n    try:\n        int(w)\n        ok += 1\n    except ValueError:\n        bad += 1\nprint('{{label}}：' + str(ok))\nprint('{{bad}}：' + str(bad))\n",
+     "cases": [
+      "12 abc 7 x9",
+      "1 2 3",
+      "a b",
+      "-5 3.5 0",
+      "100"
+     ],
+     "hints": [
+      "用 for 逐一處理每一段文字。",
+      "int(w) 成功就 ok += 1，在 except ValueError 裡 bad += 1。",
+      "注意 3.5 用 int() 也會 ValueError。"
+     ],
+     "must_use": [
+      "Try"
+     ],
+     "sample_in": "12 abc 7 x9"
+    },
+    {
+     "id": "t3",
+     "title": "年齡檢查（上限 {{hi}}）",
+     "mode": "func",
+     "func": "try_age",
+     "params": {
+      "hi": [
+       100,
+       120,
+       150
+      ],
+      "low": [
+       0,
+       1
+      ]
+     },
+     "prompt": "請寫函式 `check_age(age)`：若 age 小於 {{low}} 或大於 {{hi}}，用 raise 丟出 ValueError('年齡不合理')；否則回傳 age。\n下面的 `try_age(age)` 已寫好，它會呼叫 check_age 並把例外轉成文字。",
+     "starter": "def check_age(age):\n    return age\n\ndef try_age(age):\n    try:\n        return check_age(age)\n    except ValueError as e:\n        return '錯誤：' + str(e)\n",
+     "solution": "def check_age(age):\n    if age < {{low}} or age > {{hi}}:\n        raise ValueError('年齡不合理')\n    return age\n\ndef try_age(age):\n    try:\n        return check_age(age)\n    except ValueError as e:\n        return '錯誤：' + str(e)\n",
+     "cases": [
+      "try_age(30)",
+      "try_age(-1)",
+      "try_age(0)",
+      "try_age(200)",
+      "try_age({{hi}})"
+     ],
+     "hints": [
+      "條件是小於下限或大於上限，用 or 連接。",
+      "raise ValueError('年齡不合理') 就會丟出例外。"
+     ],
+     "must_use": [
+      "Raise"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B12",
+   "title": "正規表達式 re",
+   "minutes": 35,
+   "source": "史上最強 Python 入門邁向頂尖高手之路王者歸來 第 16 章；Python-100-Days Day 12",
+   "goals": [
+    "會用 re.search、re.findall、re.sub、re.fullmatch",
+    "認識常用符號：\\d \\w \\s . * + ? {n} [] ^ $",
+    "會寫手機號碼、Email、統一編號的驗證規則"
+   ],
+   "explain": [
+    {
+     "h": "正規表達式：描述文字的「樣子」",
+     "p": "正規表達式（regex）是用一小串符號描述「一種文字的樣子」，例如「09 開頭、後面 8 個數字」。用 `import re` 使用。建議規則字串前面加 `r`（原始字串），反斜線才不會被 Python 先處理掉。",
+     "code": "import re\nm = re.search(r'\\d+', '訂單 A1024 共 3 件')\nprint(m.group())     # 1024\nprint(re.search(r'\\d+', '沒有數字'))   # None"
+    },
+    {
+     "h": "常用符號速查",
+     "p": "`\\d` 數字、`\\w` 字母數字底線、`\\s` 空白、`.` 任何字（換行除外）；數量：`*` 零個以上、`+` 一個以上、`?` 零或一個、`{8}` 剛好 8 個、`{2,4}` 2 到 4 個；`[abc]` 其中一個字、`[0-9]` 範圍；`^` 開頭、`$` 結尾；`|` 或；`( )` 分組。"
+    },
+    {
+     "h": "search、findall、fullmatch",
+     "p": "`re.search(規則, 文字)` 找第一個符合的，找不到是 `None`，找到用 `.group()` 取內容；`re.findall` 回傳所有符合的 list；`re.fullmatch` 要求「整段文字」都符合，最適合做格式驗證。",
+     "code": "import re\ntext = '客服 0912-345-678，備用 0987654321'\nprint(re.findall(r'09\\d{2}-?\\d{3}-?\\d{3}', text))\nprint(bool(re.fullmatch(r'\\d{8}', '12345678')))"
+    },
+    {
+     "h": "sub：找到就取代",
+     "p": "`re.sub(規則, 取代文字, 原文)` 把符合的部分全部換掉。常用來遮蔽個資、清理多餘空白。規則裡的括號分組可以在取代文字用 `\\1`、`\\2` 引用。",
+     "code": "import re\nprint(re.sub(r'\\s+', ' ', '台北   市    信義區'))\nprint(re.sub(r'(09\\d{2})\\d{3}(\\d{3})', r'\\1***\\2', '0912345678'))"
+    },
+    {
+     "h": "三個商用範例規則",
+     "p": "台灣手機：`09\\d{8}`（可允許連字號：`09\\d{2}-?\\d{3}-?\\d{3}`）。\nEmail：`[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+`（簡易版，涵蓋大部分情況）。\n統一編號：8 位數字 `\\d{8}`（正式還有檢查碼，這裡只驗格式）。\n提醒：正規表達式只檢查「格式」，不代表這個號碼真的存在。"
+    }
+   ],
+   "demo": [
+    {
+     "title": "從文字抓出所有 Email",
+     "code": "import re\ntext = '聯絡 a.b@shop.com.tw 或 service@test.org，不要寄到 abc@ 或 @x.com'\nprint(re.findall(r'[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+', text))\n"
+    },
+    {
+     "title": "遮蔽手機號碼",
+     "code": "import re\ns = '王小姐 0912345678，李先生 0987654321'\nprint(re.sub(r'(09\\d{2})\\d{3}(\\d{3})', r'\\1***\\2', s))\n"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "從文字中找出所有{{kind}}",
+     "mode": "func",
+     "func": "find_all",
+     "params": {
+      "kind": [
+       "手機",
+       "Email",
+       "統編",
+       "數字"
+      ],
+      "z": [
+       1,
+       2
+      ]
+     },
+     "prompt": "請寫函式 `find_all(text)`，用 re.findall 回傳 text 中所有「{{kind}}」的 list。規則：\n- 手機：09 開頭加 8 個數字（不含連字號）：09\\d{8}\n- Email：[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\n- 統編：剛好 8 位數字，前後不能還有數字：(?<!\\d)\\d{8}(?!\\d)\n- 數字：連續的數字 \\d+\n（提示的規則可直接使用；findall 的規則中不要有會捕捉的括號，用 (?: ) 即可。）",
+     "starter": "import re\n\ndef find_all(text):\n    return []\n",
+     "solution": "import re\n\ndef find_all(text):\n    pats = {'手機': r'09\\d{8}', 'Email': r'[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+', '統編': r'(?<!\\d)\\d{8}(?!\\d)', '數字': r'\\d+'}\n    return re.findall(pats['{{kind}}'], text)\n",
+     "cases": [
+      "find_all('電話 0912345678 與 0987654321，統編 12345678')",
+      "find_all('寄到 a@b.com 或 x.y@z.org.tw')",
+      "find_all('沒有任何東西')",
+      "find_all('訂單 A1024 共 3 件，統編 87654321')"
+     ],
+     "hints": [
+      "先 import re。",
+      "把題目給的規則字串放進 re.findall(規則, text)，規則前面加 r。"
+     ],
+     "must_use": [
+      "import:re"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "把{{what}}換成「{{ch}}」",
+     "mode": "stdout",
+     "params": {
+      "what": [
+       "數字",
+       "空白",
+       "英文字母"
+      ],
+      "ch": [
+       "*",
+       "#"
+      ]
+     },
+     "prompt": "輸入一行文字，請用 re.sub 把其中所有的{{what}}（每一個字元）換成「{{ch}}」，印出結果。\n- 數字：\\d　空白：\\s　英文字母：[A-Za-z]\n例如：數字換成 * ：Tel 0912 → Tel ****",
+     "starter": "import re\ntext = input()\nprint(text)\n",
+     "solution": "import re\ntext = input()\npat = {'數字': r'\\d', '空白': r'\\s', '英文字母': r'[A-Za-z]'}['{{what}}']\nprint(re.sub(pat, '{{ch}}', text))\n",
+     "cases": [
+      "Tel 0912 345",
+      "abc 123 xyz",
+      "沒有符合",
+      "A1 B2 C3"
+     ],
+     "hints": [
+      "re.sub(規則, 取代文字, 原文) 會回傳新字串。",
+      "規則字串用 r'\\d' 這種原始字串寫法。"
+     ],
+     "must_use": [
+      "import:re"
+     ],
+     "sample_in": "Tel 0912 345"
+    },
+    {
+     "id": "t3",
+     "title": "驗證{{kind}}格式",
+     "mode": "stdout",
+     "params": {
+      "kind": [
+       "統一編號",
+       "手機號碼",
+       "Email"
+      ],
+      "z": [
+       1,
+       2
+      ]
+     },
+     "prompt": "第一行輸入筆數 n，之後 n 行各一個字串。請用 re.fullmatch 判斷每一個是否為合法的{{kind}}格式，合法印「合法」，否則印「不合法」。\n- 統一編號：剛好 8 位數字\n- 手機號碼：09 開頭加 8 個數字（共 10 碼，不含連字號）\n- Email：[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+",
+     "starter": "import re\nn = int(input())\nfor _ in range(n):\n    s = input()\n    print('不合法')\n",
+     "solution": "import re\npat = {'統一編號': r'\\d{8}', '手機號碼': r'09\\d{8}', 'Email': r'[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+'}['{{kind}}']\nn = int(input())\nfor _ in range(n):\n    s = input()\n    print('合法' if re.fullmatch(pat, s) else '不合法')\n",
+     "cases": [
+      "4\n12345678\n1234567\n123456789\nabcdefgh",
+      "3\n0912345678\n091234567\n0812345678",
+      "3\na@b.com\n@b.com\nabc@d",
+      "2\na.b+c@x.y.tw\n09123456a8"
+     ],
+     "hints": [
+      "fullmatch 要求整個字串都符合。",
+      "找到回傳物件（真），找不到回傳 None（假）。",
+      "不同類型的規則在題目有給。"
+     ],
+     "must_use": [
+      "import:re"
+     ],
+     "sample_in": "4\n12345678\n1234567\n123456789\nabcdefgh"
+    }
+   ]
+  }
+ ]
+}

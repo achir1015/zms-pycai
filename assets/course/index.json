@@ -1,0 +1,10 @@
+{
+  "parts": [
+    { "id": "A", "file": "A_basic1.json", "icon": "🐍", "title": "基礎篇（上）：從零開始", "desc": "print、變數、資料型態、輸入輸出、if、串列、字串、迴圈" },
+    { "id": "B", "file": "B_basic2.json", "icon": "🧱", "title": "基礎篇（下）：資料結構與函式", "desc": "元組、字典、集合、函式、類別與繼承、模組、檔案、例外處理、正規表達式" },
+    { "id": "C", "file": "C_advanced.json", "icon": "🚀", "title": "進階篇：寫出好程式", "desc": "生成式、排序技巧、collections、JSON／CSV、演算法、遞迴、裝飾器" },
+    { "id": "D", "file": "D_patterns.json", "icon": "🏛️", "title": "設計模式篇：AI 系統的架構", "desc": "單例、工廠、策略、觀察者、裝飾者、管線、轉接器、建造者" },
+    { "id": "E", "file": "E_finance.json", "icon": "💰", "title": "財務會計應用篇", "desc": "複利、貸款攤還、債券、折舊、NPV、IRR、WACC、財務比率、薪資計算" },
+    { "id": "F", "file": "F_aieye.json", "icon": "👁️", "title": "AI 之眼篇：電腦視覺的數學", "desc": "像素陣列、關鍵點距離、眼睛長寬比、角度、手勢判斷、動作計數" }
+  ]
+}

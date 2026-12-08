@@ -1,0 +1,1403 @@
+{
+ "part": "F",
+ "lessons": [
+  {
+   "id": "F01",
+   "title": "影像就是數字陣列",
+   "minutes": 30,
+   "source": "AI 之眼：幻影操控、變臉、唇語、美妝、手勢、肢體、表情偵測、人臉辨識 Python 創意實戰 第 2 章",
+   "goals": [
+    "知道影像是由像素組成的巢狀串列",
+    "會用加權公式把彩色轉灰階、用門檻值做二值化",
+    "會調整亮度並把結果限制在 0~255"
+   ],
+   "explain": [
+    {
+     "h": "AI 眼睛看到的其實是數字",
+     "p": "不管是人臉辨識、手勢偵測還是幻影操控，電腦一開始拿到的都只是一大堆數字。一張影像被切成很多小格子叫「像素」，每個像素用數字表示亮度或顏色。灰階影像每個像素是 0（全黑）到 255（全白）的整數；彩色影像每個像素有 (R, G, B) 三個數字。"
+    },
+    {
+     "h": "用巢狀串列表示小影像",
+     "p": "二維陣列就是「串列裡面放串列」：外層一個元素代表一列（row），內層一個元素代表那一列的一個像素。讀取第 y 列第 x 行的像素要寫 `img[y][x]`，注意是先列後行。",
+     "code": "img = [\n    [0, 50, 100],\n    [150, 200, 255],\n]\nprint(len(img), len(img[0]))   # 高 2、寬 3\nprint(img[1][2])               # 第 1 列第 2 行 = 255"
+    },
+    {
+     "h": "彩色轉灰階與二值化",
+     "p": "人眼對綠色最敏感、對藍色最不敏感，所以灰階不是三個數字直接平均，而是加權：`gray = 0.299*R + 0.587*G + 0.114*B`。二值化則是設一個門檻值，亮度大於等於門檻的像素變成 255（白），其餘變成 0（黑），常用來把物體從背景分離出來。"
+    },
+    {
+     "h": "調整亮度要記得限制範圍",
+     "p": "亮度調整就是每個像素加上（或減去）一個數字，但像素只能在 0~255 之間，加完超過 255 要壓回 255，低於 0 要壓回 0，這個動作叫做「飽和」或「截斷」（clip）。用 `min(255, max(0, v))` 就能做到。"
+    },
+    {
+     "h": "實際用 OpenCV 時長怎樣",
+     "p": "OpenCV 會把影像讀成 NumPy 陣列，上面這些計算都有現成的函式。以下程式只是展示，練習環境沒有安裝 OpenCV，不會被執行。注意 OpenCV 預設的顏色順序是 BGR，不是 RGB。",
+     "code": "import cv2\nimg = cv2.imread('face.jpg')                 # 讀成 高x寬x3 的陣列（BGR）\ngray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)  # 轉灰階\n_, bw = cv2.threshold(gray, 128, 255, cv2.THRESH_BINARY)  # 二值化\nbright = cv2.convertScaleAbs(img, alpha=1, beta=40)       # 亮度 +40（自動截斷）"
+    }
+   ],
+   "demo": [
+    {
+     "title": "彩色轉灰階再二值化",
+     "code": "pixels = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (200, 200, 200)]\nfor r, g, b in pixels:\n    gray = 0.299 * r + 0.587 * g + 0.114 * b\n    bw = 255 if gray >= 128 else 0\n    print((r, g, b), '灰階', round(gray, 1), '二值', bw)",
+     "note": "同樣是最亮的 255，綠色轉成灰階後比紅、藍都亮。"
+    },
+    {
+     "title": "亮度調整並截斷",
+     "code": "img = [[0, 100, 200], [250, 255, 30]]\ndelta = 60\nout = [[min(255, max(0, p + delta)) for p in row] for row in img]\nfor row in out:\n    print(row)",
+     "note": "超過 255 的像素都被壓回 255。"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "彩色轉灰階（小數 {{nd}} 位）",
+     "mode": "func",
+     "func": "gray",
+     "params": {
+      "nd": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "prompt": "請寫函式 `gray(r, g, b)`，參數是紅、綠、藍三個 0~255 的數字，回傳灰階值：\n0.299*r + 0.587*g + 0.114*b\n用 round(結果, {{nd}}) 四捨五入到小數 {{nd}} 位。\n\n例：gray(255, 255, 255) 回傳 255（約）。",
+     "starter": "def gray(r, g, b):\n    # 加權平均後四捨五入\n    return None\n",
+     "solution": "def gray(r, g, b):\n    return round(0.299 * r + 0.587 * g + 0.114 * b, {{nd}})\n",
+     "cases": [
+      "gray(255, 0, 0)",
+      "gray(0, 255, 0)",
+      "gray(0, 0, 255)",
+      "gray(255, 255, 255)",
+      "gray(0, 0, 0)",
+      "gray(120, 200, 80)"
+     ],
+     "hints": [
+      "三個顏色各自乘上不同的係數再相加。",
+      "係數依序是 0.299、0.587、0.114。",
+      "最後用 round(算式, 位數) 包起來再 return。"
+     ],
+     "float_tol": 0.001
+    },
+    {
+     "id": "t2",
+     "title": "二值化（白色用 {{hi}}）",
+     "mode": "func",
+     "func": "binarize",
+     "params": {
+      "th": [
+       100,
+       128,
+       150,
+       200
+      ],
+      "hi": [
+       1,
+       255
+      ]
+     },
+     "prompt": "請寫函式 `binarize(img, th)`，img 是灰階影像（巢狀串列，每個元素 0~255）。像素 >= th 的換成 {{hi}}，其餘換成 0，回傳同樣大小的新巢狀串列（不要改到原本的 img）。\n\n例：binarize([[10, 200]], 100) 回傳 [[0, {{hi}}]]",
+     "starter": "def binarize(img, th):\n    return None\n",
+     "solution": "def binarize(img, th):\n    return [[{{hi}} if p >= th else 0 for p in row] for row in img]\n",
+     "cases": [
+      "binarize([[10, 200], [130, 90]], {{th}})",
+      "binarize([[0, 255, 100, 128]], {{th}})",
+      "binarize([[150], [200], [99]], {{th}})",
+      "binarize([[{{th}}, {{th}}]], {{th}})",
+      "binarize([], {{th}})"
+     ],
+     "hints": [
+      "外層迴圈走每一列，內層走該列的每個像素。",
+      "巢狀串列生成式：[[... for p in row] for row in img]。",
+      "運算式 A if 條件 else B 可以決定每個像素的新值。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "亮度調整 {{delta}}",
+     "mode": "func",
+     "func": "brighten",
+     "params": {
+      "delta": [
+       50,
+       -50,
+       120,
+       -130
+      ]
+     },
+     "prompt": "請寫函式 `brighten(img, delta)`，把灰階影像 img（巢狀串列）每個像素加上 delta，結果超過 255 取 255、低於 0 取 0，回傳新的巢狀串列。\n\n例：brighten([[0, 250]], 10) 回傳 [[10, 255]]",
+     "starter": "def brighten(img, delta):\n    return None\n",
+     "solution": "def brighten(img, delta):\n    return [[min(255, max(0, p + delta)) for p in row] for row in img]\n",
+     "cases": [
+      "brighten([[0, 100], [200, 255]], {{delta}})",
+      "brighten([[0, 0, 0]], {{delta}})",
+      "brighten([[255, 255]], {{delta}})",
+      "brighten([[10, 128, 245]], {{delta}})",
+      "brighten([[100]], 0)"
+     ],
+     "hints": [
+      "每個像素先算 p + delta。",
+      "用 max(0, 值) 擋掉小於 0，再用 min(255, 值) 擋掉大於 255。",
+      "和二值化一樣用巢狀串列生成式走過每個像素。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "亮像素比例（門檻 {{th}}）",
+     "mode": "func",
+     "func": "bright_ratio",
+     "params": {
+      "th": [
+       100,
+       128,
+       180,
+       220
+      ],
+      "nd": [
+       2,
+       3
+      ]
+     },
+     "prompt": "請寫函式 `bright_ratio(img, th)`，回傳灰階影像 img 中「像素 > th」的個數佔全部像素的比例，用 round(比例, {{nd}}) 四捨五入。img 沒有任何像素時回傳 0。\n\n例：bright_ratio([[0, 200], [255, 10]], 100) 回傳 0.5",
+     "starter": "def bright_ratio(img, th):\n    return None\n",
+     "solution": "def bright_ratio(img, th):\n    total = sum(len(row) for row in img)\n    if total == 0:\n        return 0\n    cnt = sum(1 for row in img for p in row if p > th)\n    return round(cnt / total, {{nd}})\n",
+     "cases": [
+      "bright_ratio([[0, 200], [255, 10]], {{th}})",
+      "bright_ratio([[100, 128, 180, 220, 255]], {{th}})",
+      "bright_ratio([[50, 60, 70]], {{th}})",
+      "bright_ratio([[255, 255], [255, 255]], {{th}})",
+      "bright_ratio([], {{th}})"
+     ],
+     "hints": [
+      "先算總像素數：每一列的長度加起來。",
+      "再算有幾個像素大於門檻。",
+      "total 為 0 時直接回傳 0，避免除以零。"
+     ],
+     "float_tol": 0.001
+    }
+   ]
+  },
+  {
+   "id": "F02",
+   "title": "關鍵點座標與距離",
+   "minutes": 30,
+   "source": "AI 之眼：幻影操控、變臉、唇語、美妝、手勢、肢體、表情偵測、人臉辨識 Python 創意實戰 第 4 章",
+   "goals": [
+    "會用 (x, y) 元組表示關鍵點並計算兩點距離",
+    "會把 0~1 的正規化座標換成像素座標",
+    "會算一群點的中心點與邊界框"
+   ],
+   "explain": [
+    {
+     "h": "AI 偵測的結果就是一串座標",
+     "p": "人臉 68 點、Face Mesh 468 點、手 21 點、身體 33 點，偵測的結果都是「很多個點的座標」。在 Python 裡最自然的表示法是 (x, y) 元組，一群點就放進串列。影像座標原點在左上角，x 往右變大，y 往下變大，這和數學課本的座標系不一樣。",
+     "code": "nose = (320, 240)\nface_pts = [(300, 200), (340, 200), (320, 240)]\nx, y = nose          # 解包\nprint(x, y)"
+    },
+    {
+     "h": "兩點距離",
+     "p": "兩點 (x1, y1)、(x2, y2) 的歐幾里得距離是 √((x1-x2)² + (y1-y2)²)。Python 的 `math.dist(p, q)` 直接幫你算；也可以用 `math.hypot(dx, dy)`。後面的眼睛長寬比、嘴巴張開程度、手指捏合，全都建立在距離上。",
+     "code": "import math\nprint(math.dist((0, 0), (3, 4)))     # 5.0\nprint(math.hypot(3, 4))              # 5.0"
+    },
+    {
+     "h": "正規化座標與像素座標",
+     "p": "MediaPipe 回傳的座標是 0~1 的比例（正規化座標），這樣不管影像是 640x480 還是 1920x1080 都通用。要畫在畫面上時，x 乘以影像寬、y 乘以影像高，再四捨五入成整數像素。"
+    },
+    {
+     "h": "中心點與邊界框",
+     "p": "中心點就是所有 x 的平均、所有 y 的平均。邊界框（bounding box）是剛好框住所有點的最小矩形，用 (x_min, y_min, x_max, y_max) 表示，AI 變臉、貼圖、裁切臉部都會先算出它。"
+    },
+    {
+     "h": "實際用 MediaPipe 時長怎樣",
+     "p": "以下是 MediaPipe 取得關鍵點的樣子（只是展示，不會被執行）。練習題會把 results 換成我們寫死的座標串列，練習背後的運算。",
+     "code": "import mediapipe as mp, cv2\nh, w = frame.shape[:2]\nmesh = mp.solutions.face_mesh.FaceMesh()\nres = mesh.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))\nfor lm in res.multi_face_landmarks[0].landmark:\n    px, py = int(lm.x * w), int(lm.y * h)   # 正規化 -> 像素\n    cv2.circle(frame, (px, py), 1, (0, 255, 0), -1)"
+    }
+   ],
+   "demo": [
+    {
+     "title": "正規化座標換成像素",
+     "code": "w, h = 640, 480\nnorm = [(0.5, 0.5), (0.25, 0.1), (0.9, 0.95)]\nfor nx, ny in norm:\n    print((nx, ny), '->', (round(nx * w), round(ny * h)))"
+    },
+    {
+     "title": "中心點、邊界框與距離",
+     "code": "import math\npts = [(100, 80), (180, 60), (150, 200), (90, 150)]\ncx = sum(p[0] for p in pts) / len(pts)\ncy = sum(p[1] for p in pts) / len(pts)\nxs = [p[0] for p in pts]\nys = [p[1] for p in pts]\nprint('中心', (cx, cy))\nprint('邊界框', (min(xs), min(ys), max(xs), max(ys)))\nprint('第0點到第1點', round(math.dist(pts[0], pts[1]), 2))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "正規化座標轉像素（{{w}}x{{h}}）",
+     "mode": "func",
+     "func": "to_pixel",
+     "params": {
+      "w": [
+       640,
+       1280,
+       1920
+      ],
+      "h": [
+       480,
+       720,
+       1080
+      ]
+     },
+     "prompt": "請寫函式 `to_pixel(pt, w, h)`，pt 是 (nx, ny) 兩個 0~1 的正規化座標，w、h 是影像寬與高。回傳 (px, py)：px = round(nx * w)、py = round(ny * h)，是整數元組。\n\n例：to_pixel((0.5, 0.25), 640, 480) 回傳 (320, 120)",
+     "starter": "def to_pixel(pt, w, h):\n    return None\n",
+     "solution": "def to_pixel(pt, w, h):\n    return (round(pt[0] * w), round(pt[1] * h))\n",
+     "cases": [
+      "to_pixel((0.5, 0.25), {{w}}, {{h}})",
+      "to_pixel((0, 0), {{w}}, {{h}})",
+      "to_pixel((1, 1), {{w}}, {{h}})",
+      "to_pixel((0.123, 0.987), {{w}}, {{h}})",
+      "to_pixel((0.777, 0.333), {{w}}, {{h}})"
+     ],
+     "hints": [
+      "x 對應寬度 w，y 對應高度 h，不要搞混。",
+      "pt[0] 是 nx、pt[1] 是 ny。",
+      "兩個結果各自 round()，用小括號組成元組回傳。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "兩點距離（小數 {{nd}} 位）",
+     "mode": "func",
+     "func": "point_dist",
+     "params": {
+      "nd": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "prompt": "請寫函式 `point_dist(p, q)`，p、q 是 (x, y) 元組，回傳兩點的歐幾里得距離，用 round(距離, {{nd}}) 四捨五入。\n\n例：point_dist((0, 0), (3, 4)) 回傳 5.0",
+     "starter": "import math\n\ndef point_dist(p, q):\n    return None\n",
+     "solution": "import math\n\ndef point_dist(p, q):\n    return round(math.dist(p, q), {{nd}})\n",
+     "cases": [
+      "point_dist((0, 0), (3, 4))",
+      "point_dist((1, 1), (1, 1))",
+      "point_dist((-2, 5), (4, -3))",
+      "point_dist((10.5, 20.25), (30, 5))",
+      "point_dist((0, 0), (1, 1))"
+     ],
+     "hints": [
+      "距離公式是 x 差與 y 差平方和再開根號。",
+      "math.dist(p, q) 可以直接算出兩個元組的距離。",
+      "別忘了用 round() 處理位數。"
+     ],
+     "float_tol": 0.001,
+     "must_use": [
+      "import:math"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "邊界框（外擴 {{m}} 像素）",
+     "mode": "func",
+     "func": "bbox",
+     "params": {
+      "m": [
+       0,
+       5,
+       10,
+       20
+      ]
+     },
+     "prompt": "請寫函式 `bbox(points)`，points 是 (x, y) 元組串列（至少一個點）。回傳剛好框住所有點的矩形 (x_min, y_min, x_max, y_max)，再往四個方向各外擴 {{m}} 像素：x_min、y_min 減 {{m}}，x_max、y_max 加 {{m}}。\n\n例：bbox([(10, 20), (30, 5)]) 在外擴 0 時回傳 (10, 5, 30, 20)",
+     "starter": "def bbox(points):\n    return None\n",
+     "solution": "def bbox(points):\n    xs = [p[0] for p in points]\n    ys = [p[1] for p in points]\n    return (min(xs) - {{m}}, min(ys) - {{m}}, max(xs) + {{m}}, max(ys) + {{m}})\n",
+     "cases": [
+      "bbox([(10, 20), (30, 5)])",
+      "bbox([(100, 80), (180, 60), (150, 200), (90, 150)])",
+      "bbox([(50, 50)])",
+      "bbox([(0, 0), (639, 479)])",
+      "bbox([(-5, 3), (7, -9), (0, 0)])"
+     ],
+     "hints": [
+      "先把所有 x 和所有 y 各自取出成兩個串列。",
+      "min() 和 max() 就能找出邊界。",
+      "外擴量 {{m}} 要用在四個值上，注意 min 是減、max 是加。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "中心點（小數 {{nd}} 位）",
+     "mode": "func",
+     "func": "center",
+     "params": {
+      "nd": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     "prompt": "請寫函式 `center(points)`，points 是 (x, y) 元組串列（至少一個點）。回傳所有點的中心 (cx, cy)，兩個值各自用 round(…, {{nd}}) 四捨五入。\n\n例：center([(0, 0), (4, 2)]) 在 nd=1 時回傳 (2.0, 1.0)",
+     "starter": "def center(points):\n    return None\n",
+     "solution": "def center(points):\n    n = len(points)\n    cx = sum(p[0] for p in points) / n\n    cy = sum(p[1] for p in points) / n\n    return (round(cx, {{nd}}), round(cy, {{nd}}))\n",
+     "cases": [
+      "center([(0, 0), (4, 2)])",
+      "center([(1, 1), (2, 2), (4, 7)])",
+      "center([(5, 5)])",
+      "center([(10, 0), (0, 10), (-10, 0), (0, -10)])",
+      "center([(1, 2), (2, 4), (3, 7), (9, 1)])"
+     ],
+     "hints": [
+      "中心點是 x 的平均與 y 的平均。",
+      "sum(p[0] for p in points) 可以把所有 x 加起來。",
+      "用 len(points) 當分母。"
+     ],
+     "float_tol": 0.001
+    }
+   ]
+  },
+  {
+   "id": "F03",
+   "title": "眼睛長寬比 EAR 與疲勞偵測",
+   "minutes": 35,
+   "source": "AI 之眼：幻影操控、變臉、唇語、美妝、手勢、肢體、表情偵測、人臉辨識 Python 創意實戰 第 6 章",
+   "goals": [
+    "會用 6 個眼睛關鍵點計算 EAR",
+    "知道為什麼 EAR 可以判斷閉眼",
+    "會用「連續 N 幀低於門檻」避免誤判，並算出眨眼次數與 PERCLOS"
+   ],
+   "explain": [
+    {
+     "h": "疲勞駕駛偵測的原理",
+     "p": "人快睡著時眼睛會越閉越小、閉眼時間變長。AI 的做法不是「看眼睛像不像閉著」，而是用臉部關鍵點算出一個數字：眼睛長寬比 EAR（Eye Aspect Ratio）。眼睛張開時 EAR 大約 0.25~0.35，閉上時趨近 0。"
+    },
+    {
+     "h": "EAR 公式",
+     "p": "一隻眼睛取 6 個點：p1 是左眼角、p4 是右眼角，p2、p3 在上眼皮，p6、p5 在下眼皮。公式是：\nEAR = (|p2-p6| + |p3-p5|) / (2 × |p1-p4|)\n分子是兩組上下眼皮的垂直距離，分母是眼睛的寬度。除以寬度的好處是：臉離鏡頭遠近不同，數值依然穩定。dlib 68 點模型中，右眼是第 36~41 點、左眼是第 42~47 點。",
+     "code": "import math\ndef ear(p):   # p 是 6 個 (x, y)\n    v = math.dist(p[1], p[5]) + math.dist(p[2], p[4])\n    h = math.dist(p[0], p[3])\n    return v / (2 * h)"
+    },
+    {
+     "h": "連續 N 幀才算數",
+     "p": "攝影機每秒約 30 幀，眨眼只會讓 EAR 短暫掉下去（約 3~5 幀）。如果一低於門檻就警報，天天眨眼都會誤報。所以要「連續 N 幀都低於門檻」才判定閉眼或疲勞，例如 EAR < 0.2 連續 20 幀（約 0.7 秒）。程式只要用一個計數器：低於門檻就加 1，否則歸零，計數器達到 N 就警報。"
+    },
+    {
+     "h": "眨眼次數與 PERCLOS",
+     "p": "把連續低於門檻的一段算成一次眨眼，可以統計每分鐘眨眼次數；PERCLOS 則是一段時間內「眼睛閉上的幀數比例」，是研究疲勞駕駛常用的指標，比例越高越疲勞。"
+    },
+    {
+     "h": "實際用 dlib 時長怎樣",
+     "p": "下面只是展示，練習環境沒有 dlib。實務上先用 dlib 偵測人臉，再取 68 點，把眼睛那 6 點丟進 ear()。",
+     "code": "import dlib\ndetector = dlib.get_frontal_face_detector()\npredictor = dlib.shape_predictor('shape_predictor_68_face_landmarks.dat')\nfor face in detector(gray):\n    shape = predictor(gray, face)\n    pts = [(shape.part(i).x, shape.part(i).y) for i in range(36, 42)]\n    if ear(pts) < 0.2:\n        low_frames += 1\n    else:\n        low_frames = 0\n    if low_frames >= 20:\n        print('警告：疲勞駕駛！')"
+    }
+   ],
+   "demo": [
+    {
+     "title": "計算睜眼與閉眼的 EAR",
+     "code": "import math\n\ndef ear(p):\n    v = math.dist(p[1], p[5]) + math.dist(p[2], p[4])\n    return v / (2 * math.dist(p[0], p[3]))\n\nopen_eye = [(0, 0), (10, -6), (20, -6), (30, 0), (20, 6), (10, 6)]\nclosed_eye = [(0, 0), (10, -1), (20, -1), (30, 0), (20, 1), (10, 1)]\nprint('睜眼', round(ear(open_eye), 3))\nprint('閉眼', round(ear(closed_eye), 3))",
+     "note": "睜眼約 0.4、閉眼約 0.067，差異非常明顯。"
+    },
+    {
+     "title": "連續低於門檻才警報",
+     "code": "ears = [0.3, 0.28, 0.15, 0.14, 0.13, 0.12, 0.3, 0.29, 0.1, 0.3]\nth, n = 0.2, 3\nrun = 0\nfor i, e in enumerate(ears):\n    run = run + 1 if e < th else 0\n    if run >= n:\n        print('第', i, '幀發出警報')\n        break\nelse:\n    print('沒有疲勞')"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "計算 EAR（眼寬 {{w}}、開口 {{hh}}）",
+     "mode": "func",
+     "func": "ear",
+     "params": {
+      "w": [
+       30,
+       36,
+       40,
+       44
+      ],
+      "hh": [
+       3,
+       5,
+       8
+      ]
+     },
+     "prompt": "請寫函式 `ear(p)`，p 是 6 個 (x, y) 元組，順序為 p1~p6（p[0] 是左眼角、p[3] 是右眼角，p[1]、p[2] 上眼皮，p[5]、p[4] 下眼皮）。\nEAR = (距離(p[1], p[5]) + 距離(p[2], p[4])) / (2 × 距離(p[0], p[3]))\n回傳 round(EAR, 3)。\n\n例：ear([(0,0),(10,-5),(20,-5),(30,0),(20,5),(10,5)]) 回傳 0.333",
+     "starter": "import math\n\ndef ear(p):\n    return None\n",
+     "solution": "import math\n\ndef ear(p):\n    v = math.dist(p[1], p[5]) + math.dist(p[2], p[4])\n    h = math.dist(p[0], p[3])\n    return round(v / (2 * h), 3)\n",
+     "cases": [
+      "ear([(0,0),(10,-{{hh}}),(20,-{{hh}}),({{w}},0),(20,{{hh}}),(10,{{hh}})])",
+      "ear([(0,0),(10,-1),(20,-1),({{w}},0),(20,1),(10,1)])",
+      "ear([(0,0),(10,0),(20,0),({{w}},0),(20,0),(10,0)])",
+      "ear([(0,0),(10,-3),(20,-5),({{w}},2),(20,4),(10,2)])",
+      "ear([(5,5),(15,1),(25,1),(45,5),(25,9),(15,9)])"
+     ],
+     "hints": [
+      "垂直距離有兩組：p[1] 與 p[5]、p[2] 與 p[4]。",
+      "水平距離是 p[0] 到 p[3]。",
+      "分母別忘了乘 2，最後 round(..., 3)。"
+     ],
+     "float_tol": 0.001,
+     "must_use": [
+      "import:math"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "連續 {{n}} 幀 EAR < {{th}} 警報",
+     "mode": "func",
+     "func": "drowsy",
+     "params": {
+      "th": [
+       0.2,
+       0.21,
+       0.25,
+       0.3
+      ],
+      "n": [
+       2,
+       3,
+       4
+      ]
+     },
+     "prompt": "請寫函式 `drowsy(ears)`，ears 是每一幀的 EAR 串列。若「連續 {{n}} 幀以上」EAR < {{th}}（嚴格小於）就回傳 True，否則回傳 False。\n\n例：門檻 0.2、n=2 時，drowsy([0.3, 0.1, 0.15, 0.3]) 回傳 True",
+     "starter": "def drowsy(ears):\n    return None\n",
+     "solution": "def drowsy(ears):\n    run = 0\n    for e in ears:\n        if e < {{th}}:\n            run += 1\n            if run >= {{n}}:\n                return True\n        else:\n            run = 0\n    return False\n",
+     "cases": [
+      "drowsy([0.3, 0.1, 0.15, 0.3])",
+      "drowsy([0.1, 0.3, 0.1, 0.3, 0.1])",
+      "drowsy([0.05, 0.05, 0.05, 0.05, 0.05])",
+      "drowsy([0.3, 0.35, 0.28])",
+      "drowsy([0.2, 0.2, 0.2, 0.2])",
+      "drowsy([])"
+     ],
+     "hints": [
+      "用一個計數器 run 記錄目前連續幾幀低於門檻。",
+      "低於門檻就 +1，否則歸零。",
+      "run 一達到 {{n}} 就可以立刻回傳 True；整個迴圈結束都沒達到才回傳 False。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "眨眼次數（門檻 {{th}}、至少 {{m}} 幀）",
+     "mode": "func",
+     "func": "count_blinks",
+     "params": {
+      "th": [
+       0.2,
+       0.22,
+       0.25,
+       0.3
+      ],
+      "m": [
+       1,
+       2,
+       3
+      ]
+     },
+     "prompt": "請寫函式 `count_blinks(ears)`，回傳眨眼次數。「連續」EAR < {{th}} 的一段算一次眨眼，但這一段至少要有 {{m}} 幀才算（太短視為雜訊）。\n\n例：門檻 0.2、m=2 時，count_blinks([0.3, 0.1, 0.1, 0.3, 0.1, 0.3]) 回傳 1",
+     "starter": "def count_blinks(ears):\n    return None\n",
+     "solution": "def count_blinks(ears):\n    count = 0\n    run = 0\n    for e in ears:\n        if e < {{th}}:\n            run += 1\n        else:\n            if run >= {{m}}:\n                count += 1\n            run = 0\n    if run >= {{m}}:\n        count += 1\n    return count\n",
+     "cases": [
+      "count_blinks([0.3, 0.1, 0.1, 0.3, 0.1, 0.3])",
+      "count_blinks([0.3, 0.3, 0.3])",
+      "count_blinks([0.1, 0.1, 0.1])",
+      "count_blinks([0.1, 0.3, 0.1, 0.1, 0.1, 0.3, 0.15, 0.15])",
+      "count_blinks([0.25, 0.21, 0.19, 0.3])",
+      "count_blinks([])"
+     ],
+     "hints": [
+      "仍然用 run 計數連續低於門檻的幀數。",
+      "遇到 EAR 回升（不低於門檻）時，檢查剛剛那一段 run 夠不夠長，夠就次數 +1，然後 run 歸零。",
+      "小心串列結尾：如果最後一段還沒結束，迴圈跑完後也要檢查一次。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "PERCLOS（門檻 {{th}}）",
+     "mode": "func",
+     "func": "perclos",
+     "params": {
+      "th": [
+       0.2,
+       0.21,
+       0.23,
+       0.25
+      ],
+      "nd": [
+       1,
+       2
+      ]
+     },
+     "prompt": "請寫函式 `perclos(ears)`，回傳「EAR < {{th}} 的幀數」佔全部幀數的百分比（0~100），用 round(百分比, {{nd}}) 四捨五入。ears 為空串列時回傳 0。\n\n例：perclos([0.1, 0.3, 0.1, 0.3]) 回傳 50.0",
+     "starter": "def perclos(ears):\n    return None\n",
+     "solution": "def perclos(ears):\n    if not ears:\n        return 0\n    low = sum(1 for e in ears if e < {{th}})\n    return round(low / len(ears) * 100, {{nd}})\n",
+     "cases": [
+      "perclos([0.1, 0.3, 0.1, 0.3])",
+      "perclos([0.3, 0.3, 0.3])",
+      "perclos([0.1, 0.1, 0.1])",
+      "perclos([0.19, 0.22, 0.24, 0.26, 0.3, 0.1, 0.2])",
+      "perclos([])"
+     ],
+     "hints": [
+      "先算有幾幀低於門檻。",
+      "比例乘以 100 就是百分比。",
+      "空串列要先擋掉，避免除以零。"
+     ],
+     "float_tol": 0.001
+    }
+   ]
+  },
+  {
+   "id": "F04",
+   "title": "嘴巴長寬比 MAR 與表情判斷",
+   "minutes": 35,
+   "source": "AI 之眼：幻影操控、變臉、唇語、美妝、手勢、肢體、表情偵測、人臉辨識 Python 創意實戰 第 6 章",
+   "goals": [
+    "會用嘴巴關鍵點計算 MAR（嘴巴長寬比）",
+    "會用門檻值把 MAR 分成閉嘴、說話、打哈欠",
+    "會用嘴角相對位置做簡單的微笑判斷，並統計哈欠次數"
+   ],
+   "explain": [
+    {
+     "h": "從眼睛延伸到嘴巴",
+     "p": "疲勞駕駛除了閉眼，還有一個明顯特徵是打哈欠：嘴巴張得很大而且持續一段時間。做法和 EAR 如出一轍：用「嘴巴的張開高度」除以「嘴巴的寬度」，得到嘴巴長寬比 MAR（Mouth Aspect Ratio）。"
+    },
+    {
+     "h": "MAR 公式（簡化 8 點版）",
+     "p": "取嘴巴內唇 8 個點：第 0 點是左嘴角、第 4 點是右嘴角，上唇 1、2、3 點，下唇對應 7、6、5 點。\nMAR = (|p1-p7| + |p2-p6| + |p3-p5|) / (3 × |p0-p4|)\n閉嘴時 MAR 接近 0；一般說話約 0.3~0.5；打哈欠常大於 0.6。實際門檻要看資料微調。dlib 68 點中嘴巴內唇是第 60~67 點，可以直接對應。",
+     "code": "import math\ndef mar(p):   # p 是 8 個 (x, y)\n    v = (math.dist(p[1], p[7]) + math.dist(p[2], p[6])\n         + math.dist(p[3], p[5]))\n    return v / (3 * math.dist(p[0], p[4]))"
+    },
+    {
+     "h": "用門檻值分類表情",
+     "p": "有了 MAR 就能寫規則：小於 0.3 當作閉嘴、0.3 以上算張嘴或說話、超過哈欠門檻算打哈欠。微笑則可以看嘴角：影像座標 y 往下變大，所以微笑時兩邊嘴角的 y 會比嘴巴中心的 y「小」（位置更高）。把差距超過某個像素數視為微笑，就是一個簡單的表情規則。"
+    },
+    {
+     "h": "哈欠要持續才算",
+     "p": "和閉眼一樣，只有一幀 MAR 很大可能只是說話或偵測抖動。可以規定「連續 N 幀都大於哈欠門檻」才算一次哈欠，並統計次數，這就是狀態計數的小應用，後面的動作計數也是同一種想法。"
+    },
+    {
+     "h": "實際用 MediaPipe Face Mesh 時長怎樣",
+     "p": "Face Mesh 有 468 個點，嘴巴內唇常用的幾個索引是上唇 13、下唇 14、左嘴角 78、右嘴角 308。以下只是展示：",
+     "code": "lm = res.multi_face_landmarks[0].landmark\ndef P(i):\n    return (lm[i].x * w, lm[i].y * h)\nopen_h = math.dist(P(13), P(14))\nmouth_w = math.dist(P(78), P(308))\nratio = open_h / mouth_w\nif ratio > 0.6:\n    print('打哈欠')"
+    }
+   ],
+   "demo": [
+    {
+     "title": "計算 MAR 並分類",
+     "code": "import math\n\ndef mar(p):\n    v = math.dist(p[1], p[7]) + math.dist(p[2], p[6]) + math.dist(p[3], p[5])\n    return v / (3 * math.dist(p[0], p[4]))\n\ndef state(m):\n    if m >= 0.6:\n        return '打哈欠'\n    if m >= 0.3:\n        return '說話'\n    return '閉嘴'\n\nfor o in (1, 8, 14):\n    pts = [(0, 0), (10, -o), (20, -o), (30, -o), (40, 0), (30, o), (20, o), (10, o)]\n    m = round(mar(pts), 3)\n    print('開口', o, 'MAR', m, state(m))"
+    },
+    {
+     "title": "微笑判斷",
+     "code": "def is_smile(left, right, center, d):\n    return center[1] - left[1] >= d and center[1] - right[1] >= d\n\nprint(is_smile((40, 90), (80, 91), (60, 100), 5))\nprint(is_smile((40, 100), (80, 101), (60, 100), 5))",
+     "note": "嘴角比中心高 5 像素以上才算微笑。"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "計算 MAR（嘴寬 {{wd}}、開口 {{o}}）",
+     "mode": "func",
+     "func": "mar",
+     "params": {
+      "o": [
+       2,
+       10,
+       16,
+       24
+      ],
+      "wd": [
+       40,
+       50,
+       60
+      ]
+     },
+     "prompt": "請寫函式 `mar(p)`，p 是 8 個 (x, y) 元組：p[0] 左嘴角、p[4] 右嘴角，上唇 p[1]、p[2]、p[3]，下唇 p[7]、p[6]、p[5]。\nMAR = (距離(p[1], p[7]) + 距離(p[2], p[6]) + 距離(p[3], p[5])) / (3 × 距離(p[0], p[4]))\n回傳 round(MAR, 3)。",
+     "starter": "import math\n\ndef mar(p):\n    return None\n",
+     "solution": "import math\n\ndef mar(p):\n    v = math.dist(p[1], p[7]) + math.dist(p[2], p[6]) + math.dist(p[3], p[5])\n    return round(v / (3 * math.dist(p[0], p[4])), 3)\n",
+     "cases": [
+      "mar([(0,0),(10,-{{o}}),(20,-{{o}}),(30,-{{o}}),({{wd}},0),(30,{{o}}),(20,{{o}}),(10,{{o}})])",
+      "mar([(0,0),(10,0),(20,0),(30,0),({{wd}},0),(30,0),(20,0),(10,0)])",
+      "mar([(0,0),(10,-1),(20,-2),(30,-1),({{wd}},0),(30,2),(20,3),(10,1)])",
+      "mar([(5,5),(15,2),(25,1),(35,2),(65,5),(35,9),(25,10),(15,8)])"
+     ],
+     "hints": [
+      "配對方式是 (1,7)、(2,6)、(3,5) 三組。",
+      "水平距離是 p[0] 到 p[4]。",
+      "分母是 3 倍的嘴寬；最後 round(…, 3)。"
+     ],
+     "float_tol": 0.001,
+     "must_use": [
+      "import:math"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "嘴巴狀態（說話 {{talk}}、哈欠 {{yawn}}）",
+     "mode": "func",
+     "func": "mouth_state",
+     "params": {
+      "yawn": [
+       0.6,
+       0.7,
+       0.8,
+       0.9
+      ],
+      "talk": [
+       0.25,
+       0.3
+      ]
+     },
+     "prompt": "請寫函式 `mouth_state(m)`，m 是 MAR 數值。\nm >= {{yawn}} 回傳 'yawn'；否則 m >= {{talk}} 回傳 'open'；其餘回傳 'closed'。（三個字串都是小寫英文）",
+     "starter": "def mouth_state(m):\n    return None\n",
+     "solution": "def mouth_state(m):\n    if m >= {{yawn}}:\n        return 'yawn'\n    if m >= {{talk}}:\n        return 'open'\n    return 'closed'\n",
+     "cases": [
+      "mouth_state(0.05)",
+      "mouth_state({{talk}})",
+      "mouth_state(0.45)",
+      "mouth_state({{yawn}})",
+      "mouth_state(0.95)",
+      "mouth_state(0)"
+     ],
+     "hints": [
+      "先判斷最嚴格（最大）的條件。",
+      "用 if … return 一層一層往下檢查。",
+      "邊界值剛好等於門檻時，題目說是「>=」。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "微笑判斷（嘴角高出 {{d}} 像素）",
+     "mode": "func",
+     "func": "is_smile",
+     "params": {
+      "d": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "prompt": "請寫函式 `is_smile(left, right, center)`，三個參數都是 (x, y) 元組：左嘴角、右嘴角、嘴巴中心。影像座標 y 往下變大，所以嘴角比中心「高」代表 y 比較小。\n若「左、右嘴角都比中心高出至少 {{d}} 像素」（中心y - 嘴角y >= {{d}}）回傳 True，否則 False。",
+     "starter": "def is_smile(left, right, center):\n    return None\n",
+     "solution": "def is_smile(left, right, center):\n    return center[1] - left[1] >= {{d}} and center[1] - right[1] >= {{d}}\n",
+     "cases": [
+      "is_smile((40, 90), (80, 90), (60, 100))",
+      "is_smile((40, 100), (80, 100), (60, 100))",
+      "is_smile((40, 95), (80, 98), (60, 100))",
+      "is_smile((40, 90), (80, 99), (60, 100))",
+      "is_smile((40, 105), (80, 105), (60, 100))",
+      "is_smile((40, 97), (80, 96), (60, 100))"
+     ],
+     "hints": [
+      "兩個嘴角都要滿足條件，要用 and 連接。",
+      "高出多少 = center[1] - 嘴角[1]（因為 y 越小越高）。",
+      "題目是「至少」，所以用 >=。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "哈欠次數（MAR > {{th}} 連續 {{n}} 幀）",
+     "mode": "func",
+     "func": "count_yawns",
+     "params": {
+      "th": [
+       0.5,
+       0.6,
+       0.7,
+       0.8
+      ],
+      "n": [
+       2,
+       3,
+       4
+      ]
+     },
+     "prompt": "請寫函式 `count_yawns(mars)`，mars 是每幀的 MAR 串列。連續 {{n}} 幀（含）以上 MAR > {{th}}（嚴格大於）的一段算一次哈欠，回傳哈欠次數。\n\n例：th=0.6、n=2 時，count_yawns([0.1, 0.7, 0.8, 0.1, 0.9, 0.1]) 回傳 1",
+     "starter": "def count_yawns(mars):\n    return None\n",
+     "solution": "def count_yawns(mars):\n    count = 0\n    run = 0\n    for m in mars:\n        if m > {{th}}:\n            run += 1\n        else:\n            if run >= {{n}}:\n                count += 1\n            run = 0\n    if run >= {{n}}:\n        count += 1\n    return count\n",
+     "cases": [
+      "count_yawns([0.1, 0.7, 0.8, 0.1, 0.9, 0.1])",
+      "count_yawns([0.1, 0.2, 0.3])",
+      "count_yawns([0.9, 0.9, 0.9, 0.9, 0.9])",
+      "count_yawns([0.9, 0.9, 0.9, 0.1, 0.95, 0.95, 0.95, 0.95])",
+      "count_yawns([0.6, 0.6, 0.6, 0.6])",
+      "count_yawns([])"
+     ],
+     "hints": [
+      "用 run 記錄目前連續高於門檻的幀數。",
+      "MAR 降回門檻以下時，才結算剛剛那一段是否夠長。",
+      "串列最後一段可能還沒結算，迴圈結束後要再檢查一次。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "F05",
+   "title": "三點夾角：關節角度",
+   "minutes": 35,
+   "source": "AI 之眼：幻影操控、變臉、唇語、美妝、手勢、肢體、表情偵測、人臉辨識 Python 創意實戰 第 12 章",
+   "goals": [
+    "會用 atan2（或向量內積）計算三點夾角",
+    "知道角度要換成 0~180 度的範圍",
+    "會用角度判斷手肘或膝蓋是彎曲還是伸直"
+   ],
+   "explain": [
+    {
+     "h": "為什麼要算關節角度",
+     "p": "肢體動作偵測（姿勢矯正、健身計數、復健評估）的核心就是關節角度。肩膀、手肘、手腕三個點可以算出手肘彎曲的角度；髖部、膝蓋、腳踝三個點可以算出膝蓋的角度。有了角度，「深蹲蹲夠低了嗎」就變成「膝蓋角度小於 90 度嗎」。"
+    },
+    {
+     "h": "用 atan2 算夾角",
+     "p": "夾角的頂點在中間點 b，兩條邊是 b→a 與 b→c。先分別求出兩個向量的方向角：`math.atan2(dy, dx)`（結果是弧度），兩個方向角相減，再用 `math.degrees()` 換成度數。差值可能是負的或超過 180，取絕對值後若大於 180 就用 360 減掉，保證落在 0~180。",
+     "code": "import math\ndef angle(a, b, c):\n    a1 = math.atan2(a[1] - b[1], a[0] - b[0])\n    a2 = math.atan2(c[1] - b[1], c[0] - b[0])\n    deg = abs(math.degrees(a1 - a2))\n    return 360 - deg if deg > 180 else deg"
+    },
+    {
+     "h": "另一種做法：向量內積",
+     "p": "向量 u、v 的內積 u·v = |u||v|cosθ，所以 θ = acos(u·v / (|u||v|))。`math.acos` 直接給 0~π，不用處理超過 180 的問題；但浮點誤差可能讓比值略超過 ±1，要先用 min/max 夾回 -1~1，否則 acos 會報錯。兩種方法結果相同，atan2 比較省事。"
+    },
+    {
+     "h": "用角度判斷動作",
+     "p": "手臂完全伸直時肩、肘、腕幾乎成一直線，角度接近 180 度；彎舉到最高時約 30~50 度。設兩個門檻（例如 > 160 算伸直、< 60 算彎曲），中間的就是「半彎」。注意影像有雜訊，所以門檻不要設在剛好 180 或 0。"
+    },
+    {
+     "h": "實際用 MediaPipe Pose 時長怎樣",
+     "p": "Pose 偵測到 33 個身體點：左肩 11、左肘 13、左腕 15、左髖 23、左膝 25、左踝 27，右邊依序是 12、14、16、24、26、28。以下只是展示：",
+     "code": "pose = mp.solutions.pose.Pose()\nres = pose.process(rgb)\nlm = res.pose_landmarks.landmark\ndef P(i):\n    return (lm[i].x * w, lm[i].y * h)\nelbow = angle(P(11), P(13), P(15))   # 左手肘角度\nknee = angle(P(23), P(25), P(27))    # 左膝角度\nprint(round(elbow), round(knee))"
+    }
+   ],
+   "demo": [
+    {
+     "title": "atan2 求夾角",
+     "code": "import math\n\ndef angle(a, b, c):\n    a1 = math.atan2(a[1] - b[1], a[0] - b[0])\n    a2 = math.atan2(c[1] - b[1], c[0] - b[0])\n    deg = abs(math.degrees(a1 - a2))\n    return 360 - deg if deg > 180 else deg\n\nprint(angle((1, 0), (0, 0), (0, 1)))     # 90\nprint(angle((1, 0), (0, 0), (-1, 0)))    # 180\nprint(round(angle((0, 0), (1, 1), (2, 0)), 1))   # 90"
+    },
+    {
+     "title": "內積法與 atan2 結果相同",
+     "code": "import math\n\ndef angle2(a, b, c):\n    u = (a[0] - b[0], a[1] - b[1])\n    v = (c[0] - b[0], c[1] - b[1])\n    cos = (u[0] * v[0] + u[1] * v[1]) / (math.hypot(*u) * math.hypot(*v))\n    cos = max(-1, min(1, cos))\n    return math.degrees(math.acos(cos))\n\nprint(round(angle2((3, 4), (0, 0), (4, 3)), 2))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "三點夾角（尺度 {{k}}）",
+     "mode": "func",
+     "func": "angle",
+     "params": {
+      "k": [
+       1,
+       2,
+       5,
+       10
+      ]
+     },
+     "prompt": "請寫函式 `angle(a, b, c)`，a、b、c 是 (x, y) 元組，回傳以 b 為頂點、邊為 b→a 與 b→c 的夾角（度），範圍 0~180，用 round(角度, 1) 四捨五入。可以用 math.atan2 或內積＋acos。\n\n例：angle((1, 0), (0, 0), (0, 1)) 回傳 90.0",
+     "starter": "import math\n\ndef angle(a, b, c):\n    return None\n",
+     "solution": "import math\n\ndef angle(a, b, c):\n    a1 = math.atan2(a[1] - b[1], a[0] - b[0])\n    a2 = math.atan2(c[1] - b[1], c[0] - b[0])\n    deg = abs(math.degrees(a1 - a2))\n    if deg > 180:\n        deg = 360 - deg\n    return round(deg, 1)\n",
+     "cases": [
+      "angle(({{k}}, 0), (0, 0), (0, {{k}}))",
+      "angle(({{k}}, 0), (0, 0), ({{k}}, {{k}}))",
+      "angle(({{k}}, 0), (0, 0), (-{{k}}, 0))",
+      "angle(({{k}}, 0), (0, 0), (2*{{k}}, 0))",
+      "angle(({{k}}, {{k}}), (0, 0), (-{{k}}, {{k}}))",
+      "angle((3, 4), (0, 0), (4, 3))"
+     ],
+     "hints": [
+      "把 a、c 各減去 b，得到兩個以 b 為原點的向量。",
+      "math.atan2(dy, dx) 求方向角，兩個方向角相減再 math.degrees。",
+      "取絕對值；大於 180 時用 360 減掉。"
+     ],
+     "float_tol": 0.001,
+     "must_use": [
+      "import:math"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "手臂狀態（伸直 >= {{straight}}、彎曲 <= {{bent}}）",
+     "mode": "func",
+     "func": "arm_state",
+     "params": {
+      "straight": [
+       150,
+       160,
+       165,
+       170
+      ],
+      "bent": [
+       60,
+       90
+      ]
+     },
+     "prompt": "請寫函式 `arm_state(a)`，a 是關節角度（度）。\na >= {{straight}} 回傳 'straight'；否則 a <= {{bent}} 回傳 'bent'；其餘回傳 'half'。",
+     "starter": "def arm_state(a):\n    return None\n",
+     "solution": "def arm_state(a):\n    if a >= {{straight}}:\n        return 'straight'\n    if a <= {{bent}}:\n        return 'bent'\n    return 'half'\n",
+     "cases": [
+      "arm_state(180)",
+      "arm_state({{straight}})",
+      "arm_state({{bent}})",
+      "arm_state(0)",
+      "arm_state(120)",
+      "arm_state({{straight}} - 1)"
+     ],
+     "hints": [
+      "兩個門檻，三種結果。",
+      "先檢查伸直，再檢查彎曲，剩下的是半彎。",
+      "邊界值剛好等於門檻時都算在該狀態裡（>= 與 <=）。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "{{side}}手肘角度（小數 {{nd}} 位）",
+     "mode": "func",
+     "func": "elbow_angle",
+     "params": {
+      "side": [
+       "left",
+       "right"
+      ],
+      "nd": [
+       1,
+       2
+      ]
+     },
+     "prompt": "請寫函式 `elbow_angle(lm)`，lm 是字典，鍵是部位名稱、值是 (x, y)。其中有 '{{side}}_shoulder'、'{{side}}_elbow'、'{{side}}_wrist' 三個鍵（可能還有其他不相干的鍵，要忽略）。\n回傳以 '{{side}}_elbow' 為頂點，肩膀與手腕兩個點的夾角（0~180 度），用 round(角度, {{nd}}) 四捨五入。",
+     "starter": "import math\n\ndef elbow_angle(lm):\n    return None\n",
+     "solution": "import math\n\ndef elbow_angle(lm):\n    s = lm['{{side}}_shoulder']\n    e = lm['{{side}}_elbow']\n    w = lm['{{side}}_wrist']\n    a1 = math.atan2(s[1] - e[1], s[0] - e[0])\n    a2 = math.atan2(w[1] - e[1], w[0] - e[0])\n    deg = abs(math.degrees(a1 - a2))\n    if deg > 180:\n        deg = 360 - deg\n    return round(deg, {{nd}})\n",
+     "cases": [
+      "elbow_angle({'{{side}}_shoulder': (0, 0), '{{side}}_elbow': (0, 10), '{{side}}_wrist': (10, 10)})",
+      "elbow_angle({'{{side}}_shoulder': (0, 0), '{{side}}_elbow': (0, 10), '{{side}}_wrist': (0, 20), 'nose': (5, -5)})",
+      "elbow_angle({'{{side}}_shoulder': (0, 0), '{{side}}_elbow': (10, 5), '{{side}}_wrist': (3, 12)})",
+      "elbow_angle({'{{side}}_shoulder': (100, 100), '{{side}}_elbow': (140, 180), '{{side}}_wrist': (230, 160)})"
+     ],
+     "hints": [
+      "先用鍵名取出三個點，建議存成 s、e、w 之類的變數。",
+      "頂點是手肘，兩個向量是 肘→肩 與 肘→腕。",
+      "角度計算與上一題相同，最後用 {{nd}} 位小數 round。"
+     ],
+     "float_tol": 0.001,
+     "must_use": [
+      "import:math"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "是否接近直角（容許 {{tol}} 度）",
+     "mode": "func",
+     "func": "is_right_angle",
+     "params": {
+      "tol": [
+       1,
+       5,
+       10,
+       15
+      ]
+     },
+     "prompt": "請寫函式 `is_right_angle(a, b, c)`，判斷以 b 為頂點的夾角是否和 90 度相差不超過 {{tol}} 度（含）。回傳 True 或 False。夾角計算請自己寫（0~180 度，不要先 round）。",
+     "starter": "import math\n\ndef is_right_angle(a, b, c):\n    return None\n",
+     "solution": "import math\n\ndef is_right_angle(a, b, c):\n    a1 = math.atan2(a[1] - b[1], a[0] - b[0])\n    a2 = math.atan2(c[1] - b[1], c[0] - b[0])\n    deg = abs(math.degrees(a1 - a2))\n    if deg > 180:\n        deg = 360 - deg\n    return abs(deg - 90) <= {{tol}}\n",
+     "cases": [
+      "is_right_angle((1, 0), (0, 0), (0, 1))",
+      "is_right_angle((1, 0), (0, 0), (1, 1))",
+      "is_right_angle((10, 0), (0, 0), (-1, 10))",
+      "is_right_angle((10, 0), (0, 0), (-10, 3))",
+      "is_right_angle((10, 0), (0, 0), (-3, 10))",
+      "is_right_angle((5, 5), (0, 0), (-5, 5))"
+     ],
+     "hints": [
+      "先算出夾角，不要提前四捨五入。",
+      "與 90 度的差距用 abs(角度 - 90)。",
+      "差距小於或等於 {{tol}} 回傳 True。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "F06",
+   "title": "手勢判斷：手指伸直與剪刀石頭布",
+   "minutes": 40,
+   "source": "AI 之眼：幻影操控、變臉、唇語、美妝、手勢、肢體、表情偵測、人臉辨識 Python 創意實戰 第 10 章",
+   "goals": [
+    "認識 MediaPipe Hands 的 21 個手部關鍵點編號",
+    "會判斷每根手指是否伸直並數出手指數量",
+    "會把手指狀態組合成剪刀石頭布、捏合等手勢"
+   ],
+   "explain": [
+    {
+     "h": "21 個手部關鍵點",
+     "p": "MediaPipe Hands 每隻手回傳 21 個點：0 是手腕；拇指 1~4；食指 5~8；中指 9~12；無名指 13~16；小指 17~20。每根手指的最後一點（4、8、12、16、20）是指尖，指尖往前兩個編號（3、6、10、14、18）是靠近指尖的那個關節（拇指是 3 號指節）。"
+    },
+    {
+     "h": "判斷手指是否伸直",
+     "p": "手掌朝向鏡頭、手指朝上時：食指到小指伸直，代表「指尖比第二關節更高」。影像 y 往下變大，所以條件是 `指尖.y < 第二關節.y`。四根手指各檢查一次就知道哪些伸直。為了避免抖動造成誤判，還可以要求高出一個小邊界值 m：`指尖.y < 關節.y - m`。",
+     "code": "TIPS = [8, 12, 16, 20]\ndef fingers_up(pts):\n    return [pts[t][1] < pts[t - 2][1] for t in TIPS]"
+    },
+    {
+     "h": "拇指要用 x 比較",
+     "p": "拇指是橫著長的，用 y 比不準，改用 x：右手（手掌朝鏡頭）伸直時指尖 4 號的 x 比 3 號的 x 小；左手剛好相反。所以程式需要知道是左手還是右手。MediaPipe 另外有提供 handedness（左右手）的判斷。"
+    },
+    {
+     "h": "組合成手勢",
+     "p": "數出伸直的手指後就能分類：全部彎曲是「石頭」、四指都伸直是「布」、只有食指與中指伸直是「剪刀」。再加上距離，也可以做「捏合」：拇指尖與食指尖的距離除以手掌大小（例如手腕到中指根的距離），小於某比例就算捏合。除以手掌大小是為了讓手離鏡頭遠近都能用。剪刀石頭布勝負就用字典記錄「誰贏誰」。"
+    },
+    {
+     "h": "實際用 MediaPipe Hands 時長怎樣",
+     "p": "以下只是展示，練習環境沒有 MediaPipe：",
+     "code": "hands = mp.solutions.hands.Hands(max_num_hands=1)\nres = hands.process(rgb)\nif res.multi_hand_landmarks:\n    lm = res.multi_hand_landmarks[0].landmark\n    pts = [(p.x, p.y) for p in lm]      # 21 個 (x, y)\n    up = [pts[t][1] < pts[t - 2][1] for t in (8, 12, 16, 20)]\n    print(sum(up), '根手指伸直')"
+    }
+   ],
+   "demo": [
+    {
+     "title": "數出伸直的手指",
+     "code": "# 21 個點只填需要的：其他點用 (0, 0) 佔位\npts = [(0, 0)] * 21\npts[3], pts[4] = (40, 80), (30, 70)   # 拇指 x 4 < x 3：伸直（右手）\nfor tip, y_tip in ((8, 20), (12, 25), (16, 70), (20, 75)):\n    pts[tip] = (50, y_tip)\n    pts[tip - 2] = (50, 50)\nfingers = [pts[t][1] < pts[t - 2][1] for t in (8, 12, 16, 20)]\nthumb = pts[4][0] < pts[3][0]\nprint('四指', fingers, '拇指', thumb, '共', sum(fingers) + thumb)",
+     "note": "食指、中指、拇指伸直，一共 3 根。"
+    },
+    {
+     "title": "剪刀石頭布勝負",
+     "code": "beat = {'rock': 'scissors', 'scissors': 'paper', 'paper': 'rock'}\n\ndef winner(a, b):\n    if a == b:\n        return 'draw'\n    return 'A' if beat[a] == b else 'B'\n\nprint(winner('rock', 'scissors'))\nprint(winner('paper', 'scissors'))\nprint(winner('paper', 'paper'))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "數手指（右手、邊界 {{m}}）",
+     "mode": "func",
+     "func": "count_fingers",
+     "params": {
+      "m": [
+       0,
+       5,
+       10,
+       15
+      ]
+     },
+     "prompt": "請寫函式 `count_fingers(pts)`，pts 是 21 個 (x, y) 元組（MediaPipe 手部關鍵點順序，手掌朝鏡頭的右手）。回傳伸直的手指數（0~5）：\n* 食指、中指、無名指、小指：指尖（8、12、16、20）的 y < 第二關節（指尖編號 - 2）的 y - {{m}}，才算伸直。\n* 拇指：pts[4] 的 x < pts[3] 的 x 算伸直。",
+     "starter": "def count_fingers(pts):\n    return None\n",
+     "solution": "def count_fingers(pts):\n    n = 0\n    for t in (8, 12, 16, 20):\n        if pts[t][1] < pts[t - 2][1] - {{m}}:\n            n += 1\n    if pts[4][0] < pts[3][0]:\n        n += 1\n    return n\n",
+     "cases": [
+      "count_fingers([(50,100),(45,95),(42,88),(40,80),(30,70),(55,90),(55,50),(55,45),(55,20),(63,90),(63,50),(63,45),(63,20),(71,90),(71,50),(71,45),(71,20),(79,90),(79,50),(79,45),(79,20)])",
+      "count_fingers([(50,100),(45,95),(42,88),(40,80),(45,75),(55,90),(55,50),(55,45),(55,70),(63,90),(63,50),(63,45),(63,70),(71,90),(71,50),(71,45),(71,70),(79,90),(79,50),(79,45),(79,70)])",
+      "count_fingers([(50,100),(45,95),(42,88),(40,80),(45,75),(55,90),(55,50),(55,45),(55,20),(63,90),(63,50),(63,45),(63,20),(71,90),(71,50),(71,45),(71,70),(79,90),(79,50),(79,45),(79,70)])",
+      "count_fingers([(50,100),(45,95),(42,88),(40,80),(30,70),(55,90),(55,50),(55,45),(55,20),(63,90),(63,50),(63,45),(63,42),(71,90),(71,50),(71,45),(71,70),(79,90),(79,50),(79,45),(79,70)])",
+      "count_fingers([(50,100),(45,95),(42,88),(40,80),(30,70),(55,90),(55,50),(55,45),(55,70),(63,90),(63,50),(63,45),(63,70),(71,90),(71,50),(71,45),(71,70),(79,90),(79,50),(79,45),(79,70)])"
+     ],
+     "hints": [
+      "用 for 走過 (8, 12, 16, 20) 四個指尖編號，第二關節就是編號減 2。",
+      "y 往下變大，伸直代表指尖 y 比關節 y 小（還要再扣掉邊界 {{m}}）。",
+      "拇指另外處理，只比 x；最後把個數相加回傳。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "剪刀石頭布辨識（邊界 {{m}}）",
+     "mode": "func",
+     "func": "gesture",
+     "params": {
+      "m": [
+       0,
+       5,
+       10,
+       15
+      ]
+     },
+     "prompt": "請寫函式 `gesture(pts)`，pts 是 21 個 (x, y) 元組。先用和上題相同的規則（指尖 y < 第二關節 y - {{m}}）判斷食指、中指、無名指、小指是否伸直（不看拇指），再回傳：\n* 四指都沒伸直 → 'rock'\n* 四指都伸直 → 'paper'\n* 只有食指與中指伸直 → 'scissors'\n* 其他 → 'unknown'",
+     "starter": "def gesture(pts):\n    return None\n",
+     "solution": "def gesture(pts):\n    up = [pts[t][1] < pts[t - 2][1] - {{m}} for t in (8, 12, 16, 20)]\n    if not any(up):\n        return 'rock'\n    if all(up):\n        return 'paper'\n    if up == [True, True, False, False]:\n        return 'scissors'\n    return 'unknown'\n",
+     "cases": [
+      "gesture([(50,100),(45,95),(42,88),(40,80),(45,75),(55,90),(55,50),(55,45),(55,70),(63,90),(63,50),(63,45),(63,70),(71,90),(71,50),(71,45),(71,70),(79,90),(79,50),(79,45),(79,70)])",
+      "gesture([(50,100),(45,95),(42,88),(40,80),(30,70),(55,90),(55,50),(55,45),(55,20),(63,90),(63,50),(63,45),(63,20),(71,90),(71,50),(71,45),(71,20),(79,90),(79,50),(79,45),(79,20)])",
+      "gesture([(50,100),(45,95),(42,88),(40,80),(45,75),(55,90),(55,50),(55,45),(55,20),(63,90),(63,50),(63,45),(63,20),(71,90),(71,50),(71,45),(71,70),(79,90),(79,50),(79,45),(79,70)])",
+      "gesture([(50,100),(45,95),(42,88),(40,80),(45,75),(55,90),(55,50),(55,45),(55,20),(63,90),(63,50),(63,45),(63,70),(71,90),(71,50),(71,45),(71,70),(79,90),(79,50),(79,45),(79,70)])",
+      "gesture([(50,100),(45,95),(42,88),(40,80),(45,75),(55,90),(55,50),(55,45),(55,42),(63,90),(63,50),(63,45),(63,42),(71,90),(71,50),(71,45),(71,70),(79,90),(79,50),(79,45),(79,70)])",
+      "gesture([(50,100),(45,95),(42,88),(40,80),(30,70),(55,90),(55,50),(55,45),(55,20),(63,90),(63,50),(63,45),(63,20),(71,90),(71,50),(71,45),(71,20),(79,90),(79,50),(79,45),(79,70)])"
+     ],
+     "hints": [
+      "先做出 4 個 True/False 的串列，表示四根手指是否伸直。",
+      "any(串列) 與 all(串列) 可以快速判斷「都沒有」與「全部」。",
+      "剪刀要剛好是 [True, True, False, False]。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "剪刀石頭布勝負（{{r}}、{{p}}、{{s}}）",
+     "mode": "func",
+     "func": "rps_winner",
+     "params": {
+      "r": [
+       "rock",
+       "石頭"
+      ],
+      "p": [
+       "paper",
+       "布"
+      ],
+      "s": [
+       "scissors",
+       "剪刀"
+      ]
+     },
+     "prompt": "請寫函式 `rps_winner(a, b)`，a、b 是 A、B 兩人出的手勢，只會是 '{{r}}'、'{{p}}'、'{{s}}' 之一。規則：'{{r}}' 贏 '{{s}}'、'{{s}}' 贏 '{{p}}'、'{{p}}' 贏 '{{r}}'。\n回傳 'A'（A 贏）、'B'（B 贏）或 'draw'（平手）。",
+     "starter": "def rps_winner(a, b):\n    return None\n",
+     "solution": "def rps_winner(a, b):\n    beat = {'{{r}}': '{{s}}', '{{s}}': '{{p}}', '{{p}}': '{{r}}'}\n    if a == b:\n        return 'draw'\n    if beat[a] == b:\n        return 'A'\n    return 'B'\n",
+     "cases": [
+      "rps_winner('{{r}}', '{{s}}')",
+      "rps_winner('{{s}}', '{{r}}')",
+      "rps_winner('{{p}}', '{{p}}')",
+      "rps_winner('{{s}}', '{{p}}')",
+      "rps_winner('{{r}}', '{{p}}')",
+      "rps_winner('{{p}}', '{{r}}')"
+     ],
+     "hints": [
+      "用字典記錄「誰能贏誰」：鍵是贏家，值是輸家。",
+      "先處理平手。",
+      "beat[a] == b 代表 A 贏，否則就是 B 贏。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "捏合偵測（比例 < {{k}}）",
+     "mode": "func",
+     "func": "is_pinch",
+     "params": {
+      "k": [
+       0.2,
+       0.25,
+       0.3,
+       0.4
+      ]
+     },
+     "prompt": "請寫函式 `is_pinch(pts)`，pts 是 21 個 (x, y) 元組。手掌大小 size = 距離(pts[0], pts[9])（手腕到中指根）。拇指尖 pts[4] 到食指尖 pts[8] 的距離 d，若 d / size < {{k}} 就回傳 True，否則 False。",
+     "starter": "import math\n\ndef is_pinch(pts):\n    return None\n",
+     "solution": "import math\n\ndef is_pinch(pts):\n    size = math.dist(pts[0], pts[9])\n    d = math.dist(pts[4], pts[8])\n    return d / size < {{k}}\n",
+     "cases": [
+      "is_pinch([(50,100),(45,95),(42,88),(40,80),(40,40),(55,90),(55,50),(55,45),(43,44),(50,50),(63,50),(63,45),(63,20),(71,90),(71,50),(71,45),(71,20),(79,90),(79,50),(79,45),(79,20)])",
+      "is_pinch([(50,100),(45,95),(42,88),(40,80),(40,40),(55,90),(55,50),(55,45),(52,40),(50,50),(63,50),(63,45),(63,20),(71,90),(71,50),(71,45),(71,20),(79,90),(79,50),(79,45),(79,20)])",
+      "is_pinch([(50,100),(45,95),(42,88),(40,80),(30,30),(55,90),(55,50),(55,45),(50,30),(50,50),(63,50),(63,45),(63,20),(71,90),(71,50),(71,45),(71,20),(79,90),(79,50),(79,45),(79,20)])",
+      "is_pinch([(50,100),(45,95),(42,88),(40,80),(40,40),(55,90),(55,50),(55,45),(40,50),(50,50),(63,50),(63,45),(63,20),(71,90),(71,50),(71,45),(71,20),(79,90),(79,50),(79,45),(79,20)])",
+      "is_pinch([(50,100),(45,95),(42,88),(40,80),(40,40),(55,90),(55,50),(55,45),(40,52),(50,0),(63,50),(63,45),(63,20),(71,90),(71,50),(71,45),(71,20),(79,90),(79,50),(79,45),(79,20)])"
+     ],
+     "hints": [
+      "先算手掌大小：pts[0] 到 pts[9] 的距離。",
+      "再算拇指尖 pts[4] 與食指尖 pts[8] 的距離。",
+      "兩個距離相除，和 {{k}} 比較，用 < 回傳布林值。"
+     ],
+     "must_use": [
+      "import:math"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "F07",
+   "title": "動作計數器：狀態機",
+   "minutes": 40,
+   "source": "AI 之眼：幻影操控、變臉、唇語、美妝、手勢、肢體、表情偵測、人臉辨識 Python 創意實戰 第 12 章",
+   "goals": [
+    "理解「狀態機」如何避免重複計數",
+    "會用上下兩個門檻（遲滯）把角度序列轉成動作次數",
+    "會記錄每次動作的狀態與最低角度（深度）"
+   ],
+   "explain": [
+    {
+     "h": "為什麼不能只看角度",
+     "p": "伏地挺身、深蹲計數看起來很簡單：角度小於 90 就算一次。但人蹲著不動，每一幀角度都小於 90，會被數成幾十次。我們要數的是「蹲下再站起來」這個完整動作，而不是某個瞬間的姿勢。"
+    },
+    {
+     "h": "狀態機：記住自己在哪個階段",
+     "p": "解法是引入「狀態」變數：只有 `up`（站著）與 `down`（蹲著）兩種。規則：\n1. 在 up 狀態，角度低於下門檻 → 進入 down。\n2. 在 down 狀態，角度高於上門檻 → 回到 up，並且次數加 1。\n其他情形狀態不變。這樣蹲著不動不會重複計數，只有走完一整圈才算一次。",
+     "code": "state = 'up'\ncount = 0\nfor a in angles:\n    if state == 'up' and a < DOWN:\n        state = 'down'\n    elif state == 'down' and a > UP:\n        state = 'up'\n        count += 1"
+    },
+    {
+     "h": "兩個門檻：遲滯（hysteresis）",
+     "p": "下門檻與上門檻要「分開」（例如 90 與 160），不能共用同一個數字。因為角度會在門檻附近抖動（89、91、88、92…），若只有一個門檻，一次動作可能被算成好幾次。兩個門檻中間的灰色地帶就是緩衝：沒有蹲到夠低、或是沒站到夠直，都不算數，這也同時達成了動作標準的檢查。"
+    },
+    {
+     "h": "進階：記錄品質",
+     "p": "有了狀態，就能順便記錄每一次動作的資訊，例如「這一次最低蹲到幾度」（深度）。在 down 狀態期間持續更新最小角度，回到 up 時把它存起來。教練系統就是這樣告訴你「第 3 下蹲得不夠深」。伏地挺身的做法完全一樣，只是改用手肘角度。"
+    },
+    {
+     "h": "實際使用時長怎樣",
+     "p": "實際程式每一幀都做一次：取得關鍵點、算角度、更新狀態機、把次數印到畫面上。以下只是展示：",
+     "code": "while cap.isOpened():\n    ok, frame = cap.read()\n    res = pose.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))\n    if res.pose_landmarks:\n        lm = res.pose_landmarks.landmark\n        knee = angle(P(23), P(25), P(27))\n        # ← 這裡就是前面的狀態機（練習題寫的部分）\n        cv2.putText(frame, f'Squats: {count}', (20, 50),\n                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)\n    cv2.imshow('squat', frame)"
+    }
+   ],
+   "demo": [
+    {
+     "title": "深蹲計數",
+     "code": "angles = [170, 150, 120, 85, 80, 100, 140, 165, 170, 100, 88, 120, 170]\nDOWN, UP = 90, 160\nstate, count = 'up', 0\nfor a in angles:\n    if state == 'up' and a < DOWN:\n        state = 'down'\n    elif state == 'down' and a > UP:\n        state = 'up'\n        count += 1\nprint('完成', count, '次')",
+     "note": "第二次蹲下去之後只站到 170，是最後一個 170 才算完成，所以共 2 次。"
+    },
+    {
+     "title": "只看單一門檻會重複計數",
+     "code": "angles = [170, 85, 80, 82, 84, 170]\nwrong = sum(1 for a in angles if a < 90)\nprint('錯誤做法：', wrong, '次')   # 蹲著不動被數了 4 次\nprint('正確答案：1 次')"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "動作計數（下 {{down}}、上 {{up}}）",
+     "mode": "func",
+     "func": "count_reps",
+     "params": {
+      "down": [
+       80,
+       90,
+       100,
+       110
+      ],
+      "up": [
+       150,
+       160,
+       170
+      ]
+     },
+     "prompt": "請寫函式 `count_reps(angles)`，angles 是每一幀的關節角度串列。用狀態機計數：起始狀態 'up'；up 狀態遇到角度 < {{down}} 進入 'down'；down 狀態遇到角度 > {{up}} 回到 'up' 並計 1 次。其他情形狀態不變。回傳總次數。\n\n例：下 90、上 160 時，count_reps([170, 80, 170]) 回傳 1",
+     "starter": "def count_reps(angles):\n    return None\n",
+     "solution": "def count_reps(angles):\n    state = 'up'\n    count = 0\n    for a in angles:\n        if state == 'up' and a < {{down}}:\n            state = 'down'\n        elif state == 'down' and a > {{up}}:\n            state = 'up'\n            count += 1\n    return count\n",
+     "cases": [
+      "count_reps([170, 80, 170])",
+      "count_reps([170, 150, 120, 85, 80, 100, 140, 165, 170, 100, 88, 120, 170])",
+      "count_reps([170, 85, 80, 82, 84, 170, 175, 75, 70, 172, 60, 175])",
+      "count_reps([120, 120, 120])",
+      "count_reps([170, 95, 105, 120, 168, 100, 112])",
+      "count_reps([])"
+     ],
+     "hints": [
+      "準備兩個變數：state（起始 'up'）與 count（起始 0）。",
+      "用 for 逐幀檢查；if 處理 up→down，elif 處理 down→up。",
+      "只有 down→up 的那一刻才 count += 1。"
+     ]
+    },
+    {
+     "id": "t2",
+     "title": "每幀的狀態（下 {{down}}、上 {{up}}）",
+     "mode": "func",
+     "func": "track_states",
+     "params": {
+      "down": [
+       85,
+       95,
+       105,
+       115
+      ],
+      "up": [
+       150,
+       165
+      ]
+     },
+     "prompt": "請寫函式 `track_states(angles)`，規則與狀態機相同（起始 'up'；up 遇到角度 < {{down}} 變 'down'；down 遇到角度 > {{up}} 變 'up'）。\n回傳一個和 angles 一樣長的串列，第 i 個元素是「處理完第 i 幀之後」的狀態字串。\n\n例：下 90、上 160 時，track_states([170, 80, 100, 170]) 回傳 ['up', 'down', 'down', 'up']",
+     "starter": "def track_states(angles):\n    return None\n",
+     "solution": "def track_states(angles):\n    state = 'up'\n    out = []\n    for a in angles:\n        if state == 'up' and a < {{down}}:\n            state = 'down'\n        elif state == 'down' and a > {{up}}:\n            state = 'up'\n        out.append(state)\n    return out\n",
+     "cases": [
+      "track_states([170, 80, 100, 170])",
+      "track_states([])",
+      "track_states([100, 100, 100])",
+      "track_states([170, 90, 120, 130, 80, 120, 170, 171])",
+      "track_states([60, 160, 60, 170])"
+     ],
+     "hints": [
+      "沿用狀態機的寫法，多準備一個空串列 out。",
+      "每處理完一幀（不論有沒有換狀態）就把目前的 state 放進 out。",
+      "用 out.append(state)。"
+     ]
+    },
+    {
+     "id": "t3",
+     "title": "每次動作的最低角度（下 {{down}}、上 {{up}}）",
+     "mode": "func",
+     "func": "rep_depths",
+     "params": {
+      "down": [
+       90,
+       100,
+       110,
+       120
+      ],
+      "up": [
+       150,
+       160,
+       170
+      ]
+     },
+     "prompt": "請寫函式 `rep_depths(angles)`，用同樣的狀態機（起始 'up'；up 遇到 < {{down}} 進入 'down'；down 遇到 > {{up}} 回到 'up'）。\n每完成一次動作（回到 up），把「這一次 down 期間的最小角度」加進結果串列；進入 down 的那一幀本身也要算在這次的最小角度內。回傳串列，沒有完成任何動作就回傳 []。尚未回到 up 的最後一段不算。",
+     "starter": "def rep_depths(angles):\n    return None\n",
+     "solution": "def rep_depths(angles):\n    state = 'up'\n    low = 0\n    out = []\n    for a in angles:\n        if state == 'up':\n            if a < {{down}}:\n                state = 'down'\n                low = a\n        else:\n            low = min(low, a)\n            if a > {{up}}:\n                state = 'up'\n                out.append(low)\n    return out\n",
+     "cases": [
+      "rep_depths([170, 80, 170])",
+      "rep_depths([170, 150, 95, 70, 100, 175, 108, 60, 90, 172])",
+      "rep_depths([170, 100, 100])",
+      "rep_depths([170, 115, 85, 119, 118, 165, 172])",
+      "rep_depths([130, 130, 130])",
+      "rep_depths([])"
+     ],
+     "hints": [
+      "多一個變數 low，在 down 期間記錄目前看到的最小角度。",
+      "進入 down 的那一幀要先把 low 設成這個角度。",
+      "回到 up 時 out.append(low)，之後不需要手動清空，因為下次進入 down 會重設。"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "F08",
+   "title": "人臉框運算：IoU、縮放與排序",
+   "minutes": 40,
+   "source": "AI 之眼：幻影操控、變臉、唇語、美妝、手勢、肢體、表情偵測、人臉辨識 Python 創意實戰 第 3、第 7 章 章",
+   "goals": [
+    "會計算兩個框的交集比聯集 IoU",
+    "會用平移與縮放算出貼圖（帽子、眼鏡）的位置",
+    "會把多張臉依位置或大小排序，並限制框在畫面範圍內"
+   ],
+   "explain": [
+    {
+     "h": "人臉框是什麼",
+     "p": "人臉偵測（例如 OpenCV Haar、dlib、MediaPipe Face Detection）的結果是「框」。框有兩種常見寫法：(x, y, w, h)（左上角加寬高）與 (x1, y1, x2, y2)（左上與右下兩個角）。不同函式庫用的格式不同，混用是最常見的 bug，使用前一定要確認。本課的 IoU 與排序都用 (x1, y1, x2, y2)。"
+    },
+    {
+     "h": "IoU：兩個框重疊多少",
+     "p": "IoU（Intersection over Union，交集比聯集）是衡量兩個框像不像的標準指標：IoU = 交集面積 / 聯集面積，範圍 0~1，完全不重疊是 0、完全相同是 1。交集框的左上角取兩框 x1、y1 的最大值，右下角取 x2、y2 的最小值；如果算出來寬或高小於 0，代表沒有交集，要當作 0。聯集面積 = 面積A + 面積B - 交集面積。",
+     "code": "def iou(a, b):\n    ix = max(0, min(a[2], b[2]) - max(a[0], b[0]))\n    iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))\n    inter = ix * iy\n    area = lambda r: (r[2] - r[0]) * (r[3] - r[1])\n    union = area(a) + area(b) - inter\n    return inter / union if union else 0"
+    },
+    {
+     "h": "IoU 用在哪",
+     "p": "偵測模型常常對同一張臉輸出好幾個重疊的框，要用 IoU 去重（NMS，非極大值抑制）：IoU 高於 0.5 就視為同一張臉，只留分數最高的。追蹤多張臉時，也用「這一幀的框和上一幀哪個 IoU 最大」來判斷是同一個人。"
+    },
+    {
+     "h": "貼圖位置：平移與縮放",
+     "p": "AI 幻影操控與貼圖濾鏡（戴帽子、眼鏡）要把圖片放到臉的相對位置。通用做法：以臉框中心為基準，寬高各乘一個縮放比例，再依臉高的比例向上平移（帽子要往上）。因為都用「相對於臉框」的比例，不論人離鏡頭多近，貼圖都會剛好貼合。貼圖超出畫面時，要把座標限制在 0~畫面寬高之內（clip），否則繪圖會出錯。"
+    },
+    {
+     "h": "多張臉怎麼排序",
+     "p": "畫面有好幾張臉時常要決定處理順序：由左到右（x1 小的優先）、由大到小（面積大的離鏡頭近，可能是主角）等。Python 的 `sorted(…, key=…)` 可以自訂排序依據，用 `range(len(boxes))` 排索引就能得到「原本第幾張臉」的順序，方便對應回其他資料。",
+     "code": "boxes = [(300, 50, 380, 150), (20, 40, 120, 160)]\norder = sorted(range(len(boxes)), key=lambda i: boxes[i][0])\nprint(order)   # [1, 0]：第 1 張臉在最左邊"
+    }
+   ],
+   "demo": [
+    {
+     "title": "IoU",
+     "code": "def area(r):\n    return (r[2] - r[0]) * (r[3] - r[1])\n\ndef iou(a, b):\n    ix = max(0, min(a[2], b[2]) - max(a[0], b[0]))\n    iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))\n    inter = ix * iy\n    union = area(a) + area(b) - inter\n    return inter / union if union else 0\n\nprint(round(iou((0, 0, 100, 100), (50, 0, 150, 100)), 3))\nprint(iou((0, 0, 10, 10), (20, 20, 30, 30)))"
+    },
+    {
+     "title": "貼圖放在頭上",
+     "code": "x, y, w, h = 100, 120, 80, 100      # 臉框 (左上x, 左上y, 寬, 高)\nscale, up = 1.5, 0.5\ncx = x + w / 2\ncy = y + h / 2 - up * h\nsw, sh = w * scale, h * scale\nprint('貼圖框', (cx - sw / 2, cy - sh / 2, cx + sw / 2, cy + sh / 2))"
+    }
+   ],
+   "exercises": [
+    {
+     "id": "t1",
+     "title": "IoU（位移 {{d}}）",
+     "mode": "func",
+     "func": "iou",
+     "params": {
+      "d": [
+       0,
+       10,
+       20,
+       50
+      ]
+     },
+     "prompt": "請寫函式 `iou(a, b)`，a、b 是框 (x1, y1, x2, y2)（左上與右下角，且 x1<x2、y1<y2）。回傳交集面積除以聯集面積，用 round(…, 3) 四捨五入。沒有交集（含只有邊貼邊）回傳 0；聯集面積為 0 時回傳 0。\n\n例：iou((0,0,100,100), (50,0,150,100)) 回傳 0.333",
+     "starter": "def iou(a, b):\n    return None\n",
+     "solution": "def iou(a, b):\n    ix = max(0, min(a[2], b[2]) - max(a[0], b[0]))\n    iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))\n    inter = ix * iy\n    area_a = (a[2] - a[0]) * (a[3] - a[1])\n    area_b = (b[2] - b[0]) * (b[3] - b[1])\n    union = area_a + area_b - inter\n    if union == 0:\n        return 0\n    return round(inter / union, 3)\n",
+     "cases": [
+      "iou((0, 0, 100, 100), ({{d}}, {{d}}, {{d}} + 100, {{d}} + 100))",
+      "iou((0, 0, 100, 100), ({{d}}, 0, {{d}} + 100, 100))",
+      "iou((0, 0, 100, 100), (100, 0, 200, 100))",
+      "iou((0, 0, 100, 100), (20, 20, 60, 60))",
+      "iou((0, 0, 10, 10), (200, 200, 210, 210))"
+     ],
+     "hints": [
+      "交集框：左上角取兩框 x1、y1 的 max，右下角取 x2、y2 的 min。",
+      "交集的寬與高如果算出負數，要當成 0（用 max(0, …)）。",
+      "聯集 = 面積A + 面積B - 交集面積；最後 round(交集 / 聯集, 3)。"
+     ],
+     "float_tol": 0.001
+    },
+    {
+     "id": "t2",
+     "title": "貼圖框（縮放 {{scale}}、上移 {{up}}）",
+     "mode": "func",
+     "func": "sticker_box",
+     "params": {
+      "scale": [
+       1.0,
+       1.2,
+       1.5,
+       2.0
+      ],
+      "up": [
+       0,
+       0.25
+      ]
+     },
+     "prompt": "請寫函式 `sticker_box(face, scale, up)`，face 是臉框 (x, y, w, h)（左上角與寬高）。貼圖框的中心 = 臉框中心再往上移 up × h；貼圖的寬 = w × scale、高 = h × scale。\n回傳貼圖框 (x1, y1, x2, y2)，四個值各自 round(…, 1)。\n\n例：sticker_box((100, 100, 80, 100), 1.0, 0) 回傳 (100.0, 100.0, 180.0, 200.0)",
+     "starter": "def sticker_box(face, scale, up):\n    return None\n",
+     "solution": "def sticker_box(face, scale, up):\n    x, y, w, h = face\n    cx = x + w / 2\n    cy = y + h / 2 - up * h\n    sw = w * scale\n    sh = h * scale\n    return (round(cx - sw / 2, 1), round(cy - sh / 2, 1), round(cx + sw / 2, 1), round(cy + sh / 2, 1))\n",
+     "cases": [
+      "sticker_box((100, 100, 80, 100), {{scale}}, {{up}})",
+      "sticker_box((0, 0, 50, 60), {{scale}}, {{up}})",
+      "sticker_box((300, 200, 120, 150), {{scale}}, {{up}})",
+      "sticker_box((33, 47, 61, 83), {{scale}}, {{up}})"
+     ],
+     "hints": [
+      "先用 x, y, w, h = face 解包。",
+      "中心 cx = x + w/2；cy = y + h/2 再減去 up*h。",
+      "貼圖框的左邊是 cx - 寬/2，右邊是 cx + 寬/2，上下同理；四個值都要 round(…, 1)。"
+     ],
+     "float_tol": 0.001
+    },
+    {
+     "id": "t3",
+     "title": "多張臉排序（依「{{mode}}」）",
+     "mode": "func",
+     "func": "sort_faces",
+     "params": {
+      "mode": [
+       "left",
+       "top",
+       "right",
+       "area"
+      ]
+     },
+     "prompt": "請寫函式 `sort_faces(boxes)`，boxes 是框 (x1, y1, x2, y2) 的串列。回傳「原本索引」組成的串列，依以下規則排序（所有測資都沒有平手）：\n* mode = 'left'：x1 由小到大\n* mode = 'top'：y1 由小到大\n* mode = 'right'：x2 由大到小\n* mode = 'area'：面積（(x2-x1)×(y2-y1)）由大到小\n本題的 mode 是 '{{mode}}'。\n\n例：mode='left'，sort_faces([(300,50,380,150), (20,40,120,160)]) 回傳 [1, 0]",
+     "starter": "def sort_faces(boxes):\n    mode = '{{mode}}'\n    return None\n",
+     "solution": "def sort_faces(boxes):\n    mode = '{{mode}}'\n    keys = {\n        'left': lambda b: b[0],\n        'top': lambda b: b[1],\n        'right': lambda b: -b[2],\n        'area': lambda b: -((b[2] - b[0]) * (b[3] - b[1])),\n    }\n    f = keys[mode]\n    return sorted(range(len(boxes)), key=lambda i: f(boxes[i]))\n",
+     "cases": [
+      "sort_faces([(300, 50, 380, 150), (20, 40, 120, 160)])",
+      "sort_faces([(10, 10, 60, 70), (200, 30, 300, 180), (120, 5, 150, 40), (400, 100, 440, 130)])",
+      "sort_faces([(50, 50, 100, 100)])",
+      "sort_faces([(0, 90, 20, 110), (30, 20, 90, 100), (95, 60, 105, 70)])",
+      "sort_faces([])"
+     ],
+     "hints": [
+      "sorted(range(len(boxes)), key=…) 可以排出索引的順序。",
+      "key 是一個函式，輸入索引 i，輸出用來比較的數字，例如 boxes[i][0]。",
+      "「由大到小」可以把數字加負號，或用 reverse=True。"
+     ]
+    },
+    {
+     "id": "t4",
+     "title": "限制框在畫面內（{{w}}x{{h}}）",
+     "mode": "func",
+     "func": "clip_box",
+     "params": {
+      "w": [
+       640,
+       1280
+      ],
+      "h": [
+       480,
+       720
+      ]
+     },
+     "prompt": "請寫函式 `clip_box(box)`，box 是 (x1, y1, x2, y2)。畫面寬 {{w}}、高 {{h}}。把 x1、x2 限制在 0~{{w}}、y1、y2 限制在 0~{{h}}（小於 0 取 0，大於上限取上限），回傳新的 (x1, y1, x2, y2)。\n\n例：clip_box((-10, 5, 50, {{h}} + 30)) 回傳 (0, 5, 50, {{h}})",
+     "starter": "def clip_box(box):\n    return None\n",
+     "solution": "def clip_box(box):\n    x1, y1, x2, y2 = box\n    def c(v, hi):\n        return max(0, min(hi, v))\n    return (c(x1, {{w}}), c(y1, {{h}}), c(x2, {{w}}), c(y2, {{h}}))\n",
+     "cases": [
+      "clip_box((10, 20, 100, 200))",
+      "clip_box((-10, -5, 50, 60))",
+      "clip_box((600, 400, 2000, 2000))",
+      "clip_box((-50, -50, 5000, 5000))",
+      "clip_box((0, 0, {{w}}, {{h}}))"
+     ],
+     "hints": [
+      "x 方向用寬度當上限，y 方向用高度當上限。",
+      "限制範圍的標準寫法：max(0, min(上限, 值))。",
+      "先 x1, y1, x2, y2 = box 解包，四個值分別處理。"
+     ]
+    }
+   ]
+  }
+ ]
+}
