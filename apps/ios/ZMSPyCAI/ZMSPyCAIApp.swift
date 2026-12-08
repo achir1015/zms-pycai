@@ -68,6 +68,8 @@ final class Web: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate
             cfg.userContentController.addUserScript(WKUserScript(source: """
                 setTimeout(async function () { try { document.querySelectorAll('.dlg-back').forEach(function (d) { d.remove(); });
                   await window.App.go('classroom'); await new Promise(function (r) { setTimeout(r, 800); }); window.App.pages.classroom.go('demo'); await new Promise(function (r) { setTimeout(r, 500); }); document.querySelector('.card .acts button.primary').click();
+                  for (var i = 0; i < 6; i++) { await new Promise(function (r) { setTimeout(r, 2500); }); document.querySelectorAll('.dlg-back').forEach(function (d) { d.remove(); }); }
+                  var o = document.querySelector('.card .acts'); if (o) o.scrollIntoView({ block: 'start' });
                 } catch (e) { console.error(e); } }, 2500);
                 """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         }
