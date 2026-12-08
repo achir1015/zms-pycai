@@ -1,13 +1,13 @@
 #!/bin/bash
 # 建置 macOS 版：dist-mac/資料助秘Python設計師CAI.app 與 dist-mac/ZMSPyCAI-<版本>-mac.dmg
 # 用法（在 Mac 上）：bash tools/build_macos.sh   （要簽章＋公證時，從 tools/mac_in_terminal.sh 在終端機視窗執行）
-# 需要：.venv（pywebview pymysql certifi pyinstaller）、packaging/mariadb-mac（可從其他資料助秘系統複製）
+# 需要：.venv（pywebview pymysql certifi anthropic pyinstaller）、packaging/mariadb-mac（可從其他資料助秘系統複製）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH=/usr/local/bin:/opt/homebrew/bin:$PATH
 PY=.venv/bin/python
 export SSL_CERT_FILE="$($PY -c 'import certifi; print(certifi.where())')"
-VER=$($PY -c "import pc; print(cj.APP_VERSION)")
+VER=$($PY -c "import pc; print(pc.APP_VERSION)")
 NAME="資料助秘Python設計師CAI"
 APPID="ZMSPyCAI"
 BUNDLE_ID="com.achir.zmspycai"
@@ -35,7 +35,8 @@ $PY -m PyInstaller main.py --noconfirm --clean --onedir --windowed --name "$APPI
   --add-data build/site:site \
   --exclude-module tkinter --exclude-module test --exclude-module PIL \
   --hidden-import pymysql --hidden-import certifi \
-  --collect-all webview
+  --collect-all webview --collect-all anthropic \
+  $($PY -c "import sys; sys.path.insert(0, 'tools'); import build_windows as b; print(' '.join('--hidden-import ' + m for m in b.USER_MODULES))")
 
 APP=dist-mac/$APPID.app
 [ -d "$APP" ] || { echo "找不到 $APP"; ls dist-mac; exit 1; }
